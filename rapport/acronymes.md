@@ -14,3 +14,4 @@ LVD : *LLM Vulnerability Database*, base de vulnérabilités des LLM introduite 
 NER : *Named Entity Recognition*, reconnaissance d'entités nommées : repérer dans un texte les segments qui appartiennent à des catégories données
 OS : Objectif spécifique
 RAG : *Retrieval-Augmented Generation*, génération augmentée par la recherche : le modèle répond à partir de documents retrouvés plutôt que de sa seule mémoire
+RQ : *Research Question*, question de recherche

@@ -16,13 +16,13 @@ L'encadrante écrit « LaTeX est beaucoup meilleur ! ». À trancher avant tout 
 - Tableau 3.1 : limiter les « n.r. » et les définir clairement dans la légende.
 - Chapitre 3 autonome = **positionnement et contributions**.
 
-## Étape 2 — Chapitre 2 : compléments ◐ (rédigée, en attente de validation)
+## Étape 2 — Chapitre 2 : compléments ☑
 - Phrase de sélection : pourquoi ces six approches et pas d'autres.
 - Expliquer pourquoi LADDER (et d'autres) restent sur ATT&CK alors que le domaine a besoin d'ATLAS (lien avec la limite L2).
 - Justifier explicitement le lien entre Self-Refine et CARL (mécanisme que CARL refuse d'utiliser seul).
 - Rompre la monotonie de la grille en quatre sous-parties (transitions, phrases de liaison).
 
-## Étape 3 — Chapitre 1 (Problématique) ☐
+## Étape 3 — Chapitre 1 (Problématique) ◐ (rédigée, en attente de validation)
 - §1.2.4 : définition de l'**hallucination** (factuelle vs non-fidélité à la source).
 - Préciser en une phrase ce qu'est Niu et al. (2024).
 - Une illustration concrète par difficulté ; nouvelle §1.2.5 « propagation des erreurs ».
