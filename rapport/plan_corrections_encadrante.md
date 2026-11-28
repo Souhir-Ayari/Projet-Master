@@ -22,7 +22,7 @@ L'encadrante écrit « LaTeX est beaucoup meilleur ! ». À trancher avant tout 
 - Justifier explicitement le lien entre Self-Refine et CARL (mécanisme que CARL refuse d'utiliser seul).
 - Rompre la monotonie de la grille en quatre sous-parties (transitions, phrases de liaison).
 
-## Étape 3 — Chapitre 1 (Problématique) ◐ (rédigée, en attente de validation)
+## Étape 3 — Chapitre 1 (Problématique) ☑
 - §1.2.4 : définition de l'**hallucination** (factuelle vs non-fidélité à la source).
 - Préciser en une phrase ce qu'est Niu et al. (2024).
 - Une illustration concrète par difficulté ; nouvelle §1.2.5 « propagation des erreurs ».
@@ -32,7 +32,7 @@ L'encadrante écrit « LaTeX est beaucoup meilleur ! ». À trancher avant tout 
 - Enjeux / publics visés (2–3 phrases).
 - Hypothèses H1–H3 : seulement si elles sont testées au chapitre 5 (à décider).
 
-## Étape 4 — Introduction générale ☐
+## Étape 4 — Introduction générale ◐ (rédigée, en attente de validation)
 - Utiliser et introduire le mot « hallucination ».
 - Clarifier **Nexus Intel vs CARL** (une phrase).
 - Annoncer les contributions.
