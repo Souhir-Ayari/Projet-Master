@@ -16,7 +16,8 @@ Le rapport complet est assemblé dans `rapport/Rapport_Memoire_CARL.docx` par `p
 | 3 · Introduction (LLM, menaces, besoin) | Introduction générale |
 | 4 · Problématique | 1. Problématique |
 | 6–7 · État de l'art (6 approches) | 2. État de l'art |
-| 8 · Synthèse critique · 9 · Positionnement et contributions | 3. Synthèse critique, positionnement et contributions |
+| 8 · Synthèse critique | 2.8 Synthèse critique de l'état de l'art (fin du chapitre 2) |
+| 9 · Positionnement et contributions | 3. Positionnement et contributions |
 | 10 · Objectifs · 11 · Pipeline global · 12 · Architecture | 4. Objectifs et méthodologie (4.1 Objectifs · 4.2 Pipeline global de CARL · 4.3 Architecture et mise en œuvre) |
 | 13 · Données · 14 · Protocole · 15–17 · RQ1–RQ3 · 18 · Évaluation humaine | 5. Évaluations |
 | 19 · Discussion et limites | 6. Discussion et limites |
@@ -31,7 +32,7 @@ Le rapport complet est assemblé dans `rapport/Rapport_Memoire_CARL.docx` par `p
 | Introduction générale | 2 |
 | 1. Problématique | 5 |
 | 2. État de l'art | 12 |
-| 3. Synthèse critique, positionnement et contributions | 6 |
+| 3. Positionnement et contributions | 3 |
 | 4. Objectifs et méthodologie | 17 |
 | 4.1 Objectifs | 2 |
 | 4.2 Pipeline global de CARL | 6 |

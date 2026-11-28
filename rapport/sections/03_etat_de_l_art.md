@@ -2,7 +2,7 @@
 
 Le chapitre précédent a mis en évidence quatre difficultés : extraire des connaissances fiables d'articles hétérogènes, les ancrer dans une taxonomie adaptée, décrire les attaques avec une granularité suffisante et vérifier les recommandations produites. Ce chapitre présente les travaux qui se rapprochent le plus de notre problème. Nous avons retenu six approches, publiées entre 2023 et 2025, qui exploitent des textes de cybersécurité à l'aide de modèles de langage ou qui traitent d'un mécanisme que notre travail réutilise.
 
-Ces six approches se répartissent en deux groupes. Les trois premières, CTINexus, LADDER et FALCON, partent de rapports de renseignement sur les menaces (CTI) et les transforment en connaissances structurées, voire en défenses : elles représentent la chaîne qui va du texte brut à la protection. Les trois suivantes, TechniqueRAG, ATAG et Self-Refine, ne couvrent pas toute cette chaîne, mais chacune traite une étape précise que notre approche doit également réaliser : classer une attaque dans une taxonomie, constituer une base de connaissances sur les vulnérabilités des LLM, et corriger les réponses d'un modèle. Chaque approche est analysée selon la même grille : son principe, sa méthodologie, ses contributions et résultats, et ses limites. Le lien entre ces approches et notre travail est établi au chapitre suivant, dans la synthèse critique. Les résultats chiffrés sont ceux rapportés par les auteurs.
+Ces six approches se répartissent en deux groupes. Les trois premières, CTINexus, LADDER et FALCON, partent de rapports de renseignement sur les menaces (CTI) et les transforment en connaissances structurées, voire en défenses : elles représentent la chaîne qui va du texte brut à la protection. Les trois suivantes, TechniqueRAG, ATAG et Self-Refine, ne couvrent pas toute cette chaîne, mais chacune traite une étape précise que notre approche doit également réaliser : classer une attaque dans une taxonomie, constituer une base de connaissances sur les vulnérabilités des LLM, et corriger les réponses d'un modèle. Chaque approche est analysée selon la même grille : son principe, sa méthodologie, ses contributions et résultats, et ses limites. Une synthèse critique, en fin de chapitre, confronte ensuite ces approches aux difficultés du chapitre 1 et à ce que vise notre travail. Les résultats chiffrés sont ceux rapportés par les auteurs.
 
 ## 2.1 CTINexus : construction de graphes de connaissances CTI par apprentissage en contexte
 
@@ -116,6 +116,65 @@ L'efficacité de Self-Refine dépend de la capacité du modèle à juger correct
 
 D'autres travaux complètent ce panorama sans être analysés en détail ici. Le raisonnement à partir de cas, formalisé par le cycle « retrouver, réutiliser, réviser, retenir » (Aamodt et Plaza, 1994), a récemment été combiné à la génération augmentée par la recherche : CBR-RAG (Wiratunga et al., 2024) structure la recherche autour de cas similaires et montre que cette organisation améliore la qualité des réponses dans le domaine juridique. Dans le domaine de la réponse aux incidents, CyberRAG (Blefari et al., 2026) classe une attaque à partir d'alertes de détection d'intrusion, retrouve un contexte pertinent et génère un rapport accompagné de recommandations, mais s'appuie sur le trafic réseau et sur une base interne à l'organisation plutôt que sur la littérature scientifique. Enfin, des outils comme RAGAS (Es et al., 2024) ou MiniCheck (Tang et al., 2024) mesurent si une réponse est fidèle au contexte retrouvé, une propriété proche de celle que contrôle notre vérificateur et dont nous discuterons les limites dans l'évaluation.
 
-## 2.8 Conclusion
+## 2.8 Synthèse critique de l'état de l'art
 
-Les six approches étudiées couvrent, chacune, une partie du chemin qui mène d'un texte de sécurité à une défense. CTINexus et LADDER extraient et structurent les connaissances, FALCON produit des défenses, TechniqueRAG classe les attaques dans une taxonomie, ATAG constitue une base de vulnérabilités des LLM et Self-Refine corrige les réponses d'un modèle. Aucune, cependant, ne réunit l'ensemble de ces étapes pour les attaques visant les LLM, et aucune ne mesure comment l'erreur d'une étape se transmet aux suivantes. Le chapitre suivant compare ces approches de manière systématique afin de dégager précisément les besoins auxquels notre travail répond.
+Les sections précédentes ont présenté chaque approche séparément. Cette synthèse les examine ensemble, de deux points de vue : celui des quatre difficultés posées au chapitre 1, puis celui de ce que notre approche, CARL (*Case-based Attack Remediation for LLMs*), cherche à réaliser. Les jugements portés relèvent de notre analyse des articles.
+
+### 2.8.1 Couverture des difficultés du chapitre 1
+
+Le tableau 2.1 indique, pour chaque approche, si elle traite chacune des quatre difficultés identifiées au chapitre 1, ainsi que la propagation des erreurs entre étapes, qui relie ces difficultés entre elles.
+
+*Tableau 2.1 — Difficultés du chapitre 1 traitées par les approches étudiées (notre analyse ; ● traitée, ◐ partiellement traitée, ○ non traitée)*
+
+| Approche | D1 — Extraire des connaissances fiables | D2 — Ancrer dans une taxonomie adaptée | D3 — Granularité suffisante | D4 — Hallucinations et vérification | Propagation des erreurs |
+|---|---|---|---|---|---|
+| CTINexus | ◐ | ○ | ◐ | ○ | ○ |
+| LADDER | ◐ | ◐ | ◐ | ○ | ○ |
+| FALCON | ◐ | ○ | ◐ | ◐ | ○ |
+| TechniqueRAG | ○ | ◐ | ○ | ◐ | ○ |
+| ATAG | ◐ | ● | ◐ | ○ | ○ |
+| Self-Refine | ○ | ○ | ○ | ◐ | ○ |
+
+Pour **D1**, CTINexus, LADDER et FALCON extraient automatiquement des connaissances, mais à partir de rapports CTI et non d'articles scientifiques ; ATAG part bien d'articles, mais construit sa base à la main. Pour **D2**, seul ATAG utilise MITRE ATLAS ; LADDER et TechniqueRAG s'appuient sur ATT&CK, qui ne couvre pas les attaques propres aux LLM. Pour **D3**, les approches décrivent des entités, des schémas, des règles ou des vulnérabilités, mais aucune ne décrit le déroulement de l'attaque étape par étape. Pour **D4**, les vérifications existantes portent sur la validité d'un identifiant (TechniqueRAG) ou sont confiées, au moins en partie, au modèle qui a produit la réponse (FALCON, Self-Refine). Enfin, aucune approche ne mesure la propagation des erreurs.
+
+Deux constats se dégagent. D'une part, aucune difficulté n'est entièrement traitée par plus d'une approche, et aucune approche ne traite plus d'une difficulté entièrement. D'autre part, la dernière colonne est vide : les travaux existants évaluent leurs étapes séparément, sans mesurer comment une erreur se transmet de l'une à l'autre.
+
+### 2.8.2 Comparaison des approches avec CARL
+
+Pour aller au-delà de ces quatre difficultés, le tableau 2.2 compare les six approches à CARL selon les exigences de notre approche : la source et les attaques visées, le mode de construction, la granularité, la taxonomie, la défense produite et son contrôle, et la mesure de la propagation des erreurs. La dernière ligne indique la limite principale de chaque approche, y compris celle de CARL.
+
+*Tableau 2.2 — Comparaison des approches de l'état de l'art avec CARL (notre analyse ; « non précisée » : propriété non décrite dans l'article)*
+
+| Critère | CTINexus | LADDER | FALCON | TechniqueRAG | ATAG | Self-Refine | **CARL (notre approche)** |
+|---|---|---|---|---|---|---|---|
+| Source et attaques visées | Rapports CTI ; menaces classiques | Rapports CTI ; menaces classiques | CTI ; réseau et système | Textes CTI ; menaces classiques | Articles ; agents LLM | Non spécifique | **Articles scientifiques ; attaques contre les LLM** |
+| Construction | Automatique (LLM) | Automatique (BERT) | Automatique (LLM) | Automatique (RAG) | Manuelle | — | **Automatique (GLiNER, Mistral-7B)** |
+| Granularité | Entités et relations | Schémas d'attaque | Règle de détection | Technique | Vulnérabilité et procédure | — | **Chaîne causale** |
+| Taxonomie | Ontologie au choix | ATT&CK | Non précisée | ATT&CK | ATLAS | — | **ATLAS, identifiant validé** |
+| Défense et contrôle | Aucune défense | Aucune défense | Règles Snort, YARA ; contrôle en partie par le modèle | Aucune défense | Aucune défense ; évaluation des risques | Révision par le même modèle | **Mesure adaptée ou « null » ; règle hors du LLM** |
+| Propagation des erreurs | Non mesurée | Non mesurée | Non mesurée | Non mesurée | Non mesurée | Non mesurée | **Mesurée** |
+| Limite principale | Aucune défense | ATT&CK hors LLM | Validée par le même modèle | Effet d'une erreur non mesuré | Construction manuelle | Biais d'auto-évaluation | **Classification encore faible (chapitre 5)** |
+
+Ce tableau montre qu'aucune approche ne couvre à elle seule l'ensemble des exigences de CARL. Les premières lignes, qui portent sur l'extraction et l'organisation des connaissances, sont relativement bien couvertes. Les dernières, qui portent sur la production d'une défense, son contrôle sans dépendre du modèle et la mesure des erreurs, le sont très peu : plus on avance vers la recommandation finale, moins les approches existantes apportent de garanties. La colonne de CARL n'est pas présentée comme idéale : sa dernière ligne rappelle que la classification des attaques reste son étape la plus fragile, ce que le chapitre 5 mesure.
+
+### 2.8.3 Limites de l'état de l'art
+
+Cette analyse fait apparaître cinq limites, qui serviront de point de départ au positionnement présenté au chapitre 3.
+
+**L1 — Des connaissances tirées de rapports CTI plutôt que de la littérature scientifique.** Quatre des six approches exploitent des rapports CTI, qui décrivent des incidents ou des campagnes observés. Ces rapports sont précieux pour les menaces informatiques classiques, mais les attaques contre les LLM sont aujourd'hui surtout décrites dans des articles de recherche, qui présentent à la fois le mécanisme de l'attaque et, souvent, une défense évaluée. Seul ATAG s'appuie sur des articles, et il le fait manuellement.
+
+**L2 — Une taxonomie inadaptée aux attaques contre les LLM.** LADDER et TechniqueRAG rattachent les attaques à MITRE ATT&CK, qui ne couvre pas nativement l'injection de *prompt* ou le *jailbreak*. Seul ATAG utilise MITRE ATLAS, le référentiel dédié aux systèmes d'IA. Par ailleurs, les approches qui valident un identifiant vérifient qu'il appartient à la taxonomie, ce qui n'établit pas qu'il s'agit de la bonne technique ; TechniqueRAG obtient d'ailleurs des résultats nettement plus faibles sur les descriptions les moins standardisées.
+
+**L3 — Une granularité limitée aux entités ou aux techniques.** Les approches décrivent les attaques sous la forme d'entités et de relations (CTINexus), de schémas rattachés à une technique (LADDER, TechniqueRAG) ou de règles de détection (FALCON). Aucune ne décrit explicitement le déroulement de l'attaque en étapes successives, depuis le canal d'entrée jusqu'à son effet. Or c'est ce niveau de détail qui permet de choisir une défense agissant sur un point précis de l'attaque.
+
+**L4 — Peu de défenses, et une vérification confiée au modèle.** Une seule approche produit une défense, et sa qualité est contrôlée en partie par le modèle qui l'a générée. Les travaux sur l'auto-correction montrent que ce type de vérification est fragile, car un LLM tend à valider ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024). Par ailleurs, aucune approche ne prévoit explicitement le cas où la littérature ne propose pas de défense : rien n'empêche alors le modèle d'en inventer une.
+
+**L5 — Une traçabilité rarement assurée et des erreurs évaluées étape par étape.** Hormis ATAG, dont les enregistrements proviennent d'articles identifiés, les approches ne permettent pas de retrouver la source précise sur laquelle repose chaque résultat. Surtout, toutes évaluent leurs étapes isolément : la qualité d'une classification, d'une extraction ou d'une règle. Aucune ne mesure ce que devient une erreur lorsqu'elle est réutilisée par l'étape suivante, alors que, dans un système qui enchaîne extraction, classification, recherche et génération, c'est cette propagation qui détermine la qualité de la recommandation finale. ATAG, en construisant sa base à la main, évite le coût de l'automatisation sans le mesurer.
+
+## 2.9 Conclusion
+
+Ce chapitre a présenté six approches qui exploitent des textes de sécurité ou des modèles de langage, puis les a examinées ensemble. Collectivement, elles couvrent une grande partie du chemin qui mène d'un texte à une défense : CTINexus et LADDER extraient et structurent des connaissances, TechniqueRAG classe une attaque dans une taxonomie, ATAG constitue une base de vulnérabilités des LLM, FALCON produit des défenses et Self-Refine révise les réponses d'un modèle. Chacune apporte ainsi un mécanisme que notre approche réutilise.
+
+Ces apports restent pourtant dispersés. La plupart des approches partent de rapports CTI et visent des menaces informatiques classiques ; seule ATAG s'intéresse aux attaques contre les LLM et utilise MITRE ATLAS, mais à partir d'une base construite à la main. Une seule approche produit une défense, et sa vérification dépend en partie du modèle qui l'a générée. Aucune ne décrit l'attaque par son déroulement, et aucune ne mesure comment une erreur commise à une étape se transmet aux suivantes.
+
+Ces constats, résumés par les cinq limites L1 à L5, délimitent l'espace dans lequel se situe notre travail. Le chapitre suivant en déduit le positionnement de CARL et ses contributions.

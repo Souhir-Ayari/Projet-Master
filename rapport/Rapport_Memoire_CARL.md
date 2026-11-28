@@ -60,21 +60,17 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
     - 2.6.3 Contributions et résultats
     - 2.6.4 Limites
   - 2.7 Autres travaux connexes
-  - 2.8 Conclusion
-- Chapitre 3 — Synthèse critique, positionnement et contributions
-  - 3.1 Critères de comparaison
-  - 3.2 Comparaison des approches avec CARL
-  - 3.3 Limites de l'état de l'art
-    - 3.3.1 L1 — Des connaissances tirées de rapports CTI plutôt que de la littérature scientifique
-    - 3.3.2 L2 — Une taxonomie inadaptée aux attaques contre les LLM
-    - 3.3.3 L3 — Une granularité limitée aux entités ou aux techniques
-    - 3.3.4 L4 — Peu de défenses, et une vérification confiée au modèle
-    - 3.3.5 L5 — Une traçabilité rarement assurée et des erreurs évaluées étape par étape
-  - 3.4 Positionnement
-  - 3.5 Contributions
-    - 3.5.1 Contribution 1 : une approche de recommandation de défenses vérifiables
-    - 3.5.2 Contribution 2 : une mesure de la propagation des erreurs d'une étape à l'autre
-  - 3.6 Conclusion
+  - 2.8 Synthèse critique de l'état de l'art
+    - 2.8.1 Couverture des difficultés du chapitre 1
+    - 2.8.2 Comparaison des approches avec CARL
+    - 2.8.3 Limites de l'état de l'art
+  - 2.9 Conclusion
+- Chapitre 3 — Positionnement et contributions
+  - 3.1 Positionnement
+  - 3.2 Contributions
+    - 3.2.1 Contribution 1 : une approche de recommandation de défenses vérifiables
+    - 3.2.2 Contribution 2 : une mesure de la propagation des erreurs d'une étape à l'autre
+  - 3.3 Conclusion
 - Chapitre 4 — Objectifs et méthodologie
   - 4.1 Objectifs
     - 4.1.1 Objectif général
@@ -156,8 +152,9 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
 
 ---
 
-- Tableau 3.1 — Comparaison des approches de l'état de l'art avec CARL (notre analyse ; n.r. : non rapporté)
-- Tableau 3.2 — Réponse de CARL aux limites de l'état de l'art (section 3.3)
+- Tableau 2.1 — Difficultés du chapitre 1 traitées par les approches étudiées (notre analyse ; ● traitée, ◐ partiellement traitée, ○ non traitée)
+- Tableau 2.2 — Comparaison des approches de l'état de l'art avec CARL (notre analyse ; « non précisée » : propriété non décrite dans l'article)
+- Tableau 3.1 — Réponse de CARL aux limites de l'état de l'art
 - Tableau 4.1 — Des limites de l'état de l'art aux étapes de CARL
 - Tableau 4.2 — Composants, outils et paramètres de CARL
 - Tableau 5.1 — Articles arXiv ajoutés au corpus, par famille d'attaques
@@ -269,7 +266,7 @@ Ce chapitre a précisé le problème étudié : transformer une littérature sci
 
 Le chapitre précédent a mis en évidence quatre difficultés : extraire des connaissances fiables d'articles hétérogènes, les ancrer dans une taxonomie adaptée, décrire les attaques avec une granularité suffisante et vérifier les recommandations produites. Ce chapitre présente les travaux qui se rapprochent le plus de notre problème. Nous avons retenu six approches, publiées entre 2023 et 2025, qui exploitent des textes de cybersécurité à l'aide de modèles de langage ou qui traitent d'un mécanisme que notre travail réutilise.
 
-Ces six approches se répartissent en deux groupes. Les trois premières, CTINexus, LADDER et FALCON, partent de rapports de renseignement sur les menaces (CTI) et les transforment en connaissances structurées, voire en défenses : elles représentent la chaîne qui va du texte brut à la protection. Les trois suivantes, TechniqueRAG, ATAG et Self-Refine, ne couvrent pas toute cette chaîne, mais chacune traite une étape précise que notre approche doit également réaliser : classer une attaque dans une taxonomie, constituer une base de connaissances sur les vulnérabilités des LLM, et corriger les réponses d'un modèle. Chaque approche est analysée selon la même grille : son principe, sa méthodologie, ses contributions et résultats, et ses limites. Le lien entre ces approches et notre travail est établi au chapitre suivant, dans la synthèse critique. Les résultats chiffrés sont ceux rapportés par les auteurs.
+Ces six approches se répartissent en deux groupes. Les trois premières, CTINexus, LADDER et FALCON, partent de rapports de renseignement sur les menaces (CTI) et les transforment en connaissances structurées, voire en défenses : elles représentent la chaîne qui va du texte brut à la protection. Les trois suivantes, TechniqueRAG, ATAG et Self-Refine, ne couvrent pas toute cette chaîne, mais chacune traite une étape précise que notre approche doit également réaliser : classer une attaque dans une taxonomie, constituer une base de connaissances sur les vulnérabilités des LLM, et corriger les réponses d'un modèle. Chaque approche est analysée selon la même grille : son principe, sa méthodologie, ses contributions et résultats, et ses limites. Une synthèse critique, en fin de chapitre, confronte ensuite ces approches aux difficultés du chapitre 1 et à ce que vise notre travail. Les résultats chiffrés sont ceux rapportés par les auteurs.
 
 ## 2.1 CTINexus : construction de graphes de connaissances CTI par apprentissage en contexte
 
@@ -383,84 +380,86 @@ L'efficacité de Self-Refine dépend de la capacité du modèle à juger correct
 
 D'autres travaux complètent ce panorama sans être analysés en détail ici. Le raisonnement à partir de cas, formalisé par le cycle « retrouver, réutiliser, réviser, retenir » (Aamodt et Plaza, 1994), a récemment été combiné à la génération augmentée par la recherche : CBR-RAG (Wiratunga et al., 2024) structure la recherche autour de cas similaires et montre que cette organisation améliore la qualité des réponses dans le domaine juridique. Dans le domaine de la réponse aux incidents, CyberRAG (Blefari et al., 2026) classe une attaque à partir d'alertes de détection d'intrusion, retrouve un contexte pertinent et génère un rapport accompagné de recommandations, mais s'appuie sur le trafic réseau et sur une base interne à l'organisation plutôt que sur la littérature scientifique. Enfin, des outils comme RAGAS (Es et al., 2024) ou MiniCheck (Tang et al., 2024) mesurent si une réponse est fidèle au contexte retrouvé, une propriété proche de celle que contrôle notre vérificateur et dont nous discuterons les limites dans l'évaluation.
 
-## 2.8 Conclusion
+## 2.8 Synthèse critique de l'état de l'art
 
-Les six approches étudiées couvrent, chacune, une partie du chemin qui mène d'un texte de sécurité à une défense. CTINexus et LADDER extraient et structurent les connaissances, FALCON produit des défenses, TechniqueRAG classe les attaques dans une taxonomie, ATAG constitue une base de vulnérabilités des LLM et Self-Refine corrige les réponses d'un modèle. Aucune, cependant, ne réunit l'ensemble de ces étapes pour les attaques visant les LLM, et aucune ne mesure comment l'erreur d'une étape se transmet aux suivantes. Le chapitre suivant compare ces approches de manière systématique afin de dégager précisément les besoins auxquels notre travail répond.
+Les sections précédentes ont présenté chaque approche séparément. Cette synthèse les examine ensemble, de deux points de vue : celui des quatre difficultés posées au chapitre 1, puis celui de ce que notre approche, CARL (*Case-based Attack Remediation for LLMs*), cherche à réaliser. Les jugements portés relèvent de notre analyse des articles.
 
----
+### 2.8.1 Couverture des difficultés du chapitre 1
 
-# Chapitre 3 — Synthèse critique, positionnement et contributions
+Le tableau 2.1 indique, pour chaque approche, si elle traite chacune des quatre difficultés identifiées au chapitre 1, ainsi que la propagation des erreurs entre étapes, qui relie ces difficultés entre elles.
 
-Le chapitre précédent a présenté six approches, chacune avec ses propres objectifs, données et méthodes. Ce chapitre ne les compare pas entre elles : il les confronte à ce que notre approche, CARL (*Case-based Attack Remediation for LLMs*), cherche à réaliser, c'est-à-dire produire, à partir de la littérature scientifique, des recommandations de défense vérifiables contre les attaques visant les LLM. Cette comparaison permet d'identifier ce que l'état de l'art fournit déjà à CARL, ce qui lui manque, puis d'en déduire notre positionnement et nos contributions. CARL est présenté ici dans ses grandes lignes ; sa méthodologie et son architecture sont détaillées au chapitre 4. Les jugements portés sur les six approches relèvent de notre analyse des articles ; lorsqu'une propriété n'est pas décrite dans un article, nous l'indiquons comme non rapportée.
+*Tableau 2.1 — Difficultés du chapitre 1 traitées par les approches étudiées (notre analyse ; ● traitée, ◐ partiellement traitée, ○ non traitée)*
 
-## 3.1 Critères de comparaison
+| Approche | D1 — Extraire des connaissances fiables | D2 — Ancrer dans une taxonomie adaptée | D3 — Granularité suffisante | D4 — Hallucinations et vérification | Propagation des erreurs |
+|---|---|---|---|---|---|
+| CTINexus | ◐ | ○ | ◐ | ○ | ○ |
+| LADDER | ◐ | ◐ | ◐ | ○ | ○ |
+| FALCON | ◐ | ○ | ◐ | ◐ | ○ |
+| TechniqueRAG | ○ | ◐ | ○ | ◐ | ○ |
+| ATAG | ◐ | ● | ◐ | ○ | ○ |
+| Self-Refine | ○ | ○ | ○ | ◐ | ○ |
 
-Les critères de comparaison sont définis à partir de ce que CARL doit accomplir pour répondre à la problématique. Chacun correspond à une exigence de notre approche, et permet de vérifier si une approche existante la satisfait déjà :
+Pour **D1**, CTINexus, LADDER et FALCON extraient automatiquement des connaissances, mais à partir de rapports CTI et non d'articles scientifiques ; ATAG part bien d'articles, mais construit sa base à la main. Pour **D2**, seul ATAG utilise MITRE ATLAS ; LADDER et TechniqueRAG s'appuient sur ATT&CK, qui ne couvre pas les attaques propres aux LLM. Pour **D3**, les approches décrivent des entités, des schémas, des règles ou des vulnérabilités, mais aucune ne décrit le déroulement de l'attaque étape par étape. Pour **D4**, les vérifications existantes portent sur la validité d'un identifiant (TechniqueRAG) ou sont confiées, au moins en partie, au modèle qui a produit la réponse (FALCON, Self-Refine). Enfin, aucune approche ne mesure la propagation des erreurs.
 
-- **la source et les attaques visées** : CARL exploite des articles scientifiques consacrés aux attaques contre les LLM ; d'où l'approche tire-t-elle ses connaissances, et quelles attaques couvre-t-elle ?
-- **le mode de construction** : CARL construit sa base automatiquement ; l'approche est-elle automatique ou manuelle ?
-- **la granularité** : CARL décrit chaque attaque par une chaîne causale ; à quel niveau de détail l'approche décrit-elle les attaques ?
-- **la taxonomie de référence** : CARL ancre chaque attaque dans MITRE ATLAS ; à quel référentiel l'approche se rattache-t-elle ?
-- **la défense et son contrôle** : CARL recommande une mesure adaptée et la vérifie hors du modèle générateur ; l'approche propose-t-elle une défense, et qui la contrôle ?
-- **la traçabilité et la propagation des erreurs** : chaque réponse de CARL cite sa source, et CARL mesure l'effet d'une erreur d'une étape sur les suivantes ; l'approche permet-elle l'un et l'autre ?
+Deux constats se dégagent. D'une part, aucune difficulté n'est entièrement traitée par plus d'une approche, et aucune approche ne traite plus d'une difficulté entièrement. D'autre part, la dernière colonne est vide : les travaux existants évaluent leurs étapes séparément, sans mesurer comment une erreur se transmet de l'une à l'autre.
 
-## 3.2 Comparaison des approches avec CARL
+### 2.8.2 Comparaison des approches avec CARL
 
-Le tableau 3.1 situe les six approches par rapport à CARL selon ces critères. La dernière colonne indique ce que réalise CARL, et la dernière ligne la limite principale de chaque approche, y compris celle de CARL.
+Pour aller au-delà de ces quatre difficultés, le tableau 2.2 compare les six approches à CARL selon les exigences de notre approche : la source et les attaques visées, le mode de construction, la granularité, la taxonomie, la défense produite et son contrôle, et la mesure de la propagation des erreurs. La dernière ligne indique la limite principale de chaque approche, y compris celle de CARL.
 
-*Tableau 3.1 — Comparaison des approches de l'état de l'art avec CARL (notre analyse ; n.r. : non rapporté)*
+*Tableau 2.2 — Comparaison des approches de l'état de l'art avec CARL (notre analyse ; « non précisée » : propriété non décrite dans l'article)*
 
 | Critère | CTINexus | LADDER | FALCON | TechniqueRAG | ATAG | Self-Refine | **CARL (notre approche)** |
 |---|---|---|---|---|---|---|---|
 | Source et attaques visées | Rapports CTI ; menaces classiques | Rapports CTI ; menaces classiques | CTI ; réseau et système | Textes CTI ; menaces classiques | Articles ; agents LLM | Non spécifique | **Articles scientifiques ; attaques contre les LLM** |
 | Construction | Automatique (LLM) | Automatique (BERT) | Automatique (LLM) | Automatique (RAG) | Manuelle | — | **Automatique (GLiNER, Mistral-7B)** |
 | Granularité | Entités et relations | Schémas d'attaque | Règle de détection | Technique | Vulnérabilité et procédure | — | **Chaîne causale** |
-| Taxonomie | Ontologie au choix | ATT&CK | n.r. | ATT&CK | ATLAS | — | **ATLAS, identifiant validé** |
+| Taxonomie | Ontologie au choix | ATT&CK | Non précisée | ATT&CK | ATLAS | — | **ATLAS, identifiant validé** |
 | Défense et contrôle | Aucune défense | Aucune défense | Règles Snort, YARA ; contrôle en partie par le modèle | Aucune défense | Aucune défense ; évaluation des risques | Révision par le même modèle | **Mesure adaptée ou « null » ; règle hors du LLM** |
-| Traçabilité et propagation | n.r. ; non mesurée | n.r. ; non mesurée | n.r. ; non mesurée | n.r. ; non mesurée | Articles sources ; non mesurée | Non ; non mesurée | **Cas, technique et article cités ; propagation mesurée** |
+| Propagation des erreurs | Non mesurée | Non mesurée | Non mesurée | Non mesurée | Non mesurée | Non mesurée | **Mesurée** |
 | Limite principale | Aucune défense | ATT&CK hors LLM | Validée par le même modèle | Effet d'une erreur non mesuré | Construction manuelle | Biais d'auto-évaluation | **Classification encore faible (chapitre 5)** |
 
-Ce tableau montre d'abord qu'aucune approche ne couvre à elle seule l'ensemble des exigences de CARL. Chacune en satisfait une partie : la plupart construisent leurs connaissances automatiquement, ATAG partage le choix de la littérature et de MITRE ATLAS, FALCON produit une défense et Self-Refine révise ses réponses. Mais ces points forts sont dispersés entre des travaux différents, conçus pour des objectifs différents, et le plus souvent pour des menaces informatiques classiques plutôt que pour les attaques contre les LLM.
+Ce tableau montre qu'aucune approche ne couvre à elle seule l'ensemble des exigences de CARL. Les premières lignes, qui portent sur l'extraction et l'organisation des connaissances, sont relativement bien couvertes. Les dernières, qui portent sur la production d'une défense, son contrôle sans dépendre du modèle et la mesure des erreurs, le sont très peu : plus on avance vers la recommandation finale, moins les approches existantes apportent de garanties. La colonne de CARL n'est pas présentée comme idéale : sa dernière ligne rappelle que la classification des attaques reste son étape la plus fragile, ce que le chapitre 5 mesure.
 
-Le tableau fait ensuite apparaître une rupture nette entre la partie haute et la partie basse. Les premières lignes, qui portent sur l'extraction et l'organisation des connaissances, sont relativement bien couvertes par l'état de l'art. Les dernières, qui portent sur ce qui se passe après, c'est-à-dire produire une défense, la contrôler sans dépendre du modèle et pouvoir en retrouver la source, le sont très peu. Plus on avance vers la recommandation finale, moins les approches existantes apportent de garanties. C'est précisément sur cette partie de la chaîne que CARL concentre ses choix.
+### 2.8.3 Limites de l'état de l'art
 
-Enfin, aucune des six approches ne mesure ce que devient une erreur lorsqu'elle passe d'une étape à la suivante, alors que toutes enchaînent plusieurs traitements. La colonne de CARL n'est pas pour autant présentée comme idéale : sa dernière ligne rappelle que la classification des attaques reste son étape la plus fragile. Nous l'indiquons dès maintenant, car c'est justement la mesure de cette faiblesse et de ses effets sur les étapes suivantes qui constitue l'une de nos contributions.
+Cette analyse fait apparaître cinq limites, qui serviront de point de départ au positionnement présenté au chapitre 3.
 
-## 3.3 Limites de l'état de l'art
+**L1 — Des connaissances tirées de rapports CTI plutôt que de la littérature scientifique.** Quatre des six approches exploitent des rapports CTI, qui décrivent des incidents ou des campagnes observés. Ces rapports sont précieux pour les menaces informatiques classiques, mais les attaques contre les LLM sont aujourd'hui surtout décrites dans des articles de recherche, qui présentent à la fois le mécanisme de l'attaque et, souvent, une défense évaluée. Seul ATAG s'appuie sur des articles, et il le fait manuellement.
 
-Cette comparaison fait apparaître cinq limites de l'état de l'art par rapport à ce que vise CARL. Elles correspondent aux difficultés posées dans la problématique.
+**L2 — Une taxonomie inadaptée aux attaques contre les LLM.** LADDER et TechniqueRAG rattachent les attaques à MITRE ATT&CK, qui ne couvre pas nativement l'injection de *prompt* ou le *jailbreak*. Seul ATAG utilise MITRE ATLAS, le référentiel dédié aux systèmes d'IA. Par ailleurs, les approches qui valident un identifiant vérifient qu'il appartient à la taxonomie, ce qui n'établit pas qu'il s'agit de la bonne technique ; TechniqueRAG obtient d'ailleurs des résultats nettement plus faibles sur les descriptions les moins standardisées.
 
-### 3.3.1 L1 — Des connaissances tirées de rapports CTI plutôt que de la littérature scientifique
+**L3 — Une granularité limitée aux entités ou aux techniques.** Les approches décrivent les attaques sous la forme d'entités et de relations (CTINexus), de schémas rattachés à une technique (LADDER, TechniqueRAG) ou de règles de détection (FALCON). Aucune ne décrit explicitement le déroulement de l'attaque en étapes successives, depuis le canal d'entrée jusqu'à son effet. Or c'est ce niveau de détail qui permet de choisir une défense agissant sur un point précis de l'attaque.
 
-Quatre des six approches exploitent des rapports CTI, qui décrivent des incidents ou des campagnes observés. Ces rapports sont précieux pour les menaces informatiques classiques, mais les attaques contre les LLM sont aujourd'hui surtout décrites dans des articles de recherche, qui présentent à la fois le mécanisme de l'attaque et, souvent, une défense évaluée. Seul ATAG s'appuie sur des articles, et il le fait manuellement.
+**L4 — Peu de défenses, et une vérification confiée au modèle.** Une seule approche produit une défense, et sa qualité est contrôlée en partie par le modèle qui l'a générée. Les travaux sur l'auto-correction montrent que ce type de vérification est fragile, car un LLM tend à valider ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024). Par ailleurs, aucune approche ne prévoit explicitement le cas où la littérature ne propose pas de défense : rien n'empêche alors le modèle d'en inventer une.
 
-### 3.3.2 L2 — Une taxonomie inadaptée aux attaques contre les LLM
+**L5 — Une traçabilité rarement assurée et des erreurs évaluées étape par étape.** Hormis ATAG, dont les enregistrements proviennent d'articles identifiés, les approches ne permettent pas de retrouver la source précise sur laquelle repose chaque résultat. Surtout, toutes évaluent leurs étapes isolément : la qualité d'une classification, d'une extraction ou d'une règle. Aucune ne mesure ce que devient une erreur lorsqu'elle est réutilisée par l'étape suivante, alors que, dans un système qui enchaîne extraction, classification, recherche et génération, c'est cette propagation qui détermine la qualité de la recommandation finale. ATAG, en construisant sa base à la main, évite le coût de l'automatisation sans le mesurer.
 
-LADDER et TechniqueRAG rattachent les attaques à MITRE ATT&CK, qui ne couvre pas nativement l'injection de *prompt* ou le *jailbreak*. Seul ATAG utilise MITRE ATLAS, le référentiel dédié aux systèmes d'IA. Par ailleurs, les approches qui valident un identifiant vérifient qu'il appartient à la taxonomie, ce qui n'établit pas qu'il s'agit de la bonne technique ; TechniqueRAG obtient d'ailleurs des résultats nettement plus faibles sur les descriptions les moins standardisées.
+## 2.9 Conclusion
 
-### 3.3.3 L3 — Une granularité limitée aux entités ou aux techniques
+Ce chapitre a présenté six approches qui exploitent des textes de sécurité ou des modèles de langage, puis les a examinées ensemble. Collectivement, elles couvrent une grande partie du chemin qui mène d'un texte à une défense : CTINexus et LADDER extraient et structurent des connaissances, TechniqueRAG classe une attaque dans une taxonomie, ATAG constitue une base de vulnérabilités des LLM, FALCON produit des défenses et Self-Refine révise les réponses d'un modèle. Chacune apporte ainsi un mécanisme que notre approche réutilise.
 
-Les approches décrivent les attaques sous la forme d'entités et de relations (CTINexus), de schémas rattachés à une technique (LADDER, TechniqueRAG) ou de règles de détection (FALCON). Aucune ne décrit explicitement le déroulement de l'attaque en étapes successives, depuis le canal d'entrée jusqu'à son effet. Or c'est ce niveau de détail qui permet de choisir une défense agissant sur un point précis de l'attaque.
+Ces apports restent pourtant dispersés. La plupart des approches partent de rapports CTI et visent des menaces informatiques classiques ; seule ATAG s'intéresse aux attaques contre les LLM et utilise MITRE ATLAS, mais à partir d'une base construite à la main. Une seule approche produit une défense, et sa vérification dépend en partie du modèle qui l'a générée. Aucune ne décrit l'attaque par son déroulement, et aucune ne mesure comment une erreur commise à une étape se transmet aux suivantes.
 
-### 3.3.4 L4 — Peu de défenses, et une vérification confiée au modèle
+Ces constats, résumés par les cinq limites L1 à L5, délimitent l'espace dans lequel se situe notre travail. Le chapitre suivant en déduit le positionnement de CARL et ses contributions.
 
-Une seule approche produit une défense, et sa qualité est contrôlée en partie par le modèle qui l'a générée. Les travaux sur l'auto-correction montrent que ce type de vérification est fragile, car un LLM tend à valider ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024). Par ailleurs, aucune approche ne prévoit explicitement le cas où la littérature ne propose pas de défense : rien n'empêche alors le modèle d'en inventer une.
+---
 
-### 3.3.5 L5 — Une traçabilité rarement assurée et des erreurs évaluées étape par étape
+# Chapitre 3 — Positionnement et contributions
 
-Hormis ATAG, dont les enregistrements proviennent d'articles identifiés, les approches ne permettent pas de retrouver la source précise sur laquelle repose chaque résultat. Surtout, toutes évaluent leurs étapes isolément : la qualité d'une classification, d'une extraction ou d'une règle. Aucune ne mesure ce que devient une erreur lorsqu'elle est réutilisée par l'étape suivante, alors que, dans un système qui enchaîne extraction, classification, recherche et génération, c'est cette propagation qui détermine la qualité de la recommandation finale. ATAG, en construisant sa base à la main, évite le coût de l'automatisation sans le mesurer.
+La synthèse critique du chapitre 2 a montré que l'état de l'art fournit des composants solides, mais dispersés, et a fait apparaître cinq limites (L1 à L5). Ce chapitre en déduit le positionnement de notre approche, CARL (*Case-based Attack Remediation for LLMs*), puis présente les deux contributions de ce travail. CARL est présenté ici dans ses grandes lignes ; sa méthodologie et son architecture sont détaillées au chapitre 4.
 
-## 3.4 Positionnement
+## 3.1 Positionnement
 
 Notre positionnement découle directement des cinq limites L1 à L5. L'état de l'art a construit des composants solides : extraire des connaissances, classer une attaque, constituer une base de vulnérabilités, produire une défense ou corriger une réponse. Notre objectif n'est pas de dépasser chacun de ces composants sur sa propre tâche, mais de les réunir dans une même approche de recommandation de défenses pour les attaques visant les LLM, puis de mesurer ce qui se passe de bout en bout lorsqu'ils sont enchaînés.
 
 CARL aborde pour cela la recommandation de défense comme un problème de raisonnement à partir de cas. Plutôt que de laisser un modèle générer librement une défense, il lui fournit des cas d'attaques documentés, extraits de la littérature et ancrés dans MITRE ATLAS ; face à une nouvelle attaque, il retrouve les cas les plus proches, adapte leur défense, puis vérifie la recommandation avant de la proposer.
 
-Le tableau 3.2 fait le lien entre l'analyse de la section 3.3 et la conception de CARL : chaque ligne reprend l'une des cinq limites identifiées et indique le choix de conception par lequel CARL y répond.
+Le tableau 3.1 fait le lien entre les limites identifiées à la fin du chapitre 2 et la conception de CARL : chaque ligne reprend l'une des cinq limites identifiées et indique le choix de conception par lequel CARL y répond.
 
-*Tableau 3.2 — Réponse de CARL aux limites de l'état de l'art (section 3.3)*
+*Tableau 3.1 — Réponse de CARL aux limites de l'état de l'art*
 
-| Limite (section 3.3) | Choix de conception de CARL |
+| Limite de l'état de l'art | Choix de conception de CARL |
 |---|---|
 | L1 — Connaissances tirées de rapports CTI, pas de la littérature | Base de cas extraite automatiquement d'articles scientifiques sur les attaques contre les LLM |
 | L2 — Taxonomie inadaptée aux attaques contre les LLM | Ancrage de chaque cas dans MITRE ATLAS, avec vérification de l'identifiant proposé |
@@ -470,27 +469,27 @@ Le tableau 3.2 fait le lien entre l'analyse de la section 3.3 et la conception d
 
 Ce positionnement place CARL au croisement des approches étudiées. Comme CTINexus et LADDER, il extrait automatiquement des connaissances structurées d'un texte ; comme TechniqueRAG, il restreint et vérifie la technique attribuée à chaque attaque ; comme ATAG, il s'appuie sur la littérature et sur MITRE ATLAS ; comme FALCON, il produit une défense ; et comme Self-Refine, il révise une réponse jugée insuffisante. Il s'en distingue toutefois sur deux points : la vérification n'est jamais confiée au modèle qui a produit la recommandation, et l'évaluation ne s'arrête pas à chaque étape prise isolément.
 
-## 3.5 Contributions
+## 3.2 Contributions
 
 Ce travail apporte deux contributions principales.
 
-### 3.5.1 Contribution 1 : une approche de recommandation de défenses vérifiables
+### 3.2.1 Contribution 1 : une approche de recommandation de défenses vérifiables
 
 La première contribution est CARL lui-même : une approche de recommandation de défenses contre les attaques visant les LLM, dont chaque réponse est vérifiable. Sa base de cas est construite automatiquement à partir d'articles scientifiques et chaque cas est rattaché à une technique MITRE ATLAS validée ; l'absence de défense documentée est enregistrée explicitement au lieu d'être comblée par le modèle ; l'adaptation de la défense s'appuie sur la chaîne causale de la nouvelle attaque ; et la vérification est séparée de la génération et confiée à une règle déterministe. Chaque recommandation est ainsi accompagnée du cas sur lequel elle repose, de la technique ATLAS de ce cas et du verdict du vérificateur. Cette propriété, que nous appelons l'auditabilité, permet à un analyste de contrôler une recommandation avant de l'appliquer.
 
-### 3.5.2 Contribution 2 : une mesure de la propagation des erreurs d'une étape à l'autre
+### 3.2.2 Contribution 2 : une mesure de la propagation des erreurs d'une étape à l'autre
 
 La seconde contribution est méthodologique. Chaque mécanisme de contrôle de CARL vérifie une propriété facile à contrôler, que nous appelons un *proxy*, à la place de la propriété réellement recherchée : qu'un identifiant soit valide plutôt que correct, qu'un cas soit proche plutôt que pertinent, qu'une recommandation cite une source plutôt qu'elle constitue une bonne défense. Nous mesurons, étape par étape et sur les mêmes cas, l'écart entre ces deux propriétés, puis la manière dont l'erreur d'une étape se transmet aux suivantes. Cette mesure n'est possible que parce que chaque recommandation est traçable : lorsqu'une recommandation est fausse, on peut remonter jusqu'à l'étape qui a produit l'erreur. Les deux contributions sont donc liées : l'auditabilité de CARL est ce qui rend la propagation des erreurs mesurable. Les résultats de cette mesure sont présentés au chapitre 5.
 
-## 3.6 Conclusion
+## 3.3 Conclusion
 
-La comparaison des six approches avec CARL a montré que l'état de l'art fournit des composants solides mais étudiés séparément, le plus souvent pour des menaces informatiques classiques, et qu'aucun travail ne mesure ce qui se passe lorsqu'on les enchaîne pour protéger un système fondé sur un LLM. Les cinq limites identifiées ont conduit à notre positionnement : une approche, CARL, qui réunit extraction, ancrage dans MITRE ATLAS, adaptation et vérification hors du modèle, et une évaluation qui mesure la propagation des erreurs entre ces étapes. Le chapitre suivant traduit ce positionnement en objectifs précis, puis présente la méthodologie mise en œuvre pour les atteindre : le *pipeline* global de CARL et son architecture.
+Ce chapitre a traduit les cinq limites de l'état de l'art en un positionnement : une approche, CARL, qui réunit extraction, ancrage dans MITRE ATLAS, adaptation et vérification hors du modèle, et une évaluation qui mesure la propagation des erreurs entre ces étapes. Le chapitre suivant traduit ce positionnement en objectifs précis, puis présente la méthodologie mise en œuvre pour les atteindre : le *pipeline* global de CARL et son architecture.
 
 ---
 
 # Chapitre 4 — Objectifs et méthodologie
 
-Le chapitre précédent a montré que les approches existantes couvrent séparément l'extraction de connaissances, la classification des attaques et la production de défenses, mais qu'aucune ne relie ces étapes pour les attaques visant les LLM, ni ne mesure ce que devient une erreur lorsqu'elle passe d'une étape à la suivante. Ce chapitre traduit ce positionnement en objectifs, puis décrit la manière dont CARL les réalise. La section 4.1 présente l'objectif général et les cinq objectifs spécifiques. La section 4.2 donne une vue d'ensemble du *pipeline*, en montrant comment chaque objectif devient une étape. La section 4.3 détaille l'architecture et la mise en œuvre de chacune de ces étapes.
+Les chapitres 2 et 3 ont montré que les approches existantes couvrent séparément l'extraction de connaissances, la classification des attaques et la production de défenses, mais qu'aucune ne relie ces étapes pour les attaques visant les LLM, ni ne mesure ce que devient une erreur lorsqu'elle passe d'une étape à la suivante. Ce chapitre traduit ce positionnement en objectifs, puis décrit la manière dont CARL les réalise. La section 4.1 présente l'objectif général et les cinq objectifs spécifiques. La section 4.2 donne une vue d'ensemble du *pipeline*, en montrant comment chaque objectif devient une étape. La section 4.3 détaille l'architecture et la mise en œuvre de chacune de ces étapes.
 
 ## 4.1 Objectifs
 
@@ -502,7 +501,7 @@ Chacun de ces trois qualificatifs a un sens précis. Une recommandation est *con
 
 ### 4.1.2 Objectifs spécifiques
 
-L'objectif général se décompose en cinq objectifs spécifiques (OS). Chacun répond à l'une des limites de l'état de l'art identifiées au chapitre 3.
+L'objectif général se décompose en cinq objectifs spécifiques (OS). Chacun répond à l'une des limites de l'état de l'art identifiées à la fin du chapitre 2.
 
 **OS1 — Extraire des articles l'attaque, son mécanisme et sa défense.** Les approches comme CTINexus, LADDER ou TechniqueRAG partent de rapports CTI, qui décrivent surtout des menaces informatiques classiques. Or les attaques contre les LLM sont aujourd'hui documentées principalement dans des articles scientifiques. Le premier objectif est donc d'extraire automatiquement de ces articles une description structurée de chaque attaque, de son mécanisme et, lorsqu'elle existe, de la défense proposée par les auteurs.
 

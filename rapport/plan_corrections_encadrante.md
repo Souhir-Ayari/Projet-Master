@@ -4,12 +4,12 @@ Source : trois mails de Dr Amal Tarifa en réponse à la version du rapport (25/
 Principe : une étape à la fois ; chaque étape est validée avant de passer à la suivante.
 Statut : ☐ à faire · ◐ en cours · ☑ validé
 
-## Étape 0 — Décision préalable : Word ou LaTeX ☐
+## Étape 0 — Décision préalable : Word ou LaTeX ☑ (Word d'abord, LaTeX à la fin)
 L'encadrante écrit « LaTeX est beaucoup meilleur ! ». À trancher avant tout le reste, car cela change la gestion des références (BibTeX), des figures et de la table des matières.
 - Option A : rester en Word (script actuel).
 - Option B : passer en LaTeX (Overleaf), à partir des sections Markdown déjà validées.
 
-## Étape 1 — Restructuration des chapitres 2 et 3 ☐ (bloquant : change la numérotation)
+## Étape 1 — Restructuration des chapitres 2 et 3 ◐ (rédigée, en attente de validation) (bloquant : change la numérotation)
 - Chapitre 2 = état de l'art **+ synthèse critique** à la fin (tableau 3.1, limites L1–L5).
 - Nouvelle §2.8 substantielle (1 à 1,5 p.) : ce que les six approches couvrent ensemble, ce qu'aucune ne couvre, transition vers le chapitre 3.
 - Tableau **approche × difficulté** (● traité, ◐ partiel, ○ non traité) reliant les 6 approches aux 4 difficultés du chapitre 1.
