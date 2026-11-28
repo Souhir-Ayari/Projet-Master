@@ -9,14 +9,14 @@ L'encadrante écrit « LaTeX est beaucoup meilleur ! ». À trancher avant tout 
 - Option A : rester en Word (script actuel).
 - Option B : passer en LaTeX (Overleaf), à partir des sections Markdown déjà validées.
 
-## Étape 1 — Restructuration des chapitres 2 et 3 ◐ (rédigée, en attente de validation) (bloquant : change la numérotation)
+## Étape 1 — Restructuration des chapitres 2 et 3 ☑ (bloquant : change la numérotation)
 - Chapitre 2 = état de l'art **+ synthèse critique** à la fin (tableau 3.1, limites L1–L5).
 - Nouvelle §2.8 substantielle (1 à 1,5 p.) : ce que les six approches couvrent ensemble, ce qu'aucune ne couvre, transition vers le chapitre 3.
 - Tableau **approche × difficulté** (● traité, ◐ partiel, ○ non traité) reliant les 6 approches aux 4 difficultés du chapitre 1.
 - Tableau 3.1 : limiter les « n.r. » et les définir clairement dans la légende.
 - Chapitre 3 autonome = **positionnement et contributions**.
 
-## Étape 2 — Chapitre 2 : compléments ☐
+## Étape 2 — Chapitre 2 : compléments ◐ (rédigée, en attente de validation)
 - Phrase de sélection : pourquoi ces six approches et pas d'autres.
 - Expliquer pourquoi LADDER (et d'autres) restent sur ATT&CK alors que le domaine a besoin d'ATLAS (lien avec la limite L2).
 - Justifier explicitement le lien entre Self-Refine et CARL (mécanisme que CARL refuse d'utiliser seul).
