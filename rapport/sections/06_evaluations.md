@@ -147,6 +147,12 @@ Cette évaluation ne répond à aucune question de recherche : elle justifie le 
 
 GLiNER obtient la meilleure précision et le meilleur F1, et n'extrait aucune entité absente du texte. Les variantes de Mistral-7B atteignent parfois un rappel plus élevé, mais au prix d'une précision faible. GLiNER est retenu surtout pour son taux d'hallucination nul : ses entités servent de contexte à la couche 2, et une entité inventée à ce stade serait transmise à toutes les étapes suivantes.
 
+![Comparaison des extracteurs](../figures/fig5_1_extracteurs.png)
+
+*Figure 5.1 — Précision, rappel et F1 des extracteurs de la couche 1 (rapporté)*
+
+La figure 5.1 fait apparaître le compromis entre les méthodes : les variantes de Mistral-7B atteignent un rappel élevé au prix d'une précision faible, alors que GLiNER équilibre les deux.
+
 ### 5.3.2 Contribution des filtres
 
 Les filtres ont été évalués sur la variante thématique de Mistral-7B, en les ajoutant un par un aux mêmes sorties enregistrées du modèle.
@@ -227,6 +233,12 @@ CARL retrouve les trois cas les plus similaires (k = 3) si le meilleur dépasse 
 
 *Définitions — **Hit@1** : part des requêtes pour lesquelles le premier cas retrouvé est pertinent. **Hit@3** : part des requêtes pour lesquelles au moins un des trois cas retrouvés est pertinent. **MRR** (*Mean Reciprocal Rank*) : moyenne, sur les requêtes, de 1 divisé par le rang du premier cas pertinent (1 s'il est en première position, 0,5 en deuxième, 0,33 en troisième, 0 s'il n'y en a aucun). Les trois mesures vont de 0 à 1 ; plus la valeur est élevée, meilleure est la récupération.*
 
+![Récupération selon la base](../figures/fig5_2_recuperation.png)
+
+*Figure 5.2 — Hit@1 sur la base automatique et sur la base de référence, selon la configuration (rapporté)*
+
+La figure 5.2 montre que, sur la base automatique, aucune configuration ne dépasse 0,571, alors que la base de référence atteint 1,000 avec le filtre par technique.
+
 Sur la base automatique, le premier cas retrouvé est pertinent pour 8 requêtes sur 14 (Hit@1 = 0,571), quelle que soit la configuration. Les intervalles de confiance sont larges (environ 0,29 à 0,86), donc les configurations ne se distinguent pas entre elles.
 
 ### 5.5.3 Impact des erreurs de classification sur la récupération
@@ -269,6 +281,12 @@ L'expérience vérifie si une recommandation acceptée par le vérificateur est 
 
 *Hors corpus : recommandations renvoyées pour les attaques non couvertes, qui devraient être nulles. Utilité moyenne : note des deux évaluateurs humains (5.6.4).*
 
+![Ancrage et requêtes servies](../figures/fig5_3_rq3_configurations.png)
+
+*Figure 5.3 — Ancrage et nombre de requêtes servies selon la configuration (13 requêtes couvertes, rapporté)*
+
+La figure 5.3 met en évidence le compromis entre ancrage et couverture : les configurations qui atteignent un ancrage de 1,00 servent moins de requêtes, sauf le juge LLM, qui accepte presque tout.
+
 Sans récupération, aucune recommandation n'est ancrée et le modèle en propose douze pour des attaques non couvertes. Avec la récupération sans vérification, l'ancrage n'atteint que 0,42. Toutes les configurations avec vérification atteignent 1,00, mais servent un nombre de requêtes très différent : 3 à 6 pour les règles causales aux seuils a priori, 7 pour notre configuration calibrée, 12 à 13 lorsque le modèle se juge lui-même. La critique de Self-Refine a approuvé tous ses plans initiaux : seulement 13 % de ses recommandations sont ancrées.
 
 ### 5.6.3 Évaluation de l'ancrage et de la cohérence causale
@@ -308,6 +326,12 @@ Dans les trois cas, la propriété vérifiée est plus faible que la propriété
 ### 5.7.2 Analyse de la propagation des erreurs
 
 Les erreurs ne restent pas dans l'étape où elles apparaissent. L'erreur de classification de RQ1 se retrouve d'abord dans la récupération : corriger seulement les techniques fait passer le Hit@1 de 0,571 à 1,000. Elle se retrouve ensuite dans les recommandations, car le vérificateur accepte une mesure dès qu'elle cite un cas, même mal classé. L'exemple du *jailbreak* en Base64 le montre : tous les contrôles sont satisfaits, mais la mesure ne répond pas à l'attaque.
+
+![Propagation des erreurs](../figures/fig5_4_propagation.png)
+
+*Figure 5.4 — Propagation des erreurs d'une étape à l'autre (rapporté)*
+
+La figure 5.4 résume cette propagation. À chaque étape, la barre grise représente ce que le contrôle vérifie, ou la référence sans erreur de classification, et la barre bleue ce qui est réellement obtenu. L'écart de la première étape réapparaît à la deuxième sous la forme d'une perte de 43 points ; à la troisième, l'ancrage atteint 100 %, mais il ne garantit pas que la défense soit adaptée à l'attaque.
 
 Un ancrage de 1,00 à la dernière étape ne suffit donc pas à juger le *pipeline* : il faut connaître la qualité de chaque étape, mesurée sur les mêmes cas. Ces mesures héritent toutefois des limites de la revue : une seule annotatrice et peu de requêtes.
 
