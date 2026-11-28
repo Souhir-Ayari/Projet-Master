@@ -105,13 +105,9 @@ Chaque étape de CARL est évaluée sur un jeu de données adapté à ce qu'elle
 
 L'évaluation ne se limite pas à juger la recommandation finale. Chaque étape de CARL est évaluée séparément, sur les mêmes cas, pour deux raisons. D'une part, une erreur commise au début du *pipeline* peut rester invisible à la fin : une recommandation peut être bien formée et citer un cas, alors que ce cas a été mal classé deux étapes plus tôt. D'autre part, chaque mécanisme de contrôle de CARL vérifie une propriété facile à mesurer, qui n'est pas exactement la propriété recherchée. L'évaluation compare donc, à chaque étape, ce que le mécanisme vérifie et ce qu'il est censé garantir.
 
-Trois questions de recherche structurent cette comparaison, une par mécanisme de contrôle :
+Cette comparaison est organisée autour des trois questions de recherche posées au chapitre 1. Chacune porte sur un mécanisme de contrôle de CARL : la validation de l'identifiant ATLAS pour RQ1 (classification), le seuil de similarité pour RQ2 (récupération des cas) et la vérification des recommandations pour RQ3.
 
-- **RQ1 — Classification.** Un identifiant MITRE ATLAS *valide* est-il aussi *correct* ? La validation garantit que l'identifiant existe et concerne les LLM ; la question est de savoir s'il désigne la bonne technique.
-- **RQ2 — Recherche de cas.** Le cas le plus *proche* est-il vraiment un cas *pertinent* ? Le seuil de similarité est censé indiquer que la base couvre l'attaque ; la question est de savoir s'il le fait réellement.
-- **RQ3 — Vérification des recommandations.** Une défense qui *cite* un cas est-elle une *bonne* défense ? La vérification garantit qu'une mesure est rattachée à un cas ; la question est de savoir si elle protège contre l'attaque.
-
-L'extraction des entités, qui précède ces trois étapes, est évaluée en premier, car elle fournit le contexte de tout le reste du *pipeline*. Une évaluation humaine complète enfin les mesures automatiques.
+L'extraction des entités, qui précède ces trois étapes, ne correspond à aucune question de recherche : elle fait l'objet d'une évaluation préliminaire, présentée en premier car elle fournit le contexte de tout le reste du *pipeline*. Une évaluation humaine complète enfin les mesures automatiques de RQ3.
 
 ### 5.2.2 Mesures utilisées à chaque étape
 
@@ -123,7 +119,7 @@ Le tableau 5.4 récapitule, pour chaque étape, le jeu de données, ce qui est c
 |---|---|---|---|
 | Extraction des entités | 45 entités annotées | GLiNER et Mistral-7B guidé par *prompt* ; effet de chaque filtre | Précision, rappel, F1, taux d'hallucination |
 | RQ1 — Classification | Revue des 119 cas | Identifiant valide et identifiant correct | Taux de validité, taux d'exactitude, fiabilité des « null » et des abstentions, accord intra-annotateur |
-| RQ2 — Recherche | 18 requêtes | Base construite et base révisée ; requêtes couvertes et hors corpus | Hit@1, Hit@3, MRR, similarité du meilleur cas |
+| RQ2 — Récupération | 18 requêtes | Base construite et base révisée ; requêtes couvertes et hors corpus | Hit@1, Hit@3, MRR, similarité du meilleur cas |
 | RQ3 — Recommandations | 18 requêtes, 20 paires de calibration | Génération sans recherche, recherche sans vérification, boucle avec vérification, variantes du vérificateur | Ancrage, taux d'hallucination, adaptation, adéquation causale, part des requêtes servies |
 | Évaluation humaine | 76 recommandations | Les configurations de RQ3 | Échelles de 1 à 5, accord entre évaluateurs |
 
@@ -131,9 +127,9 @@ Le tableau se lit de haut en bas, dans l'ordre du *pipeline*. Pour l'extraction,
 
 Comme les effectifs sont petits, les taux sont accompagnés d'intervalles de confiance à 95 %, et la cohérence des annotations est mesurée par un coefficient d'accord (kappa de Cohen pour la revue, alpha de Krippendorff pour l'évaluation humaine).
 
-## 5.3 Extraction des entités
+## 5.3 Évaluation préliminaire : extraction des entités
 
-Cette étape compare les méthodes envisagées pour la couche 1 sur l'article annoté (45 entités) : GLiNER, qui sélectionne des segments du texte, et quatre variantes de Mistral-7B guidé par un *prompt*, de plus en plus spécifiques. La variante *naïve* donne une simple consigne ; la variante *travaillée* (*engineered*) structure davantage la demande ; la variante *personnalisée* (*custom*) part d'un besoin formulé par l'utilisateur ; la variante *thématique* (*topic*) fournit la taxonomie des sept étiquettes avec leur description.
+Cette évaluation ne répond à aucune question de recherche : elle justifie le choix de l'extracteur utilisé dans la couche 1, dont la sortie sert de contexte à toutes les étapes suivantes. Elle compare les méthodes envisagées pour la couche 1 sur l'article annoté (45 entités) : GLiNER, qui sélectionne des segments du texte, et quatre variantes de Mistral-7B guidé par un *prompt*, de plus en plus spécifiques. La variante *naïve* donne une simple consigne ; la variante *travaillée* (*engineered*) structure davantage la demande ; la variante *personnalisée* (*custom*) part d'un besoin formulé par l'utilisateur ; la variante *thématique* (*topic*) fournit la taxonomie des sept étiquettes avec leur description.
 
 ### 5.3.1 Choix de l'extracteur
 
@@ -174,9 +170,9 @@ Les précisions sont faibles pour toutes les méthodes, mais elles sous-estiment
 
 Deux conséquences en découlent. D'une part, la précision absolue de toutes les méthodes du tableau 5.5 est sous-estimée. D'autre part, le classement des méthodes ne reste valable que si la part d'entités valides non annotées est comparable d'une méthode à l'autre, ce qui n'a pas été vérifié. C'est une raison supplémentaire de fonder le choix de GLiNER sur l'absence d'hallucination plutôt que sur le F1. Ces résultats portent enfin sur un seul article et une seule configuration.
 
-## 5.4 Classification : validité et exactitude (RQ1)
+## 5.4 RQ1 — Classification des attaques
 
-**Question de recherche : une classification correcte dans MITRE ATLAS permet-elle réellement d'identifier correctement le cas d'attaque ?**
+**Question de recherche (RQ1) : un identifiant MITRE ATLAS validé par le système désigne-t-il réellement la bonne technique d'attaque, malgré la proximité de certaines techniques ?**
 
 Cette section évalue la capacité de CARL à associer chaque attaque extraite à la technique ATLAS appropriée.
 
@@ -210,9 +206,9 @@ Ces erreurs ont des conséquences sur les étapes suivantes. La recherche de cas
 
 La validation ATLAS apporte une garantie réelle mais limitée : elle empêche les identifiants inventés ou hors sujet, mais ne garantit la bonne technique qu'environ une fois sur deux. Un identifiant valide ne suffit donc pas à identifier correctement le cas d'attaque. Ces taux reposent sur une revue faite par une seule personne (kappa intra-annotateur de 0,62 pour la technique) et doivent être lus comme des bornes supérieures. RQ2 mesure ce que cette erreur coûte à la recherche des cas.
 
-## 5.5 RQ2 — Évaluation de la récupération des cas similaires
+## 5.5 RQ2 — Récupération des cas similaires
 
-**Question de recherche : le cas le plus proche retrouvé par CARL est-il vraiment un cas pertinent, et le seuil de similarité indique-t-il correctement quand la base ne couvre pas une attaque ?**
+**Question de recherche (RQ2) : le cas le plus proche retrouvé dans la base est-il vraiment pertinent pour une nouvelle attaque, dans quelle mesure les erreurs de classification affectent-elles cette récupération, et le système sait-il signaler qu'une attaque n'est pas couverte ?**
 
 ### 5.5.1 Objectif de l'expérience
 
@@ -247,9 +243,9 @@ Un cas proche n'est pas forcément pertinent, et une similarité élevée ne pro
 
 **Réponse à RQ2.** Non : le premier cas est pertinent pour 57,1 % des requêtes seulement, et les erreurs de classification coûtent 43 points de Hit@1. Le seuil ne signale pas de manière fiable les attaques non couvertes.
 
-## 5.6 RQ3 — Évaluation de la qualité et de la vérification des recommandations de défense
+## 5.6 RQ3 — Qualité et vérification des recommandations
 
-**Question de recherche : une recommandation qui cite un cas, et passe donc la vérification, est-elle vraiment une bonne défense ?**
+**Question de recherche (RQ3) : une recommandation qui cite un cas, et passe donc la vérification, est-elle vraiment une défense adaptée à l'attaque ?**
 
 ### 5.6.1 Objectif de l'expérience
 

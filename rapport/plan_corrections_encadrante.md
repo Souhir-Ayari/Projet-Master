@@ -32,13 +32,13 @@ L'encadrante écrit « LaTeX est beaucoup meilleur ! ». À trancher avant tout 
 - Enjeux / publics visés (2–3 phrases).
 - Hypothèses H1–H3 : seulement si elles sont testées au chapitre 5 (à décider).
 
-## Étape 4 — Introduction générale ◐ (rédigée, en attente de validation)
+## Étape 4 — Introduction générale ☑
 - Utiliser et introduire le mot « hallucination ».
 - Clarifier **Nexus Intel vs CARL** (une phrase).
 - Annoncer les contributions.
 - Paragraphe « Organisation du mémoire » (une phrase par chapitre, renvoi aux RQ).
 
-## Étape 5 — Chapitre 5 ☐
+## Étape 5 — Chapitre 5 ◐ (rédigée, en attente de validation)
 - §5.3 renommée « Évaluation préliminaire : extraction des entités » (ou fondue dans le protocole).
 - Raccourcir le titre de §5.6 (problème d'affichage dans la table des matières).
 - Renvois RQ1–RQ3 cohérents avec le nouveau §1.3.

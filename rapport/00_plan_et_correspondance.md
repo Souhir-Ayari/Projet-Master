@@ -40,7 +40,7 @@ Le rapport complet est assemblé dans `rapport/Rapport_Memoire_CARL.docx` par `p
 | 5. Évaluations | 16 |
 | 5.1 Données (corpus, base de cas, jeux de test) | 3 |
 | 5.2 Protocole expérimental | 2 |
-| 5.3 Méthodes d'extraction (GLiNER vs Mistral, filtres) | 2 |
+| 5.3 Évaluation préliminaire : extraction des entités | 2 |
 | 5.4 Classification : validité et exactitude (RQ1) | 2 |
 | 5.5 Recherche de cas : similarité et couverture (RQ2) | 2 |
 | 5.6 Recommandations : qualité et vérification, avec évaluation humaine (RQ3) | 4 |
