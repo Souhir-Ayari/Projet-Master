@@ -256,11 +256,13 @@ def fig_ch4_pipeline():
     ax.axis("off")
     cols = [
         ("Source CTI", "OS1", "Extraction", ["Articles PDF", "Entités\n(GLiNER)", "Attaque + défense\n(Mistral-7B)"]),
-        ("ATT&CK limité", "OS2", "Ancrage", ["Technique\nMITRE ATLAS validée", "« null » si\naucune défense", "Base de 119 cas"]),
+        ("ATT&CK limité", "OS2", "Ancrage", ["Technique ATLAS validée\nou abstention", "« null » si\naucune défense", "Base de 119 cas"]),
         ("Granularité", "OS3", "Chaîne causale", ["Nouvelle attaque", "Vecteur d'entrée\n→ contournement\n→ impact"]),
         ("Aucune défense", "OS4", "Cas similaires", ["Recherche\nk = 3 · θ = 0,6", "Mesure adaptée\nau maillon cassé"]),
         ("Auto-validation", "OS5", "Vérification", ["Règle déterministe\nhors du LLM", "Mesure + cas cité\n(sinon : révision)"]),
     ]
+    notes = {2: "description structurée,\npas d'inférence causale", 3: "aucun cas ≥ θ :\nabstention",
+             4: "rejet après N = 1 révision :\nmesure écartée"}
     w, gap, x0 = 2.75, 0.4, 0.3
     for k, (lim, os_, step, items) in enumerate(cols):
         x = x0 + k * (w + gap)
@@ -279,6 +281,8 @@ def fig_ch4_pipeline():
                 ec=ORANGE if last else BLUE, fs=10, bold=last)
             if not last:
                 arrow(ax, x + w / 2, y - 0.02, x + w / 2, ys[i + 1] + hb + 0.02)
+        if k in notes:
+            box(ax, x + 0.2, 1.45, w - 0.4, 0.62, notes[k], fc="white", ec="#999999", fs=9, color=INK2, ls="--")
         if k < len(cols) - 1:
             arrow(ax, x + w + 0.03, 3.7, x + w + gap - 0.03, 3.7, color=INK2)
     xa, xb = x0, x0 + 2 * w + gap
@@ -318,7 +322,7 @@ def fig_ch4_architecture():
             arrow(ax, x + 2.23, 2.95, top[i + 1][0] - 0.03, 2.95)
     box(ax, 5.6, 0.6, 2.2, 1.2, "Proposer\nMistral-7B (OS4)", fs=10)
     box(ax, 3.0, 0.6, 2.2, 1.2, "Vérifier\nrègle hors du LLM\n(OS5)", fs=10)
-    box(ax, 0.4, 0.6, 2.2, 1.2, "Réponse\nmesure + cas cité", fc=ORANGE_L, ec=ORANGE, fs=10, bold=True)
+    box(ax, 0.4, 0.6, 2.2, 1.2, "Réponse\nmesures + cas cités\n(ou abstention)", fc=ORANGE_L, ec=ORANGE, fs=10, bold=True)
     arrow(ax, 6.7, 2.32, 6.7, 1.83)
     arrow(ax, 5.57, 1.35, 5.23, 1.35)
     arrow(ax, 2.97, 1.2, 2.63, 1.2)
@@ -341,8 +345,17 @@ def fig_ch4_architecture():
     ax.add_patch(FancyArrowPatch((15.05, 5.3), (15.05, 3.5), connectionstyle="arc3,rad=-0.3", arrowstyle="-|>",
                                  mutation_scale=14, color=BLUE, lw=1.3, ls="--"))
     ax.text(15.3, 4.4, "indexation", fontsize=9, color=BLUE, rotation=90, va="center")
-    arrow(ax, 7.83, 2.95, 11.37, 3.45, color=BLUE)
-    ax.text(9.6, 3.35, "recherche", fontsize=9, color=BLUE, ha="center")
+    arrow(ax, 7.83, 3.3, 11.37, 3.75, color=BLUE)
+    ax.text(9.6, 3.68, "recherche", fontsize=9, color=BLUE, ha="center")
+    # composant non évalué et abstention
+    box(ax, 8.2, 2.45, 2.3, 0.78, "Recherche secondaire\nd'articles (implémentée,\nnon évaluée)",
+        fc="white", ec="#999999", fs=8.5, color=INK2, ls="--")
+    arrow(ax, 7.83, 2.8, 8.17, 2.8, color="#999999")
+    box(ax, 8.2, 1.5, 2.3, 0.72, "Abstention\naucun cas ≥ θ", fc="white", ec=INK2, fs=9, color=INK2)
+    arrow(ax, 7.83, 2.45, 8.17, 1.95, color=INK2)
+    ax.text(5.6, 4.85, "abstention si identifiant non confirmé", fontsize=9, color=INK2, style="italic")
+    ax.text(8.25, 0.35, "Rejet après N = 1 révision :\nmesure écartée. Aucune mesure\nacceptée : requête non servie.",
+            fontsize=8.5, color=INK2, style="italic", va="center")
     arrow(ax, 7.83, 1.2, 11.37, 1.05, color=INK2)
     ax.text(9.6, 1.25, "génère", fontsize=9, color=INK2, ha="center")
     save(fig, "fig4_2_architecture.png")

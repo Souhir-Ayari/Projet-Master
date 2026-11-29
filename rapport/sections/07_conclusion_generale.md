@@ -12,9 +12,9 @@ Pour répondre à ce problème, nous avons proposé CARL (*Case-based Attack Rem
 
 Ces écarts ne restent pas isolés : l'erreur d'une étape devient l'entrée de la suivante. C'est ce que nous avons appelé la substitution de *proxies*.
 
-**Contributions.** Ce travail apporte deux contributions. La première est une approche de recommandation dont chaque réponse est **vérifiable** : elle est accompagnée du cas cité, de sa technique ATLAS, de son article d'origine et du verdict du vérificateur. La seconde est **méthodologique** : grâce à cette traçabilité, il devient possible de mesurer où naît une erreur et comment elle se propage d'une étape à l'autre.
+**Contributions.** Ce travail apporte deux contributions. La première est une approche de recommandation dont chaque réponse est **traçable** : elle est accompagnée du cas cité, de sa technique ATLAS, de son article d'origine et du verdict du vérificateur. La seconde est **méthodologique** : grâce à cette traçabilité, il devient possible de mesurer où naît une erreur et comment elle se propage d'une étape à l'autre.
 
-CARL est donc vérifiable, mais pas sûr par nature : c'est sa traçabilité qui permet de mesurer l'erreur. Ce résultat rappelle qu'un bon score à la dernière étape d'un *pipeline* ne suffit pas, et qu'il faut mesurer séparément, à chaque étape, ce que le système vérifie et ce qu'il est censé garantir.
+CARL est donc traçable, mais pas sûr par nature : c'est sa traçabilité qui permet de mesurer l'erreur. Ce résultat rappelle qu'un bon score à la dernière étape d'un *pipeline* ne suffit pas, et qu'il faut mesurer séparément, à chaque étape, ce que le système vérifie et ce qu'il est censé garantir.
 
 **Perspectives.** Les limites mises en évidence ouvrent plusieurs pistes de travail.
 

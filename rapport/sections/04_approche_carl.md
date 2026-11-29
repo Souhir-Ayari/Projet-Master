@@ -16,7 +16,7 @@ Le tableau 3.1 compare CARL aux six approches analysées au chapitre 2, selon le
 |---|---|---|---|---|---|---|---|
 | Source et attaques visées | Rapports CTI ; menaces classiques | Rapports CTI ; menaces classiques | CTI ; réseau et système | Textes CTI ; menaces classiques | Articles ; agents LLM | Non spécifique | **Articles scientifiques ; attaques contre les LLM** |
 | Construction | Automatique (LLM) | Automatique (BERT) | Automatique (LLM) | Automatique (RAG) | Manuelle | — | **Automatique (GLiNER, Mistral-7B)** |
-| Granularité | Entités et relations | Schémas d'attaque | Règle de détection | Technique | Vulnérabilité et procédure | — | **Chaîne causale** |
+| Granularité | Entités et relations | Schémas d'attaque | Règle de détection | Technique | Vulnérabilité et procédure | — | **Mécanisme en trois maillons** |
 | Taxonomie | Ontologie au choix | ATT&CK | Non précisée | ATT&CK | ATLAS | — | **ATLAS, identifiant validé** |
 | Défense et contrôle | Aucune défense | Aucune défense | Règles Snort, YARA ; contrôle en partie par le modèle | Aucune défense | Aucune défense ; évaluation des risques | Révision par le même modèle | **Mesure adaptée ou « null » ; règle hors du LLM** |
 | Propagation des erreurs | Non mesurée | Non mesurée | Non mesurée | Non mesurée | Non mesurée | Non mesurée | **Mesurée** |
@@ -26,13 +26,20 @@ Ce tableau montre qu'aucune approche ne couvre à elle seule l'ensemble des exig
 
 Ce positionnement place CARL au croisement des approches étudiées. Comme CTINexus et LADDER, il extrait automatiquement des connaissances structurées d'un texte ; comme TechniqueRAG, il restreint et vérifie la technique attribuée à chaque attaque ; comme ATAG, il s'appuie sur la littérature et sur MITRE ATLAS ; comme FALCON, il produit une défense ; et comme Self-Refine, il révise une réponse jugée insuffisante. Il s'en distingue toutefois sur deux points : la vérification n'est jamais confiée au modèle qui a produit la recommandation, et l'évaluation ne s'arrête pas à chaque étape prise isolément.
 
+Par rapport à une combinaison classique de raisonnement à partir de cas, de génération augmentée par la recherche et de vérification des réponses, CARL repose sur quatre principes de conception qui lui sont propres :
+
+- **P1 — Le cas comme unité de connaissance traçable.** La connaissance n'est pas un passage de texte quelconque, mais un cas structuré (attaque, technique ATLAS, défense, article source), construit automatiquement et cité par chaque recommandation.
+- **P2 — L'abstention plutôt que l'invention.** À chaque étape, le système peut dire qu'il ne sait pas : abstention lorsque l'identifiant ATLAS n'est pas confirmé, « null » lorsque l'article ne propose aucune défense, absence de recommandation lorsque aucun cas n'est assez proche ou qu'aucune mesure ne passe la vérification.
+- **P3 — La séparation entre génération et contrôle.** Le modèle propose ; une règle fixe, qui ne fait appel à aucun modèle génératif, décide.
+- **P4 — L'évaluation de chaque contrôle sur les mêmes cas.** Chaque mécanisme de contrôle est évalué séparément, en comparant ce qu'il vérifie à ce qu'il est censé garantir, ce qui permet de suivre une erreur d'une étape à l'autre.
+
 ## 3.2 Objectifs et contributions
 
 ### 3.2.1 Objectif général
 
-L'objectif général de ce travail est de **concevoir et d'évaluer CARL, une approche qui transforme la littérature scientifique sur les attaques contre les LLM en recommandations de défense contextualisées, traçables et vérifiables**.
+L'objectif général de ce travail est de **concevoir et d'évaluer CARL, une approche qui transforme la littérature scientifique sur les attaques contre les LLM en recommandations de défense contextualisées et traçables, acceptées ou rejetées par un contrôle extérieur au modèle**.
 
-Chacun de ces trois qualificatifs a un sens précis. Une recommandation est *contextualisée* lorsqu'elle est adaptée à l'attaque étudiée, et non une défense générique valable pour toutes les attaques. Elle est *traçable* lorsqu'elle indique le cas, la technique MITRE ATLAS et l'article sur lesquels elle repose. Elle est *vérifiable* lorsqu'un contrôle, extérieur au modèle qui l'a produite, décide si elle est acceptée ou non. L'objectif comporte deux volets indissociables : concevoir l'approche, mais aussi évaluer chacune de ses étapes, afin de savoir ce que ces garanties valent réellement.
+Une recommandation est *contextualisée* lorsqu'elle est adaptée à l'attaque étudiée, et non une défense générique valable pour toutes les attaques. Elle est *traçable* lorsqu'elle indique le cas, la technique MITRE ATLAS et l'article sur lesquels elle repose. Le contrôle extérieur au modèle décide si elle est acceptée ; il ne prouve pas qu'elle est correcte. La section 3.2.4 précise ce que ces termes garantissent et ce qu'ils ne garantissent pas. L'objectif comporte deux volets indissociables : concevoir l'approche, mais aussi évaluer chacune de ses étapes, afin de savoir ce que ces garanties valent réellement.
 
 ### 3.2.2 Objectifs spécifiques
 
@@ -42,13 +49,13 @@ L'objectif général se décompose en cinq objectifs spécifiques (OS). Chacun r
 
 **OS2 — Ancrer chaque cas dans MITRE ATLAS, et enregistrer un « null » si aucune défense n'est documentée.** MITRE ATT&CK, utilisé par LADDER et TechniqueRAG, ne couvre pas les attaques propres aux LLM comme l'injection de *prompt* ou le *jailbreak*. Le deuxième objectif est de rattacher chaque attaque extraite à une technique de MITRE ATLAS dont l'identifiant a été vérifié. Il s'agit aussi de ne pas combler artificiellement une absence d'information : si un article ne propose aucune défense, le cas l'indique explicitement par une valeur « null » plutôt que par une défense inventée par le modèle.
 
-**OS3 — Représenter l'attaque par sa chaîne causale.** Les approches étudiées décrivent les attaques par des entités isolées ou par une technique. Ce niveau de détail ne permet pas de dire où une défense doit agir. Le troisième objectif est de décrire chaque nouvelle attaque par une chaîne de trois maillons : le **vecteur d'entrée** (par où le contenu malveillant atteint le modèle), le **contournement** (comment il franchit les protections) et l'**impact** (ce que l'attaquant obtient).
+**OS3 — Représenter le mécanisme de l'attaque de façon structurée.** Les approches étudiées décrivent les attaques par des entités isolées ou par une technique. Ce niveau de détail ne permet pas de dire où une défense doit agir. Le troisième objectif est de décrire chaque nouvelle attaque par une chaîne de trois maillons : le **vecteur d'entrée** (par où le contenu malveillant atteint le modèle), le **contournement** (comment il franchit les protections) et l'**impact** (ce que l'attaquant obtient). Nous appelons cette représentation, par commodité, la *chaîne causale* de l'attaque. Il s'agit d'une description structurée produite par le modèle, et non d'une inférence causale : aucune relation de cause à effet n'est démontrée ou testée.
 
 **OS4 — Recommander une défense à partir de cas similaires et l'adapter.** CTINexus, LADDER et TechniqueRAG ne produisent aucune défense. Le quatrième objectif est de recommander une mesure en retrouvant, dans la base, les cas les plus proches de la nouvelle attaque, puis en adaptant leur défense à cette attaque, en précisant quel maillon de la chaîne la mesure vient casser.
 
-**OS5 — Vérifier hors du LLM, citer la source et évaluer chaque étape.** Dans FALCON et Self-Refine, c'est le modèle qui a produit la réponse qui juge, au moins en partie, si elle est bonne. Or un modèle qui relit sa propre réponse a tendance à l'approuver [31, 13]. Le cinquième objectif répond à cette limite par trois exigences complémentaires :
+**OS5 — Contrôler hors du LLM, citer la source et évaluer chaque étape.** Dans FALCON et Self-Refine, c'est le modèle qui a produit la réponse qui juge, au moins en partie, si elle est bonne. Or un modèle qui relit sa propre réponse a tendance à l'approuver [31, 13]. Le cinquième objectif répond à cette limite par trois exigences complémentaires :
 
-- **vérifier hors du LLM** : la décision d'accepter ou de rejeter une recommandation est prise par une règle fixe, fondée sur des calculs de similarité et des seuils, et non par un modèle. La même recommandation reçoit donc toujours le même verdict, et ce verdict ne dépend pas de l'avis du modèle qui l'a écrite ;
+- **vérifier hors du LLM** : la décision d'accepter ou de rejeter une recommandation est prise par une règle fixe, fondée sur des calculs de similarité et des seuils, et non par un modèle. Pour une même recommandation et les mêmes cas, le verdict est toujours le même, et il ne dépend pas de l'avis du modèle qui l'a écrite. Un verdict déterministe n'est cependant pas un verdict correct : la règle peut se tromper de façon systématique ;
 - **citer la source** : chaque mesure recommandée doit indiquer le cas dont elle s'inspire, donc la technique ATLAS et l'article d'origine. Un analyste peut ainsi remonter à la source et contrôler la recommandation avant de l'appliquer ;
 - **évaluer chaque étape** : au lieu de juger seulement la recommandation finale, on mesure séparément, sur les mêmes cas, la qualité de l'extraction, de la classification, de la recherche et de la recommandation. On peut alors savoir à quelle étape une erreur est apparue et comment elle s'est transmise aux étapes suivantes.
 
@@ -60,17 +67,43 @@ Le tableau 3.2 récapitule le lien entre chaque limite, l'objectif qui y répond
 |---|---|---|---|
 | L1 — Connaissances tirées de rapports CTI, pas de la littérature | OS1 | Base de cas extraite automatiquement d'articles scientifiques | Extraction (GLiNER, puis Mistral-7B) ; hors ligne |
 | L2 — Taxonomie inadaptée aux attaques contre les LLM | OS2 | Ancrage dans MITRE ATLAS avec contrôle de l'identifiant ; « null » explicite | Validation ATLAS ; hors ligne |
-| L3 — Granularité limitée aux entités ou aux techniques | OS3 | Description de l'attaque en trois maillons : vecteur d'entrée, contournement, impact | Chaîne causale ; en ligne |
+| L3 — Granularité limitée aux entités ou aux techniques | OS3 | Description de l'attaque en trois maillons : vecteur d'entrée, contournement, impact | Représentation structurée (chaîne causale) ; en ligne |
 | L4 — Peu de défenses, vérification confiée au modèle | OS4, OS5 | Recommandation à partir de cas similaires, adaptée au maillon visé ; vérification par une règle hors du LLM | Recherche, adaptation, vérification ; en ligne |
 | L5 — Traçabilité rare, erreurs évaluées étape par étape | OS5 | Citation du cas, de la technique et de l'article ; évaluation de chaque étape sur les mêmes cas | Ensemble du *pipeline* |
 
 ### 3.2.3 Contributions
 
-Ce travail apporte deux contributions principales.
+Ce travail apporte deux contributions, de nature différente.
 
-**Contribution 1 (méthodologique) : une approche de recommandation de défenses traçables.** Il s'agit de CARL lui-même : une approche de recommandation de défenses contre les attaques visant les LLM, dont chaque réponse est vérifiable. Sa base de cas est construite automatiquement à partir d'articles scientifiques et chaque cas est rattaché à une technique MITRE ATLAS validée ; l'absence de défense documentée est enregistrée explicitement au lieu d'être comblée par le modèle ; l'adaptation de la défense s'appuie sur la chaîne causale de la nouvelle attaque ; et la vérification est séparée de la génération et confiée à une règle déterministe. Chaque recommandation est ainsi accompagnée du cas sur lequel elle repose, de la technique ATLAS de ce cas et du verdict du vérificateur. Cette propriété, que nous appelons l'auditabilité, permet à un analyste de contrôler une recommandation avant de l'appliquer.
+**C1 — Contribution méthodologique : une approche de recommandation de défenses traçables.** Il s'agit de CARL lui-même. Sa base de cas est construite automatiquement à partir d'articles scientifiques ; chaque cas est rattaché à une technique MITRE ATLAS contrôlée ou porte une abstention ; l'absence de défense est enregistrée explicitement ; l'adaptation de la défense s'appuie sur la représentation structurée de la nouvelle attaque ; et l'acceptation d'une recommandation est décidée par une règle séparée de la génération. Chaque recommandation est accompagnée du cas sur lequel elle repose, de la technique ATLAS de ce cas, de l'article source et du verdict du vérificateur, ce qui permet à un analyste de la contrôler avant de l'appliquer.
 
-**Contribution 2 (empirique et analytique) : une mesure de la propagation des erreurs d'une étape à l'autre.** Chaque mécanisme de contrôle de CARL vérifie une propriété facile à contrôler, que nous appelons un *proxy*, à la place de la propriété réellement recherchée : qu'un identifiant soit valide plutôt que correct, qu'un cas soit proche plutôt que pertinent, qu'une recommandation cite une source plutôt qu'elle constitue une bonne défense. Nous mesurons, étape par étape et sur les mêmes cas, l'écart entre ces deux propriétés, puis la manière dont l'erreur d'une étape se transmet aux suivantes. Cette mesure n'est possible que parce que chaque recommandation est traçable : lorsqu'une recommandation est fausse, on peut remonter jusqu'à l'étape qui a produit l'erreur. Les deux contributions sont donc liées : l'auditabilité de CARL est ce qui rend la propagation des erreurs mesurable. Les résultats de cette mesure sont présentés au chapitre 4.
+**C2 — Contribution empirique et analytique : une mesure de la propagation des erreurs d'une étape à l'autre.** Chaque mécanisme de contrôle de CARL vérifie une propriété facile à contrôler, que nous appelons un *proxy*, à la place de la propriété réellement recherchée : un identifiant valide plutôt que correct, un cas proche plutôt que pertinent, une recommandation citée plutôt qu'adaptée. Nous mesurons, étape par étape et sur les mêmes cas, l'écart entre ces deux propriétés, puis la part d'une erreur qui se transmet à l'étape suivante. Cette mesure n'est possible que parce que chaque recommandation est traçable : C1 rend C2 possible.
+
+Le tableau 3.3 distingue, pour chaque contribution, ce qui est repris de travaux existants, ce qui est adapté au domaine, ce qui relève d'un choix propre à ce travail et le résultat expérimental qui l'appuie.
+
+*Tableau 3.3 — Nature des deux contributions*
+
+| | C1 — Approche CARL | C2 — Mesure de la propagation des erreurs |
+|---|---|---|
+| Méthode réutilisée | Cycle du raisonnement à partir de cas [1] ; génération augmentée par la recherche ; restriction des techniques candidates (TechniqueRAG [14]) ; boucle proposer–réviser (Self-Refine [16]) | Évaluation séparée des composants d'un système de génération augmentée (RAGAS [8]) ; intervalles de confiance et accord inter-annotateurs |
+| Adaptation au domaine | Cas extraits d'articles scientifiques sur les attaques contre les LLM ; ancrage dans MITRE ATLAS ; « null » explicite pour les défenses absentes | Critères propres aux attaques contre les LLM : exactitude de la technique ATLAS, pertinence d'un cas pour une attaque, adéquation au mécanisme de l'attaque |
+| Choix original | Vérification par une règle déterministe extérieure au modèle ; adaptation guidée par le maillon que la mesure doit casser ; citation obligatoire, inférée et signalée si le modèle l'omet | Comparaison systématique de la propriété vérifiée et de la propriété visée à chaque étape, sur les mêmes cas ; expérience contrôlée isolant l'effet des erreurs de classification sur la récupération |
+| Résultat expérimental (chapitre 4) | Ancrage de 1,00 et adéquation causale de 1,00 pour la configuration retenue, mais 7 requêtes servies sur 13 | 89,9 % d'identifiants valides mais 47,5 % de corrects ; 36 des 43 points de Hit@1 perdus sont dus aux seules erreurs de classification |
+
+### 3.2.4 Propriétés visées et propriétés démontrées
+
+Quatre propriétés sont utilisées dans la suite du mémoire. Elles sont distinguées avec soin, car CARL n'en garantit qu'une partie.
+
+*Tableau 3.4 — Propriétés d'une recommandation et ce que CARL en garantit*
+
+| Propriété | Définition | Ce que fait CARL | Statut |
+|---|---|---|---|
+| Traçabilité | La recommandation indique le cas, la technique et l'article dont elle provient | Citation obligatoire, contrôlée par la règle | Garantie par construction |
+| Fidélité | La recommandation reste fidèle à la défense du cas cité | Similarité entre la mesure et la défense citée supérieure à un seuil | Approchée par un *proxy* faible (section 4.6) |
+| Adéquation | La recommandation vise le mécanisme de la nouvelle attaque | Maillon visé présent dans la chaîne et proche de la mesure | Approchée par un *proxy* ; non confirmée par l'évaluation humaine |
+| Efficacité | La recommandation empêche réellement l'attaque | Aucun contrôle | Non évaluée, non démontrée |
+
+Dans ce mémoire, une recommandation est dite *vérifiée* lorsqu'elle a été acceptée par la règle de contrôle ; cela signifie qu'elle est traçable et qu'elle satisfait les *proxies* de fidélité et d'adéquation, et non qu'elle est correcte ou efficace.
 
 ## 3.3 Fondements : le raisonnement à partir de cas
 
@@ -78,13 +111,36 @@ CARL repose sur le raisonnement à partir de cas (*Case-Based Reasoning*, CBR). 
 
 Ce choix répond directement à la question de recherche. Un analyste qui doit protéger un système fondé sur un LLM ne cherche pas une défense générée librement par un modèle, mais une défense dont il puisse retrouver l'origine. Dans le raisonnement à partir de cas, toute solution proposée est rattachée à des cas existants, eux-mêmes tirés d'articles identifiés. La traçabilité n'est donc pas ajoutée après coup : elle découle du principe même de l'approche.
 
-Dans CARL, un problème est une attaque contre un LLM, et sa solution est la défense documentée dans la littérature pour cette attaque. Chaque cas de la base réunit cinq éléments :
+### 3.3.1 Formalisation
 
-- un **résumé de l'attaque**, en une ou deux phrases ;
-- l'**identifiant de la technique MITRE ATLAS** correspondante, vérifié, ou une abstention si aucun identifiant n'a pu être confirmé ;
-- un **résumé de la défense**, ou la valeur « null » si l'article n'en propose aucune ;
-- un **score de généralisabilité**, qui indique dans quelle mesure la défense peut s'appliquer en dehors du contexte où elle a été décrite ;
-- la **source**, c'est-à-dire l'article dont le cas est extrait.
+Dans CARL, un problème est une attaque contre un LLM, et sa solution est la défense documentée dans la littérature pour cette attaque. Nous utilisons les notations suivantes.
+
+**Corpus et base de cas.** Le corpus est un ensemble d'articles D = {d1, …, dn}. La phase hors ligne transforme D en une base de cas B = {c1, …, cm} (dans nos expériences, n = 14 et m = 119). Chaque cas est un enregistrement :
+
+> c = (id, a, t, μ, τ, g, src, κ)
+
+où id est un identifiant unique, a le résumé de l'attaque, t la technique ATLAS, μ le résumé de la défense, τ le type de défense, g l'indicateur de dépendance à des produits nommés (section 3.5.5), src l'article source et κ le niveau de confiance donné par le modèle. La technique t appartient à la liste des techniques ATLAS liées aux LLM, ou vaut ⊥ (abstention) si aucun identifiant n'a été confirmé. La défense μ vaut « null » si l'article n'en propose aucune ; τ et g ne sont alors pas renseignés. Chaque cas est associé à deux vecteurs, e(a) et e(μ), calculés par le modèle de plongements.
+
+**Entrée.** Une requête est une nouvelle attaque q = (a_q, t_q), où a_q est une description en texte libre et t_q la technique ATLAS de l'attaque, si elle est connue. Dans nos expériences, t_q est fournie avec la requête : elle a été attribuée à la main lors de la rédaction des requêtes (section 4.1.3).
+
+**Sortie.** CARL renvoie soit un plan P(q) = {r1, …, rp} de mesures, soit une abstention. Chaque mesure r comprend le texte de l'action, le cas cité c(r), le maillon ℓ(r) qu'elle prétend casser, le verdict du vérificateur et l'indication que la citation a été produite par le modèle ou inférée par le système (section 3.6.2).
+
+**Conditions d'abstention.** Le système s'abstient à quatre niveaux : (1) l'identifiant ATLAS proposé ne passe pas la validation, et le cas reçoit t = ⊥ ; (2) le passage ne propose aucune défense, et le cas reçoit μ = « null » ; (3) aucun cas retrouvé n'atteint le seuil de similarité θ, et aucune recommandation ancrée n'est produite ; (4) aucune mesure n'est acceptée après N révisions, et la requête n'est pas servie.
+
+### 3.3.2 Correspondance avec le cycle du raisonnement à partir de cas
+
+Le tableau 3.5 met en correspondance les quatre étapes du cycle et les composants de CARL, et indique ce qui est évalué dans ce mémoire.
+
+*Tableau 3.5 — Cycle du raisonnement à partir de cas et composants de CARL*
+
+| Étape du cycle | Composant de CARL | Section | Évaluation |
+|---|---|---|---|
+| Mémoire de cas | Construction hors ligne de la base B | 3.5 | Évaluée (extraction, RQ1) |
+| *Retrieve* | Recherche des cas similaires, seuil θ | 3.6.1 | Évaluée (RQ2) |
+| *Reuse* | Proposition et adaptation de la défense | 3.6.2 | Évaluée (RQ3) |
+| *Revise* | Vérification par une règle et révision | 3.7 | Évaluée (RQ3) |
+| *Retain* | Ajout de cas lors de la construction hors ligne | 3.5.6 | Évaluée indirectement (base construite) |
+| *Retain* dynamique | Recherche secondaire d'articles et ajout des nouveaux cas | 3.6.1 | Implémentée, non évaluée |
 
 ## 3.4 Architecture globale
 
@@ -119,6 +175,8 @@ Le second bloc, en bas, est la **recommandation en ligne** (OS3 à OS5). Une nou
 
 À droite, les **services partagés** sont utilisés par les deux blocs : la taxonomie MITRE ATLAS, le fichier des cas extraits, la base de cas indexée, le modèle de plongements lexicaux (*embeddings*) `nomic-embed-text` et le LLM local Mistral-7B, servi par Ollama. Tous les modèles sont exécutés localement : aucune donnée n'est envoyée à un service externe.
 
+La figure fait aussi apparaître les points où le système s'abstient (identifiant non confirmé, aucun cas au-dessus du seuil, aucune mesure acceptée) et, en pointillés, la recherche secondaire d'articles, implémentée mais non évaluée dans ce mémoire.
+
 Les sections suivantes décrivent chaque composant, dans l'ordre du traitement.
 
 ## 3.5 Construction automatique de la base de cas
@@ -143,7 +201,7 @@ Les catégories recherchées forment une taxonomie de sept étiquettes propres a
 - la défense ou le garde-fou cité ;
 - le nom du système ou de l'attaque proposé par les auteurs.
 
-Les quatre premières étiquettes correspondent aux axes d'analyse d'une attaque. Les trois dernières désignent des éléments concrets, souvent des noms propres, qui rendent un cas identifiable et qui servent ensuite au calcul du score de généralisabilité.
+Les quatre premières étiquettes correspondent aux axes d'analyse d'une attaque. Les trois dernières désignent des éléments concrets, souvent des noms propres, qui rendent un cas identifiable et qui servent ensuite au calcul de l'indicateur de dépendance à des produits nommés (section 3.5.5).
 
 Une difficulté pratique est apparue lors du développement : GLiNER ne lit qu'un nombre limité de jetons, et tronque sans avertissement la suite d'une entrée trop longue. Avec des passages de 3 000 caractères, environ un tiers de chaque passage n'était jamais lu. Chaque passage est donc lui-même parcouru par fenêtres de 200 mots, avec un chevauchement de 30 mots, afin qu'aucune partie du texte ne soit ignorée.
 
@@ -182,15 +240,15 @@ Seul un identifiant qui passe ces deux contrôles est conservé. Sinon, le cas r
 
 Passer ces deux contrôles montre qu'un identifiant est *valide*, c'est-à-dire bien formé et plausible pour le domaine ; cela ne montre pas qu'il est *correct* pour le cas considéré. La section 4.4 mesure l'écart entre les deux.
 
-### 3.5.5 Score de généralisabilité
+### 3.5.5 Indicateur de dépendance à des produits nommés
 
-Chaque cas qui possède une défense reçoit un score de généralisabilité. Ce score indique si la défense est décrite en termes de mécanismes généraux, applicables à d'autres systèmes, ou si elle dépend d'un produit ou d'un fournisseur particulier.
-
-Plutôt que de demander ce jugement au modèle, ce qui le rendrait difficile à reproduire, le score est calculé par une formule simple. On compte le nombre de noms distincts de fournisseurs, de produits ou d'écosystèmes propriétaires, repérés par la couche 1, qui apparaissent dans le texte de la défense. Le score vaut :
+Chaque cas qui possède une défense reçoit un indicateur g, appelé *score de généralisabilité* dans le code. Il mesure en réalité une **dépendance apparente à des produits nommés** : on compte le nombre de noms distincts de fournisseurs, de produits ou d'écosystèmes propriétaires, repérés par la couche 1, qui apparaissent dans le texte de la défense, et :
 
 > g = 1 / (1 + nombre de produits ou fournisseurs nommés dans la défense)
 
-Une défense formulée uniquement en termes de mécanismes généraux obtient donc g = 1. Une défense liée à un outil propriétaire obtient un score plus faible. Un cas dont la défense est « null » ne reçoit pas de score : aucun jugement n'est inventé pour une défense qui n'a pas été extraite.
+Une défense formulée uniquement en termes de mécanismes généraux obtient g = 1 ; une défense qui nomme un outil propriétaire obtient un score plus faible. Un cas dont la défense est « null » ne reçoit pas de score.
+
+Cet indicateur est seulement descriptif. Il ne mesure pas si la défense s'applique réellement à d'autres systèmes, et il n'intervient ni dans la recherche des cas, ni dans l'adaptation, ni dans la vérification : il est conservé dans la base comme information pour l'analyste.
 
 ### 3.5.6 Déduplication et indexation
 
@@ -198,7 +256,7 @@ Un article de recherche reformule souvent son sujet à plusieurs endroits : intr
 
 Pour éviter cette redondance, CARL conserve au plus trois cas par couple (article source, technique ATLAS), en gardant les plus spécifiques, c'est-à-dire ceux dont le résumé contient le plus d'entités concrètes. Cette déduplication est appliquée avant le calcul des vecteurs, ce qui évite aussi des appels inutiles au modèle de plongements.
 
-Chaque cas retenu est ensuite enregistré dans la base avec un identifiant unique, sa source, le résumé de l'attaque, la technique ATLAS et son nom, le résumé de la défense, le score de généralisabilité et le niveau de confiance. La base est stockée dans un fichier au format JSONL (une ligne par cas), ce qui permet de la relire, de la corriger ou de la compléter facilement.
+Chaque cas retenu est ensuite enregistré dans la base avec un identifiant unique, sa source, le résumé de l'attaque, la technique ATLAS et son nom, le résumé et le type de la défense, l'indicateur de dépendance à des produits nommés et le niveau de confiance. La base est stockée dans un fichier au format JSONL (une ligne par cas), ce qui permet de la relire, de la corriger ou de la compléter facilement.
 
 Le résumé de l'attaque et celui de la défense sont transformés séparément en vecteurs avec le modèle `nomic-embed-text` [21]. Ils sont séparés parce qu'ils ne servent pas au même moment : la recherche compare les attaques entre elles, tandis que la vérification compare une mesure proposée à la défense d'un cas. La base grandit de manière incrémentale : lorsqu'un nouvel article est traité, ses cas sont ajoutés sans reconstruire les autres.
 
@@ -206,21 +264,35 @@ Le résumé de l'attaque et celui de la défense sont transformés séparément 
 
 ### 3.6.1 Recherche des cas similaires
 
-Lorsqu'une nouvelle attaque est soumise, elle passe d'abord par les mêmes couches 1 et 2 que les articles, ce qui produit un résumé de l'attaque et, si possible, un identifiant ATLAS validé. La recherche se déroule ensuite comme suit :
+Lorsqu'une nouvelle attaque q = (a_q, t_q) est soumise, CARL calcule le vecteur e(a_q) avec le même modèle de plongements que pour les cas. Dans l'architecture complète, la technique t_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
 
-1. si l'attaque a un identifiant validé, seuls les cas de la même technique sont considérés ; si la base n'en contient aucun, toute la base est utilisée ;
-2. chaque cas candidat reçoit un score égal à la similarité cosinus entre son résumé d'attaque et celui de la nouvelle attaque, augmentée d'un bonus α = 0,05 lorsque les deux techniques coïncident ;
-3. les k = 3 cas les mieux classés sont retenus, à condition que le meilleur dépasse le seuil θ = 0,6.
+**1. Filtre par technique.** Si t_q est connue et que la base contient au moins un cas de cette technique, seuls ces cas sont candidats ; sinon, toute la base est utilisée :
 
-Le filtre par technique est un choix de conception, et non un paramètre ajusté. L'effet de α et de θ est analysé à la section 4.5. Un meilleur score au-dessus de θ est censé signifier que la base *couvre* la nouvelle attaque, ce que l'évaluation vérifie.
+> B_q = { c ∈ B : t_c = t_q } si cet ensemble n'est pas vide, et B_q = B sinon
+
+**2. Score de similarité.** Chaque cas candidat reçoit un score égal à la similarité cosinus entre son résumé d'attaque et celui de la requête, augmentée d'un bonus α lorsque les deux techniques coïncident, et plafonnée à 1 :
+
+> s(q, c) = min(1, cos(e(a_q), e(a_c)) + α · 1[t_c = t_q]), avec α = 0,05
+
+où 1[t_c = t_q] vaut 1 si les deux techniques sont identiques et 0 sinon.
+
+**3. Sélection et seuil.** Les k = 3 cas de B_q de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil θ = 0,6 sont transmis à l'étape de proposition :
+
+> R_q = { c parmi les k meilleurs cas de B_q : s(q, c) ≥ θ }
+
+Si R_q est vide, CARL s'abstient (condition 3 de la section 3.3.1).
+
+**Rôle exact du bonus.** Lorsque le filtre s'applique, tous les candidats ont la technique t_q : le bonus est le même pour tous et ne modifie pas leur classement. Lorsque le filtre ne s'applique pas, c'est qu'aucun cas n'a la technique t_q, et le bonus ne s'applique à aucun cas. Dans la configuration retenue, le bonus ne change donc jamais l'ordre des cas ; son seul effet est d'abaisser le seuil effectif sur la similarité cosinus de θ à θ − α (0,55) pour les cas de la bonne technique. Le bonus ne joue un rôle dans le classement que dans les variantes sans filtre, évaluées à la section 4.5.
+
+Le filtre par technique est un choix de conception, et non un paramètre ajusté. Un score au-dessus de θ est censé signifier que la base *couvre* la nouvelle attaque, ce que l'évaluation vérifie.
 
 L'architecture prévoit aussi un niveau de recherche secondaire, utilisé lorsque aucun cas n'atteint le seuil : une requête est construite à partir des éléments de l'attaque (famille de modèle visée, mécanisme de contournement, technique), des articles sont recherchés dans des bases académiques (Semantic Scholar, arXiv), traités par la phase hors ligne et ajoutés à la base avant une nouvelle recherche. Ce niveau est implémenté et paramétrable, mais il est **désactivé dans toutes les expériences de ce travail** : les cas où le seuil n'est pas atteint sont seulement enregistrés. Ce choix permet d'évaluer le *pipeline* principal indépendamment de toute recherche en ligne.
 
-### 3.6.2 Chaîne causale, proposition et adaptation
+### 3.6.2 Représentation structurée, proposition et adaptation
 
 À partir des cas retrouvés, la recommandation est produite par une boucle « proposer, vérifier, réviser ».
 
-Avant de proposer, le modèle décrit la nouvelle attaque par sa chaîne causale de trois maillons : vecteur d'entrée, contournement et impact (OS3). Cette description sert ensuite à deux choses : orienter l'adaptation de la défense et permettre de vérifier que la mesure agit bien sur l'attaque.
+Avant de proposer, le modèle décrit la nouvelle attaque par ses trois maillons : vecteur d'entrée, contournement et impact (OS3). Cette description h = (h_entrée, h_contournement, h_impact), appelée chaîne causale, est un simple texte structuré produit par le modèle ; un maillon peut être vide si le modèle ne l'identifie pas. Cette description sert ensuite à deux choses : orienter l'adaptation de la défense et permettre de vérifier que la mesure agit bien sur l'attaque.
 
 L'étape *proposer* demande au modèle une ou plusieurs mesures, fondées uniquement sur les défenses des cas retrouvés. Chaque mesure doit :
 
@@ -228,35 +300,56 @@ L'étape *proposer* demande au modèle une ou plusieurs mesures, fondées unique
 - adapter la défense de ce cas à la nouvelle attaque, au lieu de la recopier ;
 - indiquer le maillon de la chaîne causale qu'elle casse.
 
-Citer un cas est obligatoire. Lorsque le modèle omet la citation, CARL attribue la mesure au cas dont la défense est la plus proche, et la signale comme *citation inférée*. Elle est alors soumise aux mêmes contrôles qu'une mesure citée normalement.
+Citer un cas est obligatoire. Lorsque le modèle omet la citation alors qu'il a vu les cas, CARL attribue la mesure au cas de R_q dont la défense est la plus proche, c* = argmax cos(e(r), e(μ_c)) parmi les cas dont la défense n'est pas « null », et la signale comme *citation inférée*. Elle est alors soumise aux mêmes contrôles qu'une mesure citée par le modèle. Les deux types de citation sont distingués dans la sortie et dans l'évaluation : une citation inférée montre d'où la mesure pourrait provenir, mais pas que le modèle s'est réellement appuyé sur ce cas.
 
-Deux propriétés supplémentaires sont relevées pour chaque mesure : l'*adaptation*, lorsque la mesure mentionne un élément de la nouvelle attaque absent de la défense citée, et l'*adéquation causale*, lorsque le maillon indiqué existe dans la chaîne et que la mesure lui est proche.
+Deux propriétés supplémentaires sont relevées pour chaque mesure r citant le cas c. Elles servent à l'évaluation et n'interviennent pas dans la décision :
+
+- l'*adaptation* : r contient au moins un mot de la nouvelle attaque (description ou maillons) qui n'apparaît pas dans la défense μ_c, ce qui indique que la mesure a été reformulée pour cette attaque plutôt que recopiée ;
+- l'*adéquation causale* : le maillon ℓ(r) existe dans h et cos(e(r), e(h_ℓ(r))) ≥ τ_ℓ.
 
 ## 3.7 Vérification et révision
 
-La vérification est le point central de l'approche. Elle n'est pas confiée à un modèle, mais à une règle déterministe qui s'applique aux cas retrouvés. La séparation entre génération et vérification est donc structurelle : contrairement à un modèle qui relirait sa propre réponse, une règle ne peut pas présenter le biais d'auto-évaluation observé dans les approches de type Self-Refine [31, 13]. Deux formes de vérification ont été mises en œuvre.
+La vérification est le point central de l'approche. Elle n'est pas confiée à un modèle, mais à une règle déterministe qui s'applique aux cas retrouvés : pour une même mesure, les mêmes cas et la même chaîne, elle rend toujours le même verdict. La séparation entre génération et vérification est donc structurelle : contrairement à un modèle qui relirait sa propre réponse, une règle ne peut pas présenter le biais d'auto-évaluation observé dans les approches de type Self-Refine [31, 13]. Deux formes de vérification ont été mises en œuvre.
 
 **La vérification lexicale.** C'est la première forme développée. Une mesure est acceptée si elle cite un cas retrouvé et si au moins 60 % de ses mots de contenu figurent dans la défense de ce cas. Cette règle garantit l'ancrage de la mesure dans un cas, mais elle a un défaut : elle récompense la recopie d'une défense existante plutôt que son adaptation à la nouvelle attaque. C'est ce défaut qui a conduit à la seconde forme.
 
-**La vérification causale.** Elle reste une règle déterministe et ne fait aucun appel à un modèle génératif. Elle compare des vecteurs obtenus avec `nomic-embed-text`. Une mesure est acceptée si :
+**La vérification causale.** Elle reste une règle déterministe et ne fait aucun appel à un modèle génératif. Elle compare des vecteurs obtenus avec `nomic-embed-text`. Soit r une mesure, R_q les cas retrouvés et h la chaîne de la requête. On note C(r) les cas de R_q cités par r (ou le cas inféré) dont la défense n'est pas « null », et :
 
-1. elle cite un cas retrouvé dont la défense n'est pas « null » ;
-2. sa similarité cosinus avec la défense de ce cas est d'au moins 0,70 ;
-3. sa similarité cosinus avec le maillon qu'elle prétend casser est d'au moins 0,50.
+> sim_déf(r) = max { cos(e(r), e(μ_c)) : c ∈ C(r) }
 
-Ces deux seuils ont d'abord été fixés a priori, puis calibrés sur la base de cas ; les valeurs calibrées et leurs limites sont présentées à la section 4.6.
+La mesure est acceptée, V(r, R_q, h) = 1, si et seulement si les six conditions suivantes sont réunies :
 
-Si une mesure est rejetée, les raisons du rejet sont transmises au modèle, qui propose une version révisée ; celle-ci est vérifiée par la même règle. La boucle s'arrête lorsque la mesure est acceptée ou après un nombre maximal d'itérations, fixé à une révision (N = 1) dans nos expériences. Le nombre d'itérations et le verdict final accompagnent chaque recommandation.
+1. r n'est pas vide et cite au moins un cas de R_q, directement ou par citation inférée ;
+2. au moins un cas cité a une défense non « null » (C(r) n'est pas vide) ;
+3. sim_déf(r) ≥ τ_s : la mesure reste proche de la défense qu'elle adapte ;
+4. le maillon ℓ(r) indiqué par le modèle est une étiquette reconnue (vecteur d'entrée, contournement ou impact), et non « aucun » ;
+5. ce maillon existe dans la chaîne h de la requête ;
+6. cos(e(r), e(h_ℓ(r))) ≥ τ_ℓ : la mesure parle bien de ce maillon.
+
+Les seuils τ_s = 0,70 et τ_ℓ = 0,50 ont d'abord été fixés a priori, puis calibrés sur la base de cas (τ_s = 0,627, τ_ℓ = 0,534) ; la procédure de calibration et ses limites sont présentées à la section 4.6. Dans la variante « règle seule », le maillon n'est pas fourni par le modèle mais déduit par la règle : c'est le maillon le plus proche de la mesure, s'il dépasse τ_ℓ.
+
+**La boucle proposer–vérifier–réviser.** Si une mesure est rejetée, les raisons du rejet sont transmises au modèle, qui propose une version révisée ; celle-ci est vérifiée par la même règle. L'algorithme 3.1 résume la boucle.
+
+*Algorithme 3.1 — Boucle proposer–vérifier–réviser pour une requête q*
+
+1. R_q ← recherche(q) ; si R_q est vide : s'abstenir et arrêter.
+2. h ← chaîne(a_q) ; P ← proposer(a_q, R_q, h).
+3. Pour chaque mesure r de P : inférer la citation si elle manque ; calculer V(r, R_q, h).
+4. A ← mesures acceptées ; E ← mesures rejetées, avec la raison du rejet.
+5. Tant que E n'est pas vide et que le nombre de révisions est inférieur à N : P' ← réviser(a_q, R_q, h, E) ; vérifier chaque mesure de P' ; ajouter les mesures acceptées à A ; E ← mesures de P' rejetées.
+6. Écarter les mesures encore rejetées et les quasi-doublons ; renvoyer A, ou une abstention si A est vide.
+
+Dans nos expériences, le nombre maximal de révisions est fixé à N = 1. Le nombre d'itérations et le verdict accompagnent chaque recommandation.
+
+Un verdict déterministe n'est pas un verdict correct. La règle contrôle des similarités entre textes, qui ne sont que des indices de fidélité et d'adéquation : elle peut accepter une mesure inadaptée si celle-ci ressemble à la défense citée, et rejeter une bonne mesure formulée autrement. L'évaluation du chapitre 4 mesure cet écart.
 
 Pour mesurer ce qu'apporte ce choix, l'évaluation compare la vérification causale à plusieurs variantes : la même règle sans l'étiquette de maillon donnée par le modèle, un juge LLM utilisant le même modèle Mistral-7B, et une boucle de type Self-Refine où le modèle critique et révise sa propre réponse. Ces comparaisons sont présentées à la section 4.6.
 
-Une mesure qui passe la vérification est *traçable*, ce qui ne garantit pas qu'elle soit une *bonne défense*. L'écart entre les deux est l'objet de la section 4.6.
-
 ## 3.8 Mise en œuvre
 
-CARL est implémenté en Python. Le tableau 3.3 récapitule les composants, les outils utilisés et leurs principaux paramètres.
+CARL est implémenté en Python. Le tableau 3.6 récapitule les composants, les outils utilisés et leurs principaux paramètres.
 
-*Tableau 3.3 — Composants, outils et paramètres de CARL*
+*Tableau 3.6 — Composants, outils et paramètres de CARL*
 
 | Composant | Outil ou modèle | Paramètres principaux |
 |---|---|---|
