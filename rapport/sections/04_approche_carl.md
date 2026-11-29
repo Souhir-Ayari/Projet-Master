@@ -115,11 +115,19 @@ Ce choix répond directement à la question de recherche. Un analyste qui doit p
 
 Dans CARL, un problème est une attaque contre un LLM, et sa solution est la défense documentée dans la littérature pour cette attaque. Nous utilisons les notations suivantes.
 
-**Corpus et base de cas.** Le corpus est un ensemble d'articles D = {d1, …, dn}. La phase hors ligne transforme D en une base de cas B = {c1, …, cm} (dans nos expériences, n = 14 et m = 119). Chaque cas est un enregistrement :
+**Corpus et base de cas.** Le corpus est un ensemble de n articles scientifiques :
 
-> c = (id, a, t, μ, τ, g, src, κ)
+> D = {d_1, d_2, …, d_n} (3.1)
 
-où id est un identifiant unique, a le résumé de l'attaque, t la technique ATLAS, μ le résumé de la défense, τ le type de défense, g l'indicateur de dépendance à des produits nommés (section 3.5.5), src l'article source et κ le niveau de confiance donné par le modèle. La technique t appartient à la liste des techniques ATLAS liées aux LLM, ou vaut ⊥ (abstention) si aucun identifiant n'a été confirmé. La défense μ vaut « null » si l'article n'en propose aucune ; τ et g ne sont alors pas renseignés. Chaque cas est associé à deux vecteurs, e(a) et e(μ), calculés par le modèle de plongements.
+La phase hors ligne transforme D en une base de m cas :
+
+> B = {c_1, c_2, …, c_m} (3.2)
+
+Dans nos expériences, n = 14 et m = 119. Chaque cas est un enregistrement :
+
+> c = (id, a, t, μ, y, g, src, κ) (3.3)
+
+où id est un identifiant unique, a le résumé de l'attaque, t la technique ATLAS, μ le résumé de la défense, y le type de défense, g l'indicateur de dépendance à des produits nommés (section 3.5.5), src l'article source et κ le niveau de confiance donné par le modèle. La technique t appartient à la liste des techniques ATLAS liées aux LLM, ou vaut ⊥ (abstention) si aucun identifiant n'a été confirmé. La défense μ vaut « null » si l'article n'en propose aucune ; y et g ne sont alors pas renseignés. Chaque cas est associé à deux vecteurs, e(a) et e(μ), calculés par le modèle de plongements.
 
 **Entrée.** Une requête est une nouvelle attaque q = (a_q, t_q), où a_q est une description en texte libre et t_q la technique ATLAS de l'attaque, si elle est connue. Dans nos expériences, t_q est fournie avec la requête : elle a été attribuée à la main lors de la rédaction des requêtes (section 4.1.3).
 
@@ -244,7 +252,9 @@ Passer ces deux contrôles montre qu'un identifiant est *valide*, c'est-à-dire 
 
 Chaque cas qui possède une défense reçoit un indicateur g, appelé *score de généralisabilité* dans le code. Il mesure en réalité une **dépendance apparente à des produits nommés** : on compte le nombre de noms distincts de fournisseurs, de produits ou d'écosystèmes propriétaires, repérés par la couche 1, qui apparaissent dans le texte de la défense, et :
 
-> g = 1 / (1 + nombre de produits ou fournisseurs nommés dans la défense)
+> g(c) = 1 / (1 + n_c) (3.4)
+
+où n_c est le nombre de produits ou de fournisseurs distincts nommés dans la défense μ du cas c.
 
 Une défense formulée uniquement en termes de mécanismes généraux obtient g = 1 ; une défense qui nomme un outil propriétaire obtient un score plus faible. Un cas dont la défense est « null » ne reçoit pas de score.
 
@@ -264,23 +274,31 @@ Le résumé de l'attaque et celui de la défense sont transformés séparément 
 
 ### 3.6.1 Recherche des cas similaires
 
-Lorsqu'une nouvelle attaque q = (a_q, t_q) est soumise, CARL calcule le vecteur e(a_q) avec le même modèle de plongements que pour les cas. Dans l'architecture complète, la technique t_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
+Lorsqu'une nouvelle attaque q = (a_q, t_q) est soumise, CARL calcule le vecteur e(a_q) avec le même modèle de plongements que pour les cas. La proximité entre deux textes est mesurée par la similarité cosinus de leurs vecteurs u et v :
+
+> cos(u, v) = (u · v) / (||u|| × ||v||) (3.5)
+
+où u · v est le produit scalaire des deux vecteurs et ||u|| la norme de u. Cette similarité vaut 1 lorsque les deux textes ont des vecteurs de même direction. Dans l'architecture complète, la technique t_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
 
 **1. Filtre par technique.** Si t_q est connue et que la base contient au moins un cas de cette technique, seuls ces cas sont candidats ; sinon, toute la base est utilisée :
 
-> B_q = { c ∈ B : t_c = t_q } si cet ensemble n'est pas vide, et B_q = B sinon
+> B_q = { c ∈ B : t_c = t_q } si cet ensemble n'est pas vide, et B_q = B sinon (3.6)
+
+où t_c est la technique du cas c.
 
 **2. Score de similarité.** Chaque cas candidat reçoit un score égal à la similarité cosinus entre son résumé d'attaque et celui de la requête, augmentée d'un bonus α lorsque les deux techniques coïncident, et plafonnée à 1 :
 
-> s(q, c) = min(1, cos(e(a_q), e(a_c)) + α · 1[t_c = t_q]), avec α = 0,05
+> s(q, c) = min(1, cos(e(a_q), e(a_c)) + α · 1[t_c = t_q]) (3.7)
 
-où 1[t_c = t_q] vaut 1 si les deux techniques sont identiques et 0 sinon.
+où a_c est le résumé d'attaque du cas c, α = 0,05 le bonus de technique et 1[t_c = t_q] vaut 1 si les deux techniques sont identiques et 0 sinon.
 
 **3. Sélection et seuil.** Les k = 3 cas de B_q de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil θ = 0,6 sont transmis à l'étape de proposition :
 
-> R_q = { c parmi les k meilleurs cas de B_q : s(q, c) ≥ θ }
+> R_q = { c ∈ top_k(B_q, s) : s(q, c) ≥ θ } (3.8)
 
-Si R_q est vide, CARL s'abstient (condition 3 de la section 3.3.1).
+où top_k(B_q, s) désigne les k cas de B_q qui ont le score s le plus élevé.
+
+Si R_q est vide, CARL s'abstient (condition 3 de la section 3.3.1). Les trois configurations comparées à la section 4.5 se distinguent par l'usage de la technique : la *similarité seule* utilise B_q = B et α = 0 ; le *bonus de technique* utilise B_q = B et α = 0,05 ; le *filtre par technique*, retenu, utilise l'équation (3.6) et α = 0,05.
 
 **Rôle exact du bonus.** Lorsque le filtre s'applique, tous les candidats ont la technique t_q : le bonus est le même pour tous et ne modifie pas leur classement. Lorsque le filtre ne s'applique pas, c'est qu'aucun cas n'a la technique t_q, et le bonus ne s'applique à aucun cas. Dans la configuration retenue, le bonus ne change donc jamais l'ordre des cas ; son seul effet est d'abaisser le seuil effectif sur la similarité cosinus de θ à θ − α (0,55) pour les cas de la bonne technique. Le bonus ne joue un rôle dans le classement que dans les variantes sans filtre, évaluées à la section 4.5.
 
@@ -315,13 +333,17 @@ La vérification est le point central de l'approche. Elle n'est pas confiée à 
 
 **La vérification causale.** Elle reste une règle déterministe et ne fait aucun appel à un modèle génératif. Elle compare des vecteurs obtenus avec `nomic-embed-text`. Soit r une mesure, R_q les cas retrouvés et h la chaîne de la requête. On note C(r) les cas de R_q cités par r (ou le cas inféré) dont la défense n'est pas « null », et :
 
-> sim_déf(r) = max { cos(e(r), e(μ_c)) : c ∈ C(r) }
+> sim_déf(r) = max { cos(e(r), e(μ_c)) : c ∈ C(r) } (3.9)
 
-La mesure est acceptée, V(r, R_q, h) = 1, si et seulement si les six conditions suivantes sont réunies :
+La règle de vérification s'écrit :
+
+> V(r, R_q, h) = 1 si les conditions 1 à 6 ci-dessous sont toutes vraies, 0 sinon (3.10)
+
+où r est la mesure, ℓ(r) le maillon qu'elle prétend casser, h_ℓ(r) le texte de ce maillon dans la chaîne h, et τ_s et τ_ℓ les seuils de fidélité et de maillon. Les six conditions sont :
 
 1. r n'est pas vide et cite au moins un cas de R_q, directement ou par citation inférée ;
 2. au moins un cas cité a une défense non « null » (C(r) n'est pas vide) ;
-3. sim_déf(r) ≥ τ_s : la mesure reste proche de la défense qu'elle adapte ;
+3. sim_déf(r) ≥ τ_s, avec sim_déf défini par l'équation (3.9) : la mesure reste proche de la défense qu'elle adapte ;
 4. le maillon ℓ(r) indiqué par le modèle est une étiquette reconnue (vecteur d'entrée, contournement ou impact), et non « aucun » ;
 5. ce maillon existe dans la chaîne h de la requête ;
 6. cos(e(r), e(h_ℓ(r))) ≥ τ_ℓ : la mesure parle bien de ce maillon.

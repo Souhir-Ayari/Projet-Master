@@ -245,9 +245,13 @@ Cette évaluation ne répond à aucune question de recherche : elle justifie le 
 
 \textbf{Mesures.} Une entité prédite est un vrai positif (VP) si elle correspond à une entité annotée ; sinon c'est un faux positif (FP). Une entité annotée qui ne correspond à aucune prédiction est un faux négatif (FN). On calcule alors :
 
-\begin{quote}
-Précision = VP / (VP + FP) ; Rappel = VP / (VP + FN) ; F1 = 2 \ensuremath{\times} Précision \ensuremath{\times} Rappel / (Précision + Rappel)
-\end{quote}
+\par\medskip\noindent\hspace*{1.25cm}\emph{P = VP / (VP + FP)}\hfill(4.1)\par\medskip
+
+\par\medskip\noindent\hspace*{1.25cm}\emph{R = VP / (VP + FN)}\hfill(4.2)\par\medskip
+
+\par\medskip\noindent\hspace*{1.25cm}\emph{F1 = 2 \ensuremath{\times} P \ensuremath{\times} R / (P + R)}\hfill(4.3)\par\medskip
+
+où P est la précision, R le rappel et F1 leur moyenne harmonique.
 
 Deux textes correspondent si leur similarité de chaînes, après normalisation (casse, espaces, ponctuation), atteint 0,85. L'appariement est glouton : chaque entité annotée ne peut être appariée qu'à une seule prédiction, et une même entité n'est donc comptée qu'une fois. Les mesures sont calculées globalement sur l'ensemble des entités de l'article (calcul micro), et non étiquette par étiquette. Le taux d'hallucination est la part des entités prédites qui n'apparaissent pas dans le texte de l'article, avec la même tolérance de 0,85.
 
@@ -512,7 +516,11 @@ Les seuils fixés a priori (0,70 pour la fidélité à la défense, 0,50 pour le
 \item \textbf{exemple positif de maillon} : sa similarité avec le maillon de la chaîne de j qu'elle dit casser ; \textbf{exemple négatif} : sa similarité avec le même maillon de la chaîne de k.
 \end{itemize}
 
-\textbf{Fonction objectif.} Chaque seuil est celui qui maximise l'indice de Youden, J = TPR + TNR \ensuremath{-} 1, c'est-à-dire la somme de la part des positifs acceptés et de la part des négatifs rejetés, moins 1. Un intervalle \emph{bootstrap} (1 000 rééchantillonnages) indique sa stabilité.
+\textbf{Fonction objectif.} Chaque seuil est celui qui maximise l'indice de Youden :
+
+\par\medskip\noindent\hspace*{1.25cm}\emph{J(\ensuremath{\tau}) = TPR(\ensuremath{\tau}) + TNR(\ensuremath{\tau}) \ensuremath{-} 1}\hfill(4.4)\par\medskip
+
+où TPR(\ensuremath{\tau}) est la part des exemples positifs acceptés avec le seuil \ensuremath{\tau} et TNR(\ensuremath{\tau}) la part des exemples négatifs rejetés. Un intervalle \emph{bootstrap} (1 000 rééchantillonnages) indique sa stabilité.
 
 \textbf{Résultats.} Le seuil de fidélité calibré vaut 0,627 (intervalle 0,477 – 0,653) et le seuil de maillon 0,534 (0,473 – 0,635). Le seuil de maillon sépare modérément les deux groupes (exactitude équilibrée de 0,70). Le seuil de fidélité les sépare mal (0,63 ; il n'accepte que 35 \% des positifs pour rejeter 90 \% des négatifs) : la similarité médiane d'une mesure adaptée avec sa défense source (0,58) est proche de sa similarité avec une défense sans rapport (0,54). La similarité entre plongements est donc elle-même un \emph{proxy} faible de la fidélité.
 

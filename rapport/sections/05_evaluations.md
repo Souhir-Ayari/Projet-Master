@@ -193,7 +193,13 @@ Cette évaluation ne répond à aucune question de recherche : elle justifie le 
 
 **Mesures.** Une entité prédite est un vrai positif (VP) si elle correspond à une entité annotée ; sinon c'est un faux positif (FP). Une entité annotée qui ne correspond à aucune prédiction est un faux négatif (FN). On calcule alors :
 
-> Précision = VP / (VP + FP) ; Rappel = VP / (VP + FN) ; F1 = 2 × Précision × Rappel / (Précision + Rappel)
+> P = VP / (VP + FP) (4.1)
+
+> R = VP / (VP + FN) (4.2)
+
+> F1 = 2 × P × R / (P + R) (4.3)
+
+où P est la précision, R le rappel et F1 leur moyenne harmonique.
 
 Deux textes correspondent si leur similarité de chaînes, après normalisation (casse, espaces, ponctuation), atteint 0,85. L'appariement est glouton : chaque entité annotée ne peut être appariée qu'à une seule prédiction, et une même entité n'est donc comptée qu'une fois. Les mesures sont calculées globalement sur l'ensemble des entités de l'article (calcul micro), et non étiquette par étiquette. Le taux d'hallucination est la part des entités prédites qui n'apparaissent pas dans le texte de l'article, avec la même tolérance de 0,85.
 
@@ -405,7 +411,11 @@ Les seuils fixés a priori (0,70 pour la fidélité à la défense, 0,50 pour le
 - **exemple positif de fidélité** : sa similarité avec la défense du cas i, qu'elle adapte ; **exemple négatif** : sa similarité avec la défense d'un cas k d'une autre technique, tiré au hasard ;
 - **exemple positif de maillon** : sa similarité avec le maillon de la chaîne de j qu'elle dit casser ; **exemple négatif** : sa similarité avec le même maillon de la chaîne de k.
 
-**Fonction objectif.** Chaque seuil est celui qui maximise l'indice de Youden, J = TPR + TNR − 1, c'est-à-dire la somme de la part des positifs acceptés et de la part des négatifs rejetés, moins 1. Un intervalle *bootstrap* (1 000 rééchantillonnages) indique sa stabilité.
+**Fonction objectif.** Chaque seuil est celui qui maximise l'indice de Youden :
+
+> J(τ) = TPR(τ) + TNR(τ) − 1 (4.4)
+
+où TPR(τ) est la part des exemples positifs acceptés avec le seuil τ et TNR(τ) la part des exemples négatifs rejetés. Un intervalle *bootstrap* (1 000 rééchantillonnages) indique sa stabilité.
 
 **Résultats.** Le seuil de fidélité calibré vaut 0,627 (intervalle 0,477 – 0,653) et le seuil de maillon 0,534 (0,473 – 0,635). Le seuil de maillon sépare modérément les deux groupes (exactitude équilibrée de 0,70). Le seuil de fidélité les sépare mal (0,63 ; il n'accepte que 35 % des positifs pour rejeter 90 % des négatifs) : la similarité médiane d'une mesure adaptée avec sa défense source (0,58) est proche de sa similarité avec une défense sans rapport (0,54). La similarité entre plongements est donc elle-même un *proxy* faible de la fidélité.
 

@@ -147,13 +147,19 @@ Ce choix répond directement à la question de recherche. Un analyste qui doit p
 
 Dans CARL, un problème est une attaque contre un LLM, et sa solution est la défense documentée dans la littérature pour cette attaque. Nous utilisons les notations suivantes.
 
-\textbf{Corpus et base de cas.} Le corpus est un ensemble d'articles D = \{d1, \dots{}, dn\}. La phase hors ligne transforme D en une base de cas B = \{c1, \dots{}, cm\} (dans nos expériences, n = 14 et m = 119). Chaque cas est un enregistrement :
+\textbf{Corpus et base de cas.} Le corpus est un ensemble de n articles scientifiques :
 
-\begin{quote}
-c = (id, a, t, \ensuremath{\mu}, \ensuremath{\tau}, g, src, \ensuremath{\kappa})
-\end{quote}
+\par\medskip\noindent\hspace*{1.25cm}\emph{D = \{d\_1, d\_2, \dots{}, d\_n\}}\hfill(3.1)\par\medskip
 
-où id est un identifiant unique, a le résumé de l'attaque, t la technique ATLAS, \ensuremath{\mu} le résumé de la défense, \ensuremath{\tau} le type de défense, g l'indicateur de dépendance à des produits nommés (section 3.5.5), src l'article source et \ensuremath{\kappa} le niveau de confiance donné par le modèle. La technique t appartient à la liste des techniques ATLAS liées aux LLM, ou vaut \ensuremath{\bot} (abstention) si aucun identifiant n'a été confirmé. La défense \ensuremath{\mu} vaut « null » si l'article n'en propose aucune ; \ensuremath{\tau} et g ne sont alors pas renseignés. Chaque cas est associé à deux vecteurs, e(a) et e(\ensuremath{\mu}), calculés par le modèle de plongements.
+La phase hors ligne transforme D en une base de m cas :
+
+\par\medskip\noindent\hspace*{1.25cm}\emph{B = \{c\_1, c\_2, \dots{}, c\_m\}}\hfill(3.2)\par\medskip
+
+Dans nos expériences, n = 14 et m = 119. Chaque cas est un enregistrement :
+
+\par\medskip\noindent\hspace*{1.25cm}\emph{c = (id, a, t, \ensuremath{\mu}, y, g, src, \ensuremath{\kappa})}\hfill(3.3)\par\medskip
+
+où id est un identifiant unique, a le résumé de l'attaque, t la technique ATLAS, \ensuremath{\mu} le résumé de la défense, y le type de défense, g l'indicateur de dépendance à des produits nommés (section 3.5.5), src l'article source et \ensuremath{\kappa} le niveau de confiance donné par le modèle. La technique t appartient à la liste des techniques ATLAS liées aux LLM, ou vaut \ensuremath{\bot} (abstention) si aucun identifiant n'a été confirmé. La défense \ensuremath{\mu} vaut « null » si l'article n'en propose aucune ; y et g ne sont alors pas renseignés. Chaque cas est associé à deux vecteurs, e(a) et e(\ensuremath{\mu}), calculés par le modèle de plongements.
 
 \textbf{Entrée.} Une requête est une nouvelle attaque q = (a\_q, t\_q), où a\_q est une description en texte libre et t\_q la technique ATLAS de l'attaque, si elle est connue. Dans nos expériences, t\_q est fournie avec la requête : elle a été attribuée à la main lors de la rédaction des requêtes (section 4.1.3).
 
@@ -301,9 +307,9 @@ Passer ces deux contrôles montre qu'un identifiant est \emph{valide}, c'est-à-
 
 Chaque cas qui possède une défense reçoit un indicateur g, appelé \emph{score de généralisabilité} dans le code. Il mesure en réalité une \textbf{dépendance apparente à des produits nommés} : on compte le nombre de noms distincts de fournisseurs, de produits ou d'écosystèmes propriétaires, repérés par la couche 1, qui apparaissent dans le texte de la défense, et :
 
-\begin{quote}
-g = 1 / (1 + nombre de produits ou fournisseurs nommés dans la défense)
-\end{quote}
+\par\medskip\noindent\hspace*{1.25cm}\emph{g(c) = 1 / (1 + n\_c)}\hfill(3.4)\par\medskip
+
+où n\_c est le nombre de produits ou de fournisseurs distincts nommés dans la défense \ensuremath{\mu} du cas c.
 
 Une défense formulée uniquement en termes de mécanismes généraux obtient g = 1 ; une défense qui nomme un outil propriétaire obtient un score plus faible. Un cas dont la défense est « null » ne reçoit pas de score.
 
@@ -323,29 +329,31 @@ Le résumé de l'attaque et celui de la défense sont transformés séparément 
 
 \subsection{Recherche des cas similaires}
 
-Lorsqu'une nouvelle attaque q = (a\_q, t\_q) est soumise, CARL calcule le vecteur e(a\_q) avec le même modèle de plongements que pour les cas. Dans l'architecture complète, la technique t\_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
+Lorsqu'une nouvelle attaque q = (a\_q, t\_q) est soumise, CARL calcule le vecteur e(a\_q) avec le même modèle de plongements que pour les cas. La proximité entre deux textes est mesurée par la similarité cosinus de leurs vecteurs u et v :
+
+\par\medskip\noindent\hspace*{1.25cm}\emph{cos(u, v) = (u \textperiodcentered{} v) / (||u|| \ensuremath{\times} ||v||)}\hfill(3.5)\par\medskip
+
+où u \textperiodcentered{} v est le produit scalaire des deux vecteurs et ||u|| la norme de u. Cette similarité vaut 1 lorsque les deux textes ont des vecteurs de même direction. Dans l'architecture complète, la technique t\_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
 
 \textbf{1. Filtre par technique.} Si t\_q est connue et que la base contient au moins un cas de cette technique, seuls ces cas sont candidats ; sinon, toute la base est utilisée :
 
-\begin{quote}
-B\_q = \{ c \ensuremath{\in} B : t\_c = t\_q \} si cet ensemble n'est pas vide, et B\_q = B sinon
-\end{quote}
+\par\medskip\noindent\hspace*{1.25cm}\emph{B\_q = \{ c \ensuremath{\in} B : t\_c = t\_q \} si cet ensemble n'est pas vide, et B\_q = B sinon}\hfill(3.6)\par\medskip
+
+où t\_c est la technique du cas c.
 
 \textbf{2. Score de similarité.} Chaque cas candidat reçoit un score égal à la similarité cosinus entre son résumé d'attaque et celui de la requête, augmentée d'un bonus \ensuremath{\alpha} lorsque les deux techniques coïncident, et plafonnée à 1 :
 
-\begin{quote}
-s(q, c) = min(1, cos(e(a\_q), e(a\_c)) + \ensuremath{\alpha} \textperiodcentered{} 1[t\_c = t\_q]), avec \ensuremath{\alpha} = 0,05
-\end{quote}
+\par\medskip\noindent\hspace*{1.25cm}\emph{s(q, c) = min(1, cos(e(a\_q), e(a\_c)) + \ensuremath{\alpha} \textperiodcentered{} 1[t\_c = t\_q])}\hfill(3.7)\par\medskip
 
-où 1[t\_c = t\_q] vaut 1 si les deux techniques sont identiques et 0 sinon.
+où a\_c est le résumé d'attaque du cas c, \ensuremath{\alpha} = 0,05 le bonus de technique et 1[t\_c = t\_q] vaut 1 si les deux techniques sont identiques et 0 sinon.
 
 \textbf{3. Sélection et seuil.} Les k = 3 cas de B\_q de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil \ensuremath{\theta} = 0,6 sont transmis à l'étape de proposition :
 
-\begin{quote}
-R\_q = \{ c parmi les k meilleurs cas de B\_q : s(q, c) \ensuremath{\geq} \ensuremath{\theta} \}
-\end{quote}
+\par\medskip\noindent\hspace*{1.25cm}\emph{R\_q = \{ c \ensuremath{\in} top\_k(B\_q, s) : s(q, c) \ensuremath{\geq} \ensuremath{\theta} \}}\hfill(3.8)\par\medskip
 
-Si R\_q est vide, CARL s'abstient (condition 3 de la section 3.3.1).
+où top\_k(B\_q, s) désigne les k cas de B\_q qui ont le score s le plus élevé.
+
+Si R\_q est vide, CARL s'abstient (condition 3 de la section 3.3.1). Les trois configurations comparées à la section 4.5 se distinguent par l'usage de la technique : la \emph{similarité seule} utilise B\_q = B et \ensuremath{\alpha} = 0 ; le \emph{bonus de technique} utilise B\_q = B et \ensuremath{\alpha} = 0,05 ; le \emph{filtre par technique}, retenu, utilise l'équation (3.6) et \ensuremath{\alpha} = 0,05.
 
 \textbf{Rôle exact du bonus.} Lorsque le filtre s'applique, tous les candidats ont la technique t\_q : le bonus est le même pour tous et ne modifie pas leur classement. Lorsque le filtre ne s'applique pas, c'est qu'aucun cas n'a la technique t\_q, et le bonus ne s'applique à aucun cas. Dans la configuration retenue, le bonus ne change donc jamais l'ordre des cas ; son seul effet est d'abaisser le seuil effectif sur la similarité cosinus de \ensuremath{\theta} à \ensuremath{\theta} \ensuremath{-} \ensuremath{\alpha} (0,55) pour les cas de la bonne technique. Le bonus ne joue un rôle dans le classement que dans les variantes sans filtre, évaluées à la section 4.5.
 
@@ -384,16 +392,18 @@ La vérification est le point central de l'approche. Elle n'est pas confiée à 
 
 \textbf{La vérification causale.} Elle reste une règle déterministe et ne fait aucun appel à un modèle génératif. Elle compare des vecteurs obtenus avec \texttt{nomic-embed-text}. Soit r une mesure, R\_q les cas retrouvés et h la chaîne de la requête. On note C(r) les cas de R\_q cités par r (ou le cas inféré) dont la défense n'est pas « null », et :
 
-\begin{quote}
-sim\_déf(r) = max \{ cos(e(r), e(\ensuremath{\mu}\_c)) : c \ensuremath{\in} C(r) \}
-\end{quote}
+\par\medskip\noindent\hspace*{1.25cm}\emph{sim\_déf(r) = max \{ cos(e(r), e(\ensuremath{\mu}\_c)) : c \ensuremath{\in} C(r) \}}\hfill(3.9)\par\medskip
 
-La mesure est acceptée, V(r, R\_q, h) = 1, si et seulement si les six conditions suivantes sont réunies :
+La règle de vérification s'écrit :
+
+\par\medskip\noindent\hspace*{1.25cm}\emph{V(r, R\_q, h) = 1 si les conditions 1 à 6 ci-dessous sont toutes vraies, 0 sinon}\hfill(3.10)\par\medskip
+
+où r est la mesure, \ensuremath{\ell}(r) le maillon qu'elle prétend casser, h\_\ensuremath{\ell}(r) le texte de ce maillon dans la chaîne h, et \ensuremath{\tau}\_s et \ensuremath{\tau}\_\ensuremath{\ell} les seuils de fidélité et de maillon. Les six conditions sont :
 
 \begin{enumerate}
 \item r n'est pas vide et cite au moins un cas de R\_q, directement ou par citation inférée ;
 \item au moins un cas cité a une défense non « null » (C(r) n'est pas vide) ;
-\item sim\_déf(r) \ensuremath{\geq} \ensuremath{\tau}\_s : la mesure reste proche de la défense qu'elle adapte ;
+\item sim\_déf(r) \ensuremath{\geq} \ensuremath{\tau}\_s, avec sim\_déf défini par l'équation (3.9) : la mesure reste proche de la défense qu'elle adapte ;
 \item le maillon \ensuremath{\ell}(r) indiqué par le modèle est une étiquette reconnue (vecteur d'entrée, contournement ou impact), et non « aucun » ;
 \item ce maillon existe dans la chaîne h de la requête ;
 \item cos(e(r), e(h\_\ensuremath{\ell}(r))) \ensuremath{\geq} \ensuremath{\tau}\_\ensuremath{\ell} : la mesure parle bien de ce maillon.

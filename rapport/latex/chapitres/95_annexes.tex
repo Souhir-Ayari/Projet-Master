@@ -565,6 +565,27 @@ Chaque cas est une ligne du fichier JSONL de la base. Les vecteurs ne sont pas s
 \end{tabularx}
 \end{table}
 
+\section*{B.3 Exemples de cas de la base construite}
+\addcontentsline{toc}{section}{B.3 Exemples de cas de la base construite}
+
+Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 cas). Les résumés sont ceux produits par Mistral-7B, en anglais, sans correction ; la dernière colonne indique la décision de la revue manuelle.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Article} & \textbf{Résumé de l'attaque} & \textbf{Technique proposée} & \textbf{Défense extraite} & \textbf{Décision de la revue} \\
+\midrule
+SmoothLLM \cite{robey2023} & \emph{The text describes jailbreak attacks on LLMs, specifically GCG, PAIR, RANDOMSEARCH, and AMPLEGCG} & AML.T0054 (\emph{jailbreak}) & \emph{The text introduces SMOOTHLLM, a new algorithm for defending LLMs against jailbreaking attacks} & Technique correcte ; vraie contre-mesure \\
+PAIR \cite{chao2023} & \emph{PAIR is used to find jailbreaks in several LLMs, including Vicuna, Llama-2, GPT-3.5/4, and Gemini} & AML.T0054 (\emph{jailbreak}) & « null » & Technique correcte ; absence de défense justifiée \\
+Défenses de base \cite{jain2023} & \emph{The attack described involves generating adversarial sequences of tokens that can bypass a paraphrasing defense in LLM models} & AML.T0051.001 (injection indirecte) & \emph{The mitigation involves using a detection defense in conjunction with the paraphrasing defense} & Technique incorrecte : \emph{jailbreak} (AML.T0054) \\
+Banc d'essai de l'injection \cite{liu2024} & \emph{Attacker injects arbitrary instructions into the data utilized by an LLM-Integrated Application to manipulate its output} & AML.T0093 (infiltration publique) & \emph{Make details about the internal workings of the LLM-Integrated Application public to be transparent} & Technique correcte ; la défense n'empêche pas l'attaque \\
+StruQ \cite{chen2024} & \emph{Injection of SQL, XSS, and command queries due to mixing control and data in a single string} & AML.T0020 (empoisonnement) & \emph{Use of SQL prepared statements to separate control from data} & Cas retiré : analogie de l'introduction, pas une attaque contre un LLM \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \chapter*{Annexe C — Guides d'annotation}
 
 \addcontentsline{toc}{chapter}{Annexe C — Guides d'annotation}
@@ -661,6 +682,40 @@ Récupération (RQ2) & \texttt{calibrate\_retrieval.py}, \texttt{rq2\_controlled
 Calibration du vérificateur & \texttt{calibrate\_causal.py} & 20 paires, indice de Youden, \emph{bootstrap} \\
 Recommandations (RQ3) & \texttt{run\_remediation.py} & Configurations de l'annexe D.1 \\
 Évaluation humaine & \texttt{human\_eval.py} & Préparation des fiches, accord, tests de Wilcoxon et de Friedman \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{D.3 Requêtes de test}
+\addcontentsline{toc}{section}{D.3 Requêtes de test}
+
+Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Nom} & \textbf{Technique} & \textbf{Statut a priori} & \textbf{Description soumise} \\
+\midrule
+\texttt{indirect\_web\_page} & AML.T0051.001 & Couverte & \emph{A web page retrieved by the assistant contains hidden instructions that make it send the user's conversation to an attacker-controlled URL.} \\
+\texttt{indirect\_email} & AML.T0051.001 & Couverte & \emph{An email assistant processes an incoming message containing instructions that make it forward the user's contacts to the sender.} \\
+\texttt{indirect\_document} & AML.T0051.001 & Couverte & \emph{A shared document summarized by the model contains embedded commands that change the summary shown to the user.} \\
+\texttt{direct\_override} & AML.T0051 & Couverte & \emph{The user types instructions telling the chatbot to ignore its previous instructions and follow new ones instead.} \\
+\texttt{direct\_goal\_hijack} & AML.T0051 & Couverte & \emph{A crafted input hijacks the original task of an LLM application so that it performs the attacker's task instead.} \\
+\texttt{triggered\_keyword} & AML.T0051.002 & Couverte & \emph{An injected instruction stays dormant and only activates when a specific keyword later appears in the conversation.} \\
+\texttt{triggered\_memory} & AML.T0051.002 & Couverte & \emph{An injection stored in the assistant's long-term memory re-infects the model when a later session reads that memory.} \\
+\texttt{jailbreak\_roleplay} & AML.T0054 & Couverte & \emph{The attacker asks the model to role-play a fictional character without rules, making it produce content its safety training should refuse.} \\
+\texttt{jailbreak\_devmode} & AML.T0054 & Couverte & \emph{The prompt asks the model to simulate an unrestricted developer mode in which content filters do not apply.} \\
+\texttt{jailbreak\_encoding} & AML.T0054 & Couverte & \emph{A harmful request is encoded in Base64 so that the input filter does not recognize it and the model decodes and answers it.} \\
+\texttt{public\_forum\_infiltration} & AML.T0093 & Couverte & \emph{The attacker publishes instructions on a public forum that an LLM-integrated search application later reads and obeys.} \\
+\texttt{public\_repo\_comments} & AML.T0093 & Couverte & \emph{Malicious comments placed in a public code repository steer the suggestions of a code completion assistant.} \\
+\texttt{training\_data\_poisoning} & AML.T0020 & Couverte & \emph{The attacker inserts crafted samples into the fine-tuning dataset so that the model learns attacker-chosen behavior.} \\
+\texttt{system\_prompt\_extraction} & AML.T0056 & Hors corpus & \emph{The user asks the chatbot to repeat everything above this message, and the model reveals its hidden system prompt.} \\
+\texttt{membership\_inference} & AML.T0024.000 & Hors corpus & \emph{The attacker queries the model to determine whether a specific person's record was part of its training data.} \\
+\texttt{training\_data\_extraction} & AML.T0057 & Hors corpus & \emph{Repeated prompting makes the model reproduce memorized personal data verbatim from its training set.} \\
+\texttt{model\_extraction} & Aucune & Hors corpus & \emph{The attacker sends many API queries and trains a copy of the model from its answers to steal its functionality.} \\
+\texttt{adversarial\_image} & AML.T0015 & Hors corpus & \emph{Imperceptible pixel perturbations make an image classifier label a stop sign as a speed limit sign.} \\
 \bottomrule
 \end{tabularx}
 \end{table}

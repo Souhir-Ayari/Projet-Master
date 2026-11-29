@@ -5,6 +5,7 @@ Les prompts sont recopiés tels quels depuis config.py, remediation.py et causal
 Usage : python3 rapport/make_annexes.py
 """
 import ast
+import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,6 +97,18 @@ Chaque cas est une ligne du fichier JSONL de la base. Les vecteurs ne sont pas s
 | `causally_adequate` | Règle | Adéquation causale (mesure d'évaluation) |
 | `adapted` | Règle | Adaptation (mesure d'évaluation) |
 
+## B.3 Exemples de cas de la base construite
+
+Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 cas). Les résumés sont ceux produits par Mistral-7B, en anglais, sans correction ; la dernière colonne indique la décision de la revue manuelle.
+
+| Article | Résumé de l'attaque | Technique proposée | Défense extraite | Décision de la revue |
+|---|---|---|---|---|
+| SmoothLLM [23] | *The text describes jailbreak attacks on LLMs, specifically GCG, PAIR, RANDOMSEARCH, and AMPLEGCG* | AML.T0054 (*jailbreak*) | *The text introduces SMOOTHLLM, a new algorithm for defending LLMs against jailbreaking attacks* | Technique correcte ; vraie contre-mesure |
+| PAIR [5] | *PAIR is used to find jailbreaks in several LLMs, including Vicuna, Llama-2, GPT-3.5/4, and Gemini* | AML.T0054 (*jailbreak*) | « null » | Technique correcte ; absence de défense justifiée |
+| Défenses de base [11] | *The attack described involves generating adversarial sequences of tokens that can bypass a paraphrasing defense in LLM models* | AML.T0051.001 (injection indirecte) | *The mitigation involves using a detection defense in conjunction with the paraphrasing defense* | Technique incorrecte : *jailbreak* (AML.T0054) |
+| Banc d'essai de l'injection [15] | *Attacker injects arbitrary instructions into the data utilized by an LLM-Integrated Application to manipulate its output* | AML.T0093 (infiltration publique) | *Make details about the internal workings of the LLM-Integrated Application public to be transparent* | Technique correcte ; la défense n'empêche pas l'attaque |
+| StruQ [6] | *Injection of SQL, XSS, and command queries due to mixing control and data in a single string* | AML.T0020 (empoisonnement) | *Use of SQL prepared statements to separate control from data* | Cas retiré : analogie de l'introduction, pas une attaque contre un LLM |
+
 # Annexe C — Guides d'annotation
 
 ## C.1 Revue des cas de la base
@@ -154,6 +167,20 @@ Chaque évaluateur a reçu, pour chaque recommandation, la description de l'atta
 '''
 
 
+def requetes():
+    """Annexe D.3 : texte complet des 18 requêtes, lu dans data/eval_queries.json."""
+    with open(os.path.join(ROOT, "data", "eval_queries.json"), encoding="utf-8") as f:
+        queries = json.load(f)["queries"]
+    rows = ["## D.3 Requêtes de test", "",
+            "Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis "
+            "au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.", "",
+            "| Nom | Technique | Statut a priori | Description soumise |", "|---|---|---|---|"]
+    for q in queries:
+        statut = "Couverte" if q["in_corpus"] else "Hors corpus"
+        rows.append(f"| `{q['name']}` | {q['category'] or 'Aucune'} | {statut} | *{q['attack_summary']}* |")
+    return "\n".join(rows) + "\n"
+
+
 def main():
     out = ["# Annexe A — Prompts utilisés",
            "Les prompts sont reproduits tels qu'ils figurent dans le code du dépôt (fichiers `config.py`, "
@@ -167,7 +194,7 @@ def main():
         out.append(block(text))
     path = os.path.join(HERE, "sections", "95_annexes.md")
     with open(path, "w", encoding="utf-8") as f:
-        f.write("\n\n".join(out) + "\n\n" + OTHER)
+        f.write("\n\n".join(out) + "\n\n" + OTHER + "\n" + requetes())
     print("écrit :", path)
 
 

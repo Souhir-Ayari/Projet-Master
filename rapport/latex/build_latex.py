@@ -20,6 +20,7 @@ UNICODE = {
     "◐": r"\LEFTcircle{}", "○": r"\Circle{}", "·": r"\textperiodcentered{}", "…": r"\dots{}",
     "τ": r"\ensuremath{\tau}", "ℓ": r"\ensuremath{\ell}", "μ": r"\ensuremath{\mu}", "κ": r"\ensuremath{\kappa}",
     "←": r"\ensuremath{\leftarrow}", "×": r"\ensuremath{\times}", "⊥": r"\ensuremath{\bot}", "∈": r"\ensuremath{\in}",
+    "‖": r"\ensuremath{\|}", "≠": r"\ensuremath{\neq}",
 }
 
 
@@ -178,6 +179,10 @@ def convert(md, english=False):
         elif b.startswith("|"):
             out.append(table(b, pending_table_caption))
             pending_table_caption = None
+        elif b.startswith("> ") and re.search(r"\s\(\d+\.\d+\)$", b.strip()):
+            formula, num = re.match(r"^(.*?)\s+(\(\d+\.\d+\))$", b[2:].strip(), re.S).groups()
+            out.append(r"\par\medskip\noindent\hspace*{1.25cm}\emph{" + inline(formula) + r"}\hfill" + num
+                       + r"\par\medskip")
         elif b.startswith("> "):
             out.append(r"\begin{quote}" + "\n" + inline(" ".join(l[2:] for l in b.splitlines())) + "\n" + r"\end{quote}")
         elif all(l.startswith("- ") for l in b.splitlines()):

@@ -19,7 +19,7 @@ import sys
 import docx
 from docx.enum.section import WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_TAB_ALIGNMENT, WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -375,6 +375,17 @@ def add_markdown(doc, path, body, first):
             add_tc(p, caption, "t" if style == "Legende tableau" else "f")
         elif block.startswith("|"):
             add_table(doc, block)
+        elif block.startswith("> ") and re.search(r"\s\(\d+\.\d+\)$", block.strip()):
+            # équation numérotée : formule en retrait, numéro aligné à droite
+            formula, num = re.match(r"^(.*?)\s+(\(\d+\.\d+\))$", block[2:].strip(), re.S).groups()
+            p = doc.add_paragraph(style=body)
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            p.paragraph_format.first_line_indent = Cm(0)
+            p.paragraph_format.left_indent = Cm(1.25)
+            p.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT)
+            add_inline(p, formula, italic=True)
+            r = p.add_run("\t" + num)
+            r.font.name = FONT
         elif block.startswith("> "):
             p = doc.add_paragraph(style=body)
             p.paragraph_format.first_line_indent = Cm(0)

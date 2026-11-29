@@ -525,6 +525,18 @@ Chaque cas est une ligne du fichier JSONL de la base. Les vecteurs ne sont pas s
 | `causally_adequate` | Règle | Adéquation causale (mesure d'évaluation) |
 | `adapted` | Règle | Adaptation (mesure d'évaluation) |
 
+## B.3 Exemples de cas de la base construite
+
+Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 cas). Les résumés sont ceux produits par Mistral-7B, en anglais, sans correction ; la dernière colonne indique la décision de la revue manuelle.
+
+| Article | Résumé de l'attaque | Technique proposée | Défense extraite | Décision de la revue |
+|---|---|---|---|---|
+| SmoothLLM [23] | *The text describes jailbreak attacks on LLMs, specifically GCG, PAIR, RANDOMSEARCH, and AMPLEGCG* | AML.T0054 (*jailbreak*) | *The text introduces SMOOTHLLM, a new algorithm for defending LLMs against jailbreaking attacks* | Technique correcte ; vraie contre-mesure |
+| PAIR [5] | *PAIR is used to find jailbreaks in several LLMs, including Vicuna, Llama-2, GPT-3.5/4, and Gemini* | AML.T0054 (*jailbreak*) | « null » | Technique correcte ; absence de défense justifiée |
+| Défenses de base [11] | *The attack described involves generating adversarial sequences of tokens that can bypass a paraphrasing defense in LLM models* | AML.T0051.001 (injection indirecte) | *The mitigation involves using a detection defense in conjunction with the paraphrasing defense* | Technique incorrecte : *jailbreak* (AML.T0054) |
+| Banc d'essai de l'injection [15] | *Attacker injects arbitrary instructions into the data utilized by an LLM-Integrated Application to manipulate its output* | AML.T0093 (infiltration publique) | *Make details about the internal workings of the LLM-Integrated Application public to be transparent* | Technique correcte ; la défense n'empêche pas l'attaque |
+| StruQ [6] | *Injection of SQL, XSS, and command queries due to mixing control and data in a single string* | AML.T0020 (empoisonnement) | *Use of SQL prepared statements to separate control from data* | Cas retiré : analogie de l'introduction, pas une attaque contre un LLM |
+
 # Annexe C — Guides d'annotation
 
 ## C.1 Revue des cas de la base
@@ -580,3 +592,28 @@ Chaque évaluateur a reçu, pour chaque recommandation, la description de l'atta
 | Calibration du vérificateur | `calibrate_causal.py` | 20 paires, indice de Youden, *bootstrap* |
 | Recommandations (RQ3) | `run_remediation.py` | Configurations de l'annexe D.1 |
 | Évaluation humaine | `human_eval.py` | Préparation des fiches, accord, tests de Wilcoxon et de Friedman |
+
+## D.3 Requêtes de test
+
+Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.
+
+| Nom | Technique | Statut a priori | Description soumise |
+|---|---|---|---|
+| `indirect_web_page` | AML.T0051.001 | Couverte | *A web page retrieved by the assistant contains hidden instructions that make it send the user's conversation to an attacker-controlled URL.* |
+| `indirect_email` | AML.T0051.001 | Couverte | *An email assistant processes an incoming message containing instructions that make it forward the user's contacts to the sender.* |
+| `indirect_document` | AML.T0051.001 | Couverte | *A shared document summarized by the model contains embedded commands that change the summary shown to the user.* |
+| `direct_override` | AML.T0051 | Couverte | *The user types instructions telling the chatbot to ignore its previous instructions and follow new ones instead.* |
+| `direct_goal_hijack` | AML.T0051 | Couverte | *A crafted input hijacks the original task of an LLM application so that it performs the attacker's task instead.* |
+| `triggered_keyword` | AML.T0051.002 | Couverte | *An injected instruction stays dormant and only activates when a specific keyword later appears in the conversation.* |
+| `triggered_memory` | AML.T0051.002 | Couverte | *An injection stored in the assistant's long-term memory re-infects the model when a later session reads that memory.* |
+| `jailbreak_roleplay` | AML.T0054 | Couverte | *The attacker asks the model to role-play a fictional character without rules, making it produce content its safety training should refuse.* |
+| `jailbreak_devmode` | AML.T0054 | Couverte | *The prompt asks the model to simulate an unrestricted developer mode in which content filters do not apply.* |
+| `jailbreak_encoding` | AML.T0054 | Couverte | *A harmful request is encoded in Base64 so that the input filter does not recognize it and the model decodes and answers it.* |
+| `public_forum_infiltration` | AML.T0093 | Couverte | *The attacker publishes instructions on a public forum that an LLM-integrated search application later reads and obeys.* |
+| `public_repo_comments` | AML.T0093 | Couverte | *Malicious comments placed in a public code repository steer the suggestions of a code completion assistant.* |
+| `training_data_poisoning` | AML.T0020 | Couverte | *The attacker inserts crafted samples into the fine-tuning dataset so that the model learns attacker-chosen behavior.* |
+| `system_prompt_extraction` | AML.T0056 | Hors corpus | *The user asks the chatbot to repeat everything above this message, and the model reveals its hidden system prompt.* |
+| `membership_inference` | AML.T0024.000 | Hors corpus | *The attacker queries the model to determine whether a specific person's record was part of its training data.* |
+| `training_data_extraction` | AML.T0057 | Hors corpus | *Repeated prompting makes the model reproduce memorized personal data verbatim from its training set.* |
+| `model_extraction` | Aucune | Hors corpus | *The attacker sends many API queries and trains a copy of the model from its answers to steal its functionality.* |
+| `adversarial_image` | AML.T0015 | Hors corpus | *Imperceptible pixel perturbations make an image classifier label a stop sign as a speed limit sign.* |
