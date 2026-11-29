@@ -178,7 +178,7 @@ Le tableau 4.6 récapitule les éléments nécessaires pour reproduire les expé
 | Élément | Valeur utilisée |
 |---|---|
 | Extracteur d'entités | GLiNER `urchade/gliner_multi-v2.1`, seuil de confiance 0,4 |
-| Modèle de langage | Mistral-7B-Instruct-v0.3, servi localement par Ollama (modèle `mistral`, empreinte 6577803aa9a0), température 0,1 |
+| Modèle de langage | Mistral-7B-Instruct-v0.3, servi localement par Ollama, température 0,1 |
 | Modèle de plongements | `nomic-embed-text` via Ollama |
 | Recherche | Filtre par technique, α = 0,05, k = 3, θ = 0,6 |
 | Vérification | Seuils a priori 0,70 et 0,50 ; seuils calibrés 0,627 et 0,534 ; N = 1 révision |
