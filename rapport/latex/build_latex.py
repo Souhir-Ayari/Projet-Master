@@ -18,6 +18,8 @@ UNICODE = {
     "θ": r"\ensuremath{\theta}", "α": r"\ensuremath{\alpha}", "≥": r"\ensuremath{\geq}",
     "−": r"\ensuremath{-}", "→": r"\ensuremath{\rightarrow}", "●": r"\CIRCLE{}",
     "◐": r"\LEFTcircle{}", "○": r"\Circle{}", "·": r"\textperiodcentered{}", "…": r"\dots{}",
+    "τ": r"\ensuremath{\tau}", "ℓ": r"\ensuremath{\ell}", "μ": r"\ensuremath{\mu}", "κ": r"\ensuremath{\kappa}",
+    "←": r"\ensuremath{\leftarrow}", "×": r"\ensuremath{\times}", "⊥": r"\ensuremath{\bot}", "∈": r"\ensuremath{\in}",
 }
 
 

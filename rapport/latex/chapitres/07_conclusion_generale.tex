@@ -12,15 +12,15 @@ Pour répondre à ce problème, nous avons proposé CARL (\emph{Case-based Attac
 
 \begin{itemize}
 \item \textbf{classer} : 89,9 \% des identifiants ATLAS sont valides, mais seulement 47,5 \% sont corrects ; le modèle confond surtout le \emph{jailbreak} et l'injection de \emph{prompt} ;
-\item \textbf{chercher} : le premier cas retrouvé n'est pertinent que pour 57,1 \% des requêtes, contre 100 \% lorsque les techniques sont corrigées ; les erreurs de classification coûtent 43 points, et le seuil de similarité ne signale pas de manière fiable les attaques non couvertes ;
+\item \textbf{chercher} : le premier cas retrouvé n'est pertinent que pour 57,1 \% des requêtes, contre 100 \% sur la base révisée ; la correction des seuls identifiants explique 36 de ces 43 points, et le seuil de similarité ne signale pas de manière fiable les attaques non couvertes ;
 \item \textbf{vérifier} : toutes les recommandations retenues sont ancrées (1,00), mais une recommandation peut citer un cas et rester inadaptée à l'attaque.
 \end{itemize}
 
 Ces écarts ne restent pas isolés : l'erreur d'une étape devient l'entrée de la suivante. C'est ce que nous avons appelé la substitution de \emph{proxies}.
 
-\textbf{Contributions.} Ce travail apporte deux contributions. La première est une approche de recommandation dont chaque réponse est \textbf{vérifiable} : elle est accompagnée du cas cité, de sa technique ATLAS, de son article d'origine et du verdict du vérificateur. La seconde est \textbf{méthodologique} : grâce à cette traçabilité, il devient possible de mesurer où naît une erreur et comment elle se propage d'une étape à l'autre.
+\textbf{Contributions.} Ce travail apporte deux contributions. La première est une approche de recommandation dont chaque réponse est \textbf{traçable} : elle est accompagnée du cas cité, de sa technique ATLAS, de son article d'origine et du verdict du vérificateur. La seconde est \textbf{méthodologique} : grâce à cette traçabilité, il devient possible de mesurer où naît une erreur et comment elle se propage d'une étape à l'autre.
 
-CARL est donc vérifiable, mais pas sûr par nature : c'est sa traçabilité qui permet de mesurer l'erreur. Ce résultat rappelle qu'un bon score à la dernière étape d'un \emph{pipeline} ne suffit pas, et qu'il faut mesurer séparément, à chaque étape, ce que le système vérifie et ce qu'il est censé garantir.
+CARL est donc traçable, mais pas sûr par nature : c'est sa traçabilité qui permet de mesurer l'erreur. Ce résultat rappelle qu'un bon score à la dernière étape d'un \emph{pipeline} ne suffit pas, et qu'il faut mesurer séparément, à chaque étape, ce que le système vérifie et ce qu'il est censé garantir.
 
 \textbf{Perspectives.} Les limites mises en évidence ouvrent plusieurs pistes de travail.
 
