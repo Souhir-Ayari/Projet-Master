@@ -1,8 +1,8 @@
-# Chapitre 6 — Discussion et limites
+# Chapitre 5 — Discussion et limites
 
 Le chapitre précédent a présenté les résultats de CARL étape par étape. Ce chapitre les interprète : il explique ce qu'ils montrent, répond à la problématique, situe l'apport de CARL par rapport à l'état de l'art, puis présente les limites de ce travail.
 
-## 6.1 Interprétation des résultats : la substitution de *proxies*
+## 5.1 Interprétation des résultats : la substitution de *proxies*
 
 Les trois questions de recherche aboutissent au même constat. À chaque étape, CARL contrôle une propriété facile à vérifier, que nous appelons un *proxy*, à la place de la propriété réellement recherchée : un identifiant **valide** à la place d'un identifiant correct, un cas **proche** à la place d'un cas pertinent, une défense **citée** à la place d'une bonne défense.
 
@@ -10,7 +10,7 @@ Chaque *proxy* apporte une garantie réelle. La validation empêche les identifi
 
 Ce constat dépasse probablement CARL. Tout *pipeline* qui enchaîne extraction, classification, recherche et génération peut afficher un bon résultat à la dernière étape tout en ayant hérité d'erreurs importantes au début. Nos résultats ne permettent pas de le démontrer en général, mais ils montrent qu'il faut mesurer la validité et l'exactitude séparément, à chaque étape et sur les mêmes cas.
 
-## 6.2 Réponse à la problématique
+## 5.2 Réponse à la problématique
 
 La problématique de ce mémoire demandait comment exploiter la littérature scientifique pour produire des recommandations de défense précises, contextualisées et vérifiables, en maîtrisant les hallucinations, le manque de granularité et les déviations des modèles de langage.
 
@@ -20,7 +20,7 @@ La réponse reste incomplète sur la **précision**. Une recommandation vérifia
 
 L'apport principal de CARL n'est donc pas d'éliminer les erreurs, mais de les rendre **mesurables**. Comme chaque recommandation est traçable, il est possible de remonter jusqu'à l'étape qui a produit une erreur et de mesurer comment elle se propage. Cette mesure n'aurait pas été possible avec une génération libre.
 
-## 6.3 Apports par rapport à l'état de l'art
+## 5.3 Apports par rapport à l'état de l'art
 
 Les résultats permettent de revenir sur les approches étudiées au chapitre 2.
 
@@ -32,13 +32,13 @@ Par rapport à **TechniqueRAG**, qui restreint les techniques proposées au mod�
 
 Enfin, aucune des approches étudiées ne mesure la propagation des erreurs entre étapes. C'est l'apport méthodologique de ce travail.
 
-## 6.4 Compromis entre couverture et solidité
+## 5.4 Compromis entre couverture et solidité
 
 Les résultats de RQ3 font apparaître un compromis. Un vérificateur strict, comme la règle causale avec étiquettes aux seuils fixés a priori, ne retient que des mesures causalement adéquates, mais ne sert que 3 requêtes sur 13. À l'inverse, une critique par le même modèle sert toutes les requêtes, parce qu'elle ne rejette rien. Les seuils calibrés se situent entre les deux, avec 7 requêtes servies.
 
 Il n'existe donc pas de « meilleur » vérificateur dans l'absolu : chaque configuration est un point entre couverture et solidité. Dans un contexte de sécurité, nous considérons qu'il est préférable de ne pas répondre plutôt que de proposer une défense inadaptée. Ce choix doit toutefois être annoncé avec le nombre de requêtes laissées sans réponse, et non caché derrière un ancrage de 1,00.
 
-## 6.5 Limites
+## 5.5 Limites
 
 **Taille du corpus.** La base contient 119 cas extraits de 14 articles, et l'évaluation repose sur 18 requêtes. Le corpus est dominé par le *jailbreak* et l'injection de *prompt*, et plusieurs techniques ATLAS n'ont qu'un seul cas. Les résultats sont donc indicatifs : ils ne prétendent pas couvrir l'ensemble des attaques contre les LLM, et la structure des confusions observées peut être propre à cette répartition.
 
@@ -52,6 +52,6 @@ Il n'existe donc pas de « meilleur » vérificateur dans l'absolu : chaque conf
 
 **Composants non évalués.** Deux composants de l'architecture sont implémentés mais n'ont pas été évalués. La recherche secondaire d'articles, qui devait enrichir la base lorsque aucun cas n'est assez proche, est restée désactivée ; l'étape de conservation des nouveaux cas n'est donc validée que pour la construction hors ligne. La génération de variantes adverses, qui testerait si une défense résiste réellement à l'attaque, est seulement décrite. C'est pourtant la piste la plus directe pour réduire l'écart entre traçabilité et solidité.
 
-## 6.6 Conclusion
+## 5.6 Conclusion
 
 Les résultats de CARL s'expliquent par une même substitution de *proxies*, répétée à chaque étape et propagée d'une étape à l'autre. CARL répond en partie à la problématique : ses recommandations sont vérifiables, traçables et mieux ciblées, mais leur précision reste limitée par la classification. Son apport principal est de rendre ces erreurs mesurables. Ces conclusions doivent être lues à la lumière des limites présentées, en particulier la taille du corpus et l'annotation unique. La conclusion générale reprend ces apports et propose des perspectives.
