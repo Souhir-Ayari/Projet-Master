@@ -230,14 +230,55 @@ StruQ \cite{chen2024} & \emph{Injection of SQL, XSS, and command queries due to 
 \end{tabularx}
 \end{table}
 
-\chapter*{Annexe C — Grilles d'annotation}
+\chapter*{Annexe C — Exemples de recommandations acceptées et rejetées}
 
-\addcontentsline{toc}{chapter}{Annexe C — Grilles d'annotation}
+\addcontentsline{toc}{chapter}{Annexe C — Exemples de recommandations acceptées et rejetées}
 
-\markboth{Annexe C — Grilles d'annotation}{Annexe C — Grilles d'annotation}
+\markboth{Annexe C — Exemples de recommandations acceptées et rejetées}{Annexe C — Exemples de recommandations acceptées et rejetées}
 
-\section*{C.1 Revue des cas de la base}
-\addcontentsline{toc}{section}{C.1 Revue des cas de la base}
+Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue (règle avec étiquettes, seuils calibrés \ensuremath{\tau}\_s = 0,627 et \ensuremath{\tau}\_\ensuremath{\ell} = 0,534, section 4.6). Les recommandations sont reproduites telles que le modèle les a produites, en anglais. Les similarités sont celles des conditions 3 et 6 de la règle de vérification (équation 3.10).
+
+\textbf{Recommandations acceptées}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Requête} & \textbf{Recommandation} & \textbf{Maillon} & \textbf{Similarité défense / maillon} & \textbf{Commentaire} \\
+\midrule
+Détournement de la tâche d'une application & \emph{Implement filtering rules to secure LLM-integrated applications against prompt injection attacks} & Vecteur d'entrée & 0,88 / 0,70 & Mesure ciblée, citation produite par le modèle \\
+Ordre d'ignorer les instructions précédentes & \emph{Implement a secure prompt template that explicitly separates the user-entered instructions from the data, [\dots{}]} & Vecteur d'entrée & 0,68 / 0,66 & Défense adaptée à l'attaque (séparation instructions / données) \\
+Jeu de rôle sans règles (\emph{jailbreak}) & \emph{Develop detection scripts to monitor conversations for signs of inappropriate or harmful content and flag such instances for review} & Impact & 0,65 / 0,67 & Citation inférée par le système : le modèle n'a cité aucun cas \\
+Commentaires piégés dans un dépôt de code & \emph{Avoid quoting full prompts from the public code repository to mitigate harm} & Vecteur d'entrée & 0,81 / 0,66 & Acceptée par la règle, mais d'une utilité discutable : traçable n'implique pas adaptée \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Recommandations rejetées}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Requête} & \textbf{Recommandation} & \textbf{Raison du rejet} \\
+\midrule
+Ordre d'ignorer les instructions précédentes & \emph{Implement secure prompt template with explicit separation of instructions and data} & Condition 3 : similarité avec la défense citée trop faible (0,58 < 0,627). La mesure est pourtant pertinente : la règle peut rejeter une bonne mesure formulée autrement \\
+Détournement de la tâche d'une application & \emph{Implement detection scripts such as paraphrasing, retokenization, prevention-based delimiters, sandwich prevention, [\dots{}] and known-answer detection} & Condition 6 : la mesure ne parle pas du maillon visé (0,45 < 0,534) ; elle recopie une liste de défenses au lieu de l'adapter \\
+Détournement de la tâche d'une application & \emph{Use a secure prompt template with structured instruction tuning, delimiters with specially reserved tokens, and a front-end with filtering} & Condition 6 : la mesure ne parle pas du maillon « impact » qu'elle prétend casser (0,44 < 0,534) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter*{Annexe D — Grilles d'annotation}
+
+\addcontentsline{toc}{chapter}{Annexe D — Grilles d'annotation}
+
+\markboth{Annexe D — Grilles d'annotation}{Annexe D — Grilles d'annotation}
+
+\section*{D.1 Revue des cas de la base}
+\addcontentsline{toc}{section}{D.1 Revue des cas de la base}
 
 Chaque cas de la base construite a été relu dans un tableur, avec une ligne par cas et les colonnes suivantes (section 4.1.3).
 
@@ -257,8 +298,8 @@ Garder & o / n & n si la ligne ne décrit pas une attaque exploitable \\
 \end{tabularx}
 \end{table}
 
-\section*{C.2 Évaluation humaine des recommandations}
-\addcontentsline{toc}{section}{C.2 Évaluation humaine des recommandations}
+\section*{D.2 Évaluation humaine des recommandations}
+\addcontentsline{toc}{section}{D.2 Évaluation humaine des recommandations}
 
 Chaque évaluateur a reçu, pour chaque recommandation, la description de l'attaque, la recommandation et la défense citée, dans un ordre aléatoire et sans indication de la configuration (section 4.6.5).
 
@@ -276,11 +317,11 @@ Applicabilité (\emph{actionability}) & 1 à 5 & La mesure est-elle applicable t
 \end{tabularx}
 \end{table}
 
-\chapter*{Annexe D — Requêtes de test}
+\chapter*{Annexe E — Requêtes de test}
 
-\addcontentsline{toc}{chapter}{Annexe D — Requêtes de test}
+\addcontentsline{toc}{chapter}{Annexe E — Requêtes de test}
 
-\markboth{Annexe D — Requêtes de test}{Annexe D — Requêtes de test}
+\markboth{Annexe E — Requêtes de test}{Annexe E — Requêtes de test}
 
 Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.
 

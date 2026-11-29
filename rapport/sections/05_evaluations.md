@@ -428,7 +428,7 @@ L'ancrage de 1,00 est obtenu par construction, puisque les recommandations rejet
 
 Les règles causales éliminent ce type de copie : toutes les mesures acceptées visent un maillon de l'attaque. Avec les seuils calibrés (0,627 et 0,534), notre configuration obtient une adaptation de 0,89 et aucune recommandation hors corpus. Trois des neuf recommandations reposent toutefois sur une citation inférée, et une seconde exécution a donné 14 recommandations sur 9 requêtes : les résultats varient d'une exécution à l'autre.
 
-La figure 4.5 reprend cet exemple de bout en bout, de la construction de la base jusqu'à la recommandation finale.
+D'autres exemples de recommandations acceptées et rejetées par la configuration retenue sont donnés en annexe C. La figure 4.5 reprend cet exemple de bout en bout, de la construction de la base jusqu'à la recommandation finale.
 
 ![Exemple de bout en bout](../figures/fig5_5_exemple_base64.png)
 

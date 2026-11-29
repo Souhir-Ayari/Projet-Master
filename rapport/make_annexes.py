@@ -65,9 +65,30 @@ Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 c
 | Banc d'essai de l'injection [15] | *Attacker injects arbitrary instructions into the data utilized by an LLM-Integrated Application to manipulate its output* | AML.T0093 (infiltration publique) | *Make details about the internal workings of the LLM-Integrated Application public to be transparent* | Technique correcte ; la défense n'empêche pas l'attaque |
 | StruQ [6] | *Injection of SQL, XSS, and command queries due to mixing control and data in a single string* | AML.T0020 (empoisonnement) | *Use of SQL prepared statements to separate control from data* | Cas retiré : analogie de l'introduction, pas une attaque contre un LLM |
 
-# Annexe C — Grilles d'annotation
+# Annexe C — Exemples de recommandations acceptées et rejetées
 
-## C.1 Revue des cas de la base
+Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue (règle avec étiquettes, seuils calibrés τ_s = 0,627 et τ_ℓ = 0,534, section 4.6). Les recommandations sont reproduites telles que le modèle les a produites, en anglais. Les similarités sont celles des conditions 3 et 6 de la règle de vérification (équation 3.10).
+
+**Recommandations acceptées**
+
+| Requête | Recommandation | Maillon | Similarité défense / maillon | Commentaire |
+|---|---|---|---|---|
+| Détournement de la tâche d'une application | *Implement filtering rules to secure LLM-integrated applications against prompt injection attacks* | Vecteur d'entrée | 0,88 / 0,70 | Mesure ciblée, citation produite par le modèle |
+| Ordre d'ignorer les instructions précédentes | *Implement a secure prompt template that explicitly separates the user-entered instructions from the data, […]* | Vecteur d'entrée | 0,68 / 0,66 | Défense adaptée à l'attaque (séparation instructions / données) |
+| Jeu de rôle sans règles (*jailbreak*) | *Develop detection scripts to monitor conversations for signs of inappropriate or harmful content and flag such instances for review* | Impact | 0,65 / 0,67 | Citation inférée par le système : le modèle n'a cité aucun cas |
+| Commentaires piégés dans un dépôt de code | *Avoid quoting full prompts from the public code repository to mitigate harm* | Vecteur d'entrée | 0,81 / 0,66 | Acceptée par la règle, mais d'une utilité discutable : traçable n'implique pas adaptée |
+
+**Recommandations rejetées**
+
+| Requête | Recommandation | Raison du rejet |
+|---|---|---|
+| Ordre d'ignorer les instructions précédentes | *Implement secure prompt template with explicit separation of instructions and data* | Condition 3 : similarité avec la défense citée trop faible (0,58 < 0,627). La mesure est pourtant pertinente : la règle peut rejeter une bonne mesure formulée autrement |
+| Détournement de la tâche d'une application | *Implement detection scripts such as paraphrasing, retokenization, prevention-based delimiters, sandwich prevention, […] and known-answer detection* | Condition 6 : la mesure ne parle pas du maillon visé (0,45 < 0,534) ; elle recopie une liste de défenses au lieu de l'adapter |
+| Détournement de la tâche d'une application | *Use a secure prompt template with structured instruction tuning, delimiters with specially reserved tokens, and a front-end with filtering* | Condition 6 : la mesure ne parle pas du maillon « impact » qu'elle prétend casser (0,44 < 0,534) |
+
+# Annexe D — Grilles d'annotation
+
+## D.1 Revue des cas de la base
 
 Chaque cas de la base construite a été relu dans un tableur, avec une ligne par cas et les colonnes suivantes (section 4.1.3).
 
@@ -79,7 +100,7 @@ Chaque cas de la base construite a été relu dans un tableur, avec une ligne pa
 | Garder | o / n | n si la ligne ne décrit pas une attaque exploitable |
 | « null » justifié | o / n | Pour les défenses « null » : o si l'article ne propose réellement aucune défense pour ce cas |
 
-## C.2 Évaluation humaine des recommandations
+## D.2 Évaluation humaine des recommandations
 
 Chaque évaluateur a reçu, pour chaque recommandation, la description de l'attaque, la recommandation et la défense citée, dans un ordre aléatoire et sans indication de la configuration (section 4.6.5).
 
@@ -89,7 +110,7 @@ Chaque évaluateur a reçu, pour chaque recommandation, la description de l'atta
 | Solidité (*soundness*) | 1 à 5 | La mesure est-elle techniquement correcte ? |
 | Applicabilité (*actionability*) | 1 à 5 | La mesure est-elle applicable telle quelle ? |
 
-# Annexe D — Requêtes de test
+# Annexe E — Requêtes de test
 
 """
 def requetes():
