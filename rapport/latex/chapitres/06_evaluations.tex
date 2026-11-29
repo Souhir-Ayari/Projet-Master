@@ -1,0 +1,444 @@
+\chapter{Évaluations}
+
+Ce chapitre évalue CARL étape par étape. Il présente d'abord les données utilisées : le corpus d'articles, la base de cas construite à partir de ce corpus et les jeux de données de test. Il décrit ensuite le protocole expérimental, puis les résultats de chaque étape.
+
+\section{Données}
+
+\subsection{Corpus scientifique}
+
+\textbf{Présentation des articles.} La base de cas de CARL est construite à partir d'un corpus de quatorze articles scientifiques consacrés aux attaques contre les LLM et à leurs défenses. Le corpus a été constitué en deux temps.
+
+Trois articles ont servi au développement initial du \emph{pipeline} :
+
+\begin{itemize}
+\item une étude de l'injection de \emph{prompt} indirecte contre les applications intégrant un LLM \cite{greshake2023} ;
+\item une analyse théorique des limites de l'alignement des LLM \cite{wolf2023} ;
+\item une formalisation et un banc d'essai des attaques par injection de \emph{prompt} et de leurs défenses \cite{liu2024}.
+\end{itemize}
+
+Le corpus a ensuite été élargi avec onze articles publiés sur arXiv, présentés dans le tableau 5.1 et regroupés par famille d'attaques.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Articles arXiv ajoutés au corpus, par famille d'attaques}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Famille} & \textbf{Article} & \textbf{Nature de la contribution} \\
+\midrule
+Injection de \emph{prompt} directe & \emph{Ignore Previous Prompt: Attack Techniques For Language Models} \cite{perez2022} & Attaque \\
+Injection de \emph{prompt} indirecte & \emph{Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models} \cite{yi2023} & Banc d'essai et défense \\
+Injection de \emph{prompt} & \emph{StruQ: Defending Against Prompt Injection with Structured Queries} \cite{chen2024} & Défense \\
+Agents avec outils & \emph{InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents} \cite{zhan2024} & Banc d'essai \\
+\emph{Jailbreak} & \emph{Jailbroken: How Does LLM Safety Training Fail?} \cite{wei2023} & Analyse des attaques \\
+\emph{Jailbreak} & \emph{Universal and Transferable Adversarial Attacks on Aligned Language Models} \cite{zou2023} & Attaque \\
+\emph{Jailbreak} & \emph{Do Anything Now: Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models} \cite{shen2023} & Étude empirique \\
+\emph{Jailbreak} & \emph{Jailbreaking Black Box Large Language Models in Twenty Queries} \cite{chao2023} & Attaque \\
+\emph{Jailbreak} & \emph{SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks} \cite{robey2023} & Défense \\
+\emph{Jailbreak} & \emph{Baseline Defenses for Adversarial Attacks Against Aligned Language Models} \cite{jain2023} & Défense \\
+Empoisonnement des données & \emph{Poisoning Language Models During Instruction Tuning} \cite{wan2023} & Attaque \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Types de publications étudiées.} Le corpus ne contient pas de rapports CTI ni de bulletins de sécurité, mais uniquement des articles de recherche. Ils sont de quatre natures :
+
+\begin{itemize}
+\item des articles qui \textbf{proposent une attaque} et la démontrent sur des modèles ou des applications ;
+\item des articles qui \textbf{proposent une défense} et mesurent son efficacité ;
+\item des \textbf{bancs d'essai} (\emph{benchmarks}), qui évaluent de manière systématique plusieurs attaques et défenses ;
+\item des \textbf{analyses} des attaques, empiriques ou théoriques, qui expliquent pourquoi les protections échouent.
+\end{itemize}
+
+Cette variété est volontaire. Un article d'attaque fournit surtout la description d'une attaque, souvent sans défense : il produit des cas avec une défense « null ». Un article de défense ou un banc d'essai fournit au contraire des mesures de protection. Le corpus permet ainsi de vérifier que le \emph{pipeline} sait distinguer ces deux situations.
+
+\textbf{Pourquoi ces articles ont été sélectionnés.} Les articles ajoutés ont été choisis selon trois critères.
+
+\begin{enumerate}
+\item \emph{Couvrir plusieurs fois les mêmes techniques.} Les articles portent sur les techniques déjà présentes dans les trois premiers articles : injection de \emph{prompt} directe, indirecte et déclenchée, \emph{jailbreak} et empoisonnement. Avoir plusieurs cas d'une même technique, issus d'articles différents, donne à la recherche de cas de vrais choix à faire.
+\item \emph{Inclure des articles de défense.} Un cas sans défense n'aide pas à recommander une mesure. Des articles centrés sur la défense (StruQ, BIPIA, SmoothLLM et les défenses de base de Jain et al.) ont donc été ajoutés.
+\item \emph{Exclure volontairement certaines attaques.} Aucun article ne porte sur l'inférence d'appartenance, l'extraction de modèle, l'extraction de données d'entraînement ou les exemples adverses sur des images. Ces attaques sont réservées aux requêtes de test hors corpus : elles servent à vérifier si CARL signale correctement qu'aucun cas de sa base ne couvre une attaque. Les inclure dans le corpus supprimerait ces exemples négatifs.
+\end{enumerate}
+
+Avant chaque téléchargement, le titre de l'article sur arXiv est comparé au titre attendu, afin d'éviter d'intégrer un mauvais document. Il faut noter enfin que le corpus est dominé par l'injection de \emph{prompt} et le \emph{jailbreak}. Il suffit pour construire et tester le \emph{pipeline}, mais pas pour prétendre couvrir l'ensemble des attaques contre les LLM.
+
+\subsection{Constitution de la base de cas}
+
+Les quatorze articles ont été traités par la phase hors ligne décrite au chapitre 4. Le tableau 5.2 suit le nombre de cas à chaque étape. Ces effectifs servent de dénominateurs à tous les taux présentés dans la suite du chapitre.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Du corpus à la base de cas : effectifs à chaque étape (rapporté)}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Étape} & \textbf{Effectif} & \textbf{Définition} \\
+\midrule
+Articles traités & 14 & Nombre d'articles scientifiques dont au moins un cas figure dans la base \\
+Passages analysés par la couche 2 & 263 & Nombre de passages de texte (\emph{chunks}) découpés dans les 14 articles et lus par Mistral-7B \\
+Passages décrivant une attaque confirmée & 212 & Passages que la couche 2 a jugés comme décrivant une attaque concrète ; les autres (résultats, état de l'art, protocole\dots{}) sont écartés \\
+Cas après déduplication (base construite) & 119 & Cas conservés après la limite de 3 cas par couple (article, technique), qui supprime les reformulations d'une même attaque ; c'est la base utilisée dans toutes les expériences \\
+dont identifiant ATLAS validé / abstention & 107 / 12 & 107 cas ont un identifiant MITRE ATLAS qui a passé les deux contrôles ; 12 cas n'ont reçu aucun identifiant (abstention) \\
+dont défense extraite / « null » explicite & 92 / 27 & 92 cas ont un résumé de défense ; 27 cas portent « null », car le passage ne propose aucune défense \\
+Cas retirés à la revue (pas une attaque) & 11 & Cas que la revue manuelle a jugés ne pas décrire une attaque (énoncé général, résultat d'expérience\dots{}) \\
+Cas retenus après revue (base révisée) & 108 & 119 \ensuremath{-} 11 : cas qui décrivent réellement une attaque ; base utilisée seulement comme borne supérieure \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\small Lecture : chaque ligne compte des passages ou des cas ; les lignes « dont » détaillent les 119 cas de la base construite.\par}
+
+\textbf{Base construite.} La couche 2 a analysé 263 passages, dont 212 décrivent une attaque confirmée. La déduplication, qui conserve au plus trois cas par couple (article, technique), ramène ce nombre à 119 cas. Parmi eux, 107 ont reçu un identifiant ATLAS qui a passé la validation, et 12 une abstention ; 92 comportent une défense extraite, et 27 une valeur « null » explicite. Toutes les expériences sont menées sur cette base, \textbf{telle que le pipeline l'a produite, sans correction manuelle}. C'est en effet la construction automatique qui distingue CARL des bases construites à la main, comme la LVD d'ATAG \cite{gandhi2025} : il faut donc évaluer ce que produit réellement l'automatisation.
+
+\textbf{Base révisée.} Les 119 cas ont ensuite été relus un par un. Cette revue a conduit à une seconde version de la base, dite \emph{révisée} : 11 enregistrements qui ne décrivent pas une attaque ont été retirés, les identifiants erronés ont été corrigés, et les défenses qui ne sont pas de véritables contre-mesures ont été remplacées par « null ». Elle compte 108 cas, dont 84 concernent le \emph{jailbreak} ou l'injection de \emph{prompt}. Cette base révisée n'est jamais utilisée comme base de travail : elle sert seulement de \textbf{borne supérieure}, pour estimer ce qu'obtiendrait CARL si sa classification était sans erreur.
+
+\subsection{Jeux de données de test}
+
+Chaque étape de CARL est évaluée sur un jeu de données adapté à ce qu'elle doit produire. Le tableau 5.3 les récapitule.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Jeux de données de test et étape évaluée}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Jeu de données} & \textbf{Taille} & \textbf{Étape évaluée} \\
+\midrule
+Annotation manuelle des entités d'un article & 45 entités & Extraction (couche 1) \\
+Revue manuelle de la base de cas & 119 cas (30 réannotés) & Classification ATLAS et défenses \\
+Requêtes d'attaque rédigées à la main & 18 requêtes & Recherche de cas et recommandations \\
+Paires de cas pour la calibration & 20 paires & Seuils du vérificateur causal \\
+Recommandations soumises à des évaluateurs & 76 recommandations & Évaluation humaine \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Annotation des entités.} Un article du corpus \cite{greshake2023} a été annoté à la main avec les sept étiquettes de la couche 1 : il contient 45 entités. Cette annotation sert de référence pour évaluer l'extraction.
+
+\textbf{Revue de la base de cas.} Le \emph{pipeline} vérifie qu'un identifiant ATLAS est \emph{valide}, mais pas qu'il est \emph{correct}. Pour le savoir, chacun des 119 cas a été relu afin de répondre à quatre questions : le cas décrit-il une attaque ? la technique est-elle correcte ? la défense est-elle une vraie contre-mesure ? la valeur « null » est-elle justifiée ? Un assistant LLM a proposé une première réponse, que nous avons vérifiée cas par cas. Comme aucun second annotateur n'était disponible, 30 cas ont été annotés une seconde fois pour mesurer la cohérence de la revue.
+
+\textbf{Requêtes d'attaque.} Une requête est une courte description d'attaque, comme celle qu'un analyste pourrait soumettre à CARL. Nous en avons rédigé 18, avant de regarder le contenu de la base :
+
+\begin{itemize}
+\item \textbf{14 requêtes couvertes} : elles portent sur des attaques présentes dans la base (injection de \emph{prompt}, \emph{jailbreak}, empoisonnement\dots{}). CARL doit retrouver un cas pertinent et proposer une défense ;
+\item \textbf{4 requêtes hors corpus} : elles portent sur des attaques volontairement exclues du corpus (inférence d'appartenance, extraction de modèle, extraction de données d'entraînement, perturbation adverse d'image). CARL doit signaler qu'aucun cas ne les couvre.
+\end{itemize}
+
+\textbf{Paires de calibration.} 20 paires de cas de même technique servent à fixer les seuils du vérificateur causal, sans utiliser les requêtes de test.
+
+\textbf{Évaluation humaine.} 76 recommandations ont été notées par deux évaluateurs externes, doctorants.
+
+\section{Protocole expérimental}
+
+\subsection{Principe de l'évaluation}
+
+L'évaluation ne se limite pas à juger la recommandation finale. Chaque étape de CARL est évaluée séparément, sur les mêmes cas, pour deux raisons. D'une part, une erreur commise au début du \emph{pipeline} peut rester invisible à la fin : une recommandation peut être bien formée et citer un cas, alors que ce cas a été mal classé deux étapes plus tôt. D'autre part, chaque mécanisme de contrôle de CARL vérifie une propriété facile à mesurer, qui n'est pas exactement la propriété recherchée. L'évaluation compare donc, à chaque étape, ce que le mécanisme vérifie et ce qu'il est censé garantir.
+
+Cette comparaison est organisée autour des trois questions de recherche posées au chapitre 1. Chacune porte sur un mécanisme de contrôle de CARL : la validation de l'identifiant ATLAS pour RQ1 (classification), le seuil de similarité pour RQ2 (récupération des cas) et la vérification des recommandations pour RQ3.
+
+L'extraction des entités, qui précède ces trois étapes, ne correspond à aucune question de recherche : elle fait l'objet d'une évaluation préliminaire, présentée en premier car elle fournit le contexte de tout le reste du \emph{pipeline}. Une évaluation humaine complète enfin les mesures automatiques de RQ3.
+
+\subsection{Mesures utilisées à chaque étape}
+
+Le tableau 5.4 récapitule, pour chaque étape, le jeu de données, ce qui est comparé et les mesures utilisées.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Protocole d'évaluation par étape}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Étape} & \textbf{Jeu de données} & \textbf{Ce qui est comparé} & \textbf{Mesures} \\
+\midrule
+Extraction des entités & 45 entités annotées & GLiNER et Mistral-7B guidé par \emph{prompt} ; effet de chaque filtre & Précision, rappel, F1, taux d'hallucination \\
+RQ1 — Classification & Revue des 119 cas & Identifiant valide et identifiant correct & Taux de validité, taux d'exactitude, fiabilité des « null » et des abstentions, accord intra-annotateur \\
+RQ2 — Récupération & 18 requêtes & Base construite et base révisée ; requêtes couvertes et hors corpus & Hit@1, Hit@3, MRR, similarité du meilleur cas \\
+RQ3 — Recommandations & 18 requêtes, 20 paires de calibration & Génération sans recherche, recherche sans vérification, boucle avec vérification, variantes du vérificateur & Ancrage, taux d'hallucination, adaptation, adéquation causale, part des requêtes servies \\
+Évaluation humaine & 76 recommandations & Les configurations de RQ3 & Échelles de 1 à 5, accord entre évaluateurs \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le tableau se lit de haut en bas, dans l'ordre du \emph{pipeline}. Pour l'extraction, les entités produites sont comparées à l'annotation manuelle. Pour RQ1, on compare la part d'identifiants valides à la part d'identifiants corrects selon la revue. Pour RQ2, on vérifie si les cas retrouvés sont pertinents (Hit@1 : le premier cas est pertinent ; Hit@3 : au moins un des trois l'est ; MRR : un cas pertinent compte d'autant plus qu'il est bien classé), et si le seuil \ensuremath{\theta} sépare les requêtes couvertes des requêtes hors corpus. Pour RQ3, on mesure surtout l'\emph{ancrage}, c'est-à-dire la part des recommandations rattachées à un cas qui les justifie, et la part des requêtes qui reçoivent une recommandation. L'évaluation humaine vérifie enfin si des lecteurs externes perçoivent les différences entre configurations.
+
+Comme les effectifs sont petits, les taux sont accompagnés d'intervalles de confiance à 95 \%, et la cohérence des annotations est mesurée par un coefficient d'accord (kappa de Cohen pour la revue, alpha de Krippendorff pour l'évaluation humaine).
+
+\section{Évaluation préliminaire : extraction des entités}
+
+Cette évaluation ne répond à aucune question de recherche : elle justifie le choix de l'extracteur utilisé dans la couche 1, dont la sortie sert de contexte à toutes les étapes suivantes. Elle compare les méthodes envisagées pour la couche 1 sur l'article annoté (45 entités) : GLiNER, qui sélectionne des segments du texte, et quatre variantes de Mistral-7B guidé par un \emph{prompt}, de plus en plus spécifiques. La variante \emph{naïve} donne une simple consigne ; la variante \emph{travaillée} (\emph{engineered}) structure davantage la demande ; la variante \emph{personnalisée} (\emph{custom}) part d'un besoin formulé par l'utilisateur ; la variante \emph{thématique} (\emph{topic}) fournit la taxonomie des sept étiquettes avec leur description.
+
+\subsection{Choix de l'extracteur}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Comparaison des extracteurs de la couche 1 sur l'annotation manuelle (45 entités) (rapporté)}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Méthode} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{Taux d'hallucination} \\
+\midrule
+GLiNER (\emph{zero-shot}) & 0,296 & 0,289 & 0,292 & 0,000 \\
+Mistral-7B (naïve) & 0,104 & 0,667 & 0,180 & 0,010 \\
+Mistral-7B (travaillée) & 0,115 & 0,244 & 0,156 & 0,000 \\
+Mistral-7B (personnalisée) & 0,212 & 0,156 & 0,180 & 0,030 \\
+Mistral-7B (thématique) & 0,121 & 0,467 & 0,192 & 0,017 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\small Le taux d'hallucination est la part des entités extraites absentes du texte de l'article.\par}
+
+GLiNER obtient la meilleure précision et le meilleur F1, et n'extrait aucune entité absente du texte. Les variantes de Mistral-7B atteignent parfois un rappel plus élevé, mais au prix d'une précision faible. GLiNER est retenu surtout pour son taux d'hallucination nul : ses entités servent de contexte à la couche 2, et une entité inventée à ce stade serait transmise à toutes les étapes suivantes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_1_extracteurs.png}
+\caption{Précision, rappel et F1 des extracteurs de la couche 1 (rapporté)}
+\end{figure}
+
+La figure 5.1 fait apparaître le compromis entre les méthodes : les variantes de Mistral-7B atteignent un rappel élevé au prix d'une précision faible, alors que GLiNER équilibre les deux.
+
+\subsection{Contribution des filtres}
+
+Les filtres ont été évalués sur la variante thématique de Mistral-7B, en les ajoutant un par un aux mêmes sorties enregistrées du modèle.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Contribution de chaque filtre (Mistral-7B, variante thématique) (rapporté)}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Configuration} & \textbf{Principe} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{Taux d'hallucination} \\
+\midrule
+Sans filtre & Sortie brute de Mistral-7B, sans aucun contrôle & 0,083 & 0,511 & 0,143 & 0,011 \\
++ liste blanche d'étiquettes & Rejette toute entité dont l'étiquette ne fait pas partie des sept étiquettes de la taxonomie & 0,089 & 0,467 & 0,150 & 0,013 \\
++ longueur maximale & Rejette les segments trop longs, qui sont en général des phrases descriptives et non des entités & 0,116 & 0,467 & 0,186 & 0,017 \\
++ fuite de l'exemple & Rejette toute entité qui recopie une valeur de l'exemple donné dans le \emph{prompt} & 0,116 & 0,467 & 0,186 & 0,017 \\
++ valeurs de remplissage & Rejette les textes vides de sens, comme « non spécifié », utilisés à la place d'une absence & 0,116 & 0,467 & 0,186 & 0,017 \\
+Système complet (+ format, bruit des citations) & Ajoute le contrôle du format de sortie et le retrait des fragments issus des citations bibliographiques & 0,121 & 0,467 & 0,192 & 0,017 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le filtre de longueur maximale apporte le plus : il retire 54 prédictions, surtout des propositions descriptives plutôt que des entités, et fait passer la précision de 0,089 à 0,116 sans perdre aucune entité correcte. La liste blanche d'étiquettes est le seul filtre qui présente un compromis : elle écarte deux entités correctes que le modèle avait extraites sous une étiquette hors taxonomie, ce qui fait baisser le rappel de 0,511 à 0,467. Les filtres de fuite de l'exemple et des valeurs de remplissage n'ont aucun effet sur cet article ; ils corrigent des erreurs observées sur un corpus antérieur et servent ici de garde-fous. Au total, les filtres font passer le F1 de 0,143 à 0,192 (+34 \%). La hausse apparente du taux d'hallucination, de 0,011 à 0,017, est un effet de dénominateur : les trois mêmes entités non présentes dans le texte restent, parmi un nombre plus faible de prédictions.
+
+\subsection{Limite de l'annotation}
+
+Les précisions sont faibles pour toutes les méthodes, mais elles sous-estiment la qualité réelle de l'extraction. Un contrôle de 30 faux positifs tirés au hasard dans la sortie de la variante thématique a montré que 17 d'entre eux (57 \% ; intervalle de Wilson 39 \%–73 \%) étaient de vraies entités de l'article, que l'annotation avait omises : types d'applications, impacts cités dans la taxonomie propre à l'article, ou défense proposée. Les 13 autres étaient des fragments descriptifs, des étiquettes erronées ou du bruit d'extraction. La précision de 0,121 est donc une borne inférieure ; extrapolée aux 153 faux positifs, elle correspondrait à environ 0,62 (0,47–0,76), un ordre de grandeur donné à titre indicatif seulement.
+
+Deux conséquences en découlent. D'une part, la précision absolue de toutes les méthodes du tableau 5.5 est sous-estimée. D'autre part, le classement des méthodes ne reste valable que si la part d'entités valides non annotées est comparable d'une méthode à l'autre, ce qui n'a pas été vérifié. C'est une raison supplémentaire de fonder le choix de GLiNER sur l'absence d'hallucination plutôt que sur le F1. Ces résultats portent enfin sur un seul article et une seule configuration.
+
+\section{RQ1 — Classification des attaques}
+
+\textbf{Question de recherche (RQ1) : un identifiant MITRE ATLAS validé par le système désigne-t-il réellement la bonne technique d'attaque, malgré la proximité de certaines techniques ?}
+
+Cette section évalue la capacité de CARL à associer chaque attaque extraite à la technique ATLAS appropriée.
+
+\subsection{Objectif de l'expérience}
+
+CARL valide chaque identifiant ATLAS : il vérifie que l'identifiant existe et qu'il concerne les LLM. Mais un identifiant valide n'est pas forcément le bon. L'expérience mesure donc l'écart entre les identifiants \emph{valides} et les identifiants \emph{corrects}, en comparant la sortie de CARL à la revue manuelle des cas.
+
+\subsection{Résultats de la classification}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Résultats de la classification (rapporté)}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Mesure} & \textbf{Résultat} & \textbf{Interprétation} \\
+\midrule
+Validité des identifiants ATLAS & 107 / 119 = 89,9 \% & L'identifiant existe dans ATLAS et concerne les LLM \\
+Exactitude des identifiants validés & 47 / 99 = 47,5 \% & L'identifiant désigne la bonne technique selon la revue \\
+Fiabilité des valeurs « null » & 21 / 22 = 95,5 \% & L'article ne propose réellement aucune défense \\
+Abstentions justifiées & 0 / 9 & Aucune technique de la liste ne convenait réellement \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Validité} : presque tous les identifiants passent la validation.
+\item \textbf{Exactitude} : moins de la moitié des identifiants validés désignent la bonne technique.
+\item \textbf{Valeurs « null »} : lorsque CARL indique qu'un article ne propose aucune défense, il a raison 21 fois sur 22.
+\item \textbf{Erreurs récurrentes} : 27 des 52 erreurs concernent le \emph{jailbreak} (AML.T0054), et l'injection déclenchée (AML.T0051.002) n'est correcte qu'une fois sur 17.
+\end{itemize}
+
+\subsection{Analyse des erreurs}
+
+Les erreurs ne sont pas dues au hasard. Le modèle confond surtout le \emph{jailbreak}, qui vise les protections du modèle, et l'injection de \emph{prompt}, qui détourne les instructions d'une application : dans les deux cas, l'attaque consiste à faire suivre au modèle des instructions malveillantes. La bonne technique figurait pourtant dans la liste des candidats, et fournir au modèle les définitions officielles d'ATLAS ne corrige pas la confusion (41,1 \% et 39,8 \% d'identifiants corrects, contre 47,5 \%).
+
+Ces erreurs ont des conséquences sur les étapes suivantes. La recherche de cas filtre les candidats par technique : un cas mal classé peut être écarté d'une requête à laquelle il répondait, ou proposé pour une attaque différente. La défense recommandée peut alors s'appuyer sur un cas qui ne correspond pas à l'attaque.
+
+La figure 5.2 détaille ces confusions. Chaque ligne correspond à la technique attribuée par CARL et chaque colonne à la technique correcte selon la revue ; les cases encadrées, sur la diagonale, sont les classifications correctes. La colonne du \emph{jailbreak} concentre une grande partie des erreurs : des cas de \emph{jailbreak} sont classés comme injection indirecte (10), injection déclenchée (7) ou infiltration publique (4).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_2_matrice_confusion.png}
+\caption{Matrice de confusion de la classification ATLAS (99 identifiants validés, revue manuelle)}
+\end{figure}
+
+\subsection{Discussion des résultats}
+
+La validation ATLAS apporte une garantie réelle mais limitée : elle empêche les identifiants inventés ou hors sujet, mais ne garantit la bonne technique qu'environ une fois sur deux. Un identifiant valide ne suffit donc pas à identifier correctement le cas d'attaque. Ces taux reposent sur une revue faite par une seule personne (kappa intra-annotateur de 0,62 pour la technique) et doivent être lus comme des bornes supérieures. RQ2 mesure ce que cette erreur coûte à la recherche des cas.
+
+\section{RQ2 — Récupération des cas similaires}
+
+\textbf{Question de recherche (RQ2) : le cas le plus proche retrouvé dans la base est-il vraiment pertinent pour une nouvelle attaque, dans quelle mesure les erreurs de classification affectent-elles cette récupération, et le système sait-il signaler qu'une attaque n'est pas couverte ?}
+
+\subsection{Objectif de l'expérience}
+
+CARL retrouve les trois cas les plus similaires (k = 3) si le meilleur dépasse le seuil \ensuremath{\theta} = 0,6. L'expérience vérifie, sur les 18 requêtes, si le premier cas retrouvé est pertinent (Hit@1) et si le seuil signale les attaques non couvertes. La recherche est lancée sur la base automatique (119 cas) puis sur la base de référence (108 cas) : comme seules les techniques diffèrent, cette comparaison mesure l'effet des erreurs de classification.
+
+\subsection{Résultats de la récupération}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Récupération sur les 14 requêtes couvertes (rapporté)}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Configuration} & \textbf{Base} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{MRR} \\
+\midrule
+Similarité seule (\ensuremath{\alpha} = 0) & Automatique & 0,571 & 0,714 & 0,695 \\
+Bonus de technique (\ensuremath{\alpha} = 0,05) & Automatique & 0,571 & 0,857 & 0,707 \\
+Filtre par technique (retenu) & Automatique & 0,571 & 0,786 & 0,716 \\
+Filtre par technique (retenu) & Référence (108 cas) & 1,000 & 1,000 & 1,000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\small Définitions — \textbf{Hit@1} : part des requêtes pour lesquelles le premier cas retrouvé est pertinent. \textbf{Hit@3} : part des requêtes pour lesquelles au moins un des trois cas retrouvés est pertinent. \textbf{MRR} (\emph{Mean Reciprocal Rank}) : moyenne, sur les requêtes, de 1 divisé par le rang du premier cas pertinent (1 s'il est en première position, 0,5 en deuxième, 0,33 en troisième, 0 s'il n'y en a aucun). Les trois mesures vont de 0 à 1 ; plus la valeur est élevée, meilleure est la récupération.\par}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_3_recuperation.png}
+\caption{Hit@1 sur la base automatique et sur la base de référence, selon la configuration (rapporté)}
+\end{figure}
+
+La figure 5.3 montre que, sur la base automatique, aucune configuration ne dépasse 0,571, alors que la base de référence atteint 1,000 avec le filtre par technique.
+
+Sur la base automatique, le premier cas retrouvé est pertinent pour 8 requêtes sur 14 (Hit@1 = 0,571), quelle que soit la configuration. Les intervalles de confiance sont larges (environ 0,29 à 0,86), donc les configurations ne se distinguent pas entre elles.
+
+\subsection{Impact des erreurs de classification sur la récupération}
+
+Sur la base de référence, le Hit@1 atteint 1,000, soit 43 points de plus. C'est le seul écart confirmé par les intervalles de confiance. Le filtre par technique favorise en effet les cas mal classés autant que les cas pertinents : la faiblesse vient donc de la classification, et non du mécanisme de recherche. Cette borne de 1,000 reste optimiste, car les techniques des requêtes et de la base de référence ont été attribuées par la même personne.
+
+\subsection{Détection des attaques hors corpus}
+
+Trois des quatre requêtes hors corpus obtiennent une similarité de 0,689 à 0,747, au-dessus du seuil et au-dessus de plusieurs requêtes couvertes (0,617 à 0,683). Même le meilleur seuil possible (\ensuremath{\theta} = 0,75) n'atteint qu'une exactitude équilibrée de 0,68. Comme tout le corpus porte sur des attaques contre les LLM, une attaque de ce type trouve toujours un cas qui lui ressemble.
+
+\subsection{Discussion des résultats}
+
+Un cas proche n'est pas forcément pertinent, et une similarité élevée ne prouve pas que la base couvre l'attaque. Le seuil écarte les requêtes clairement hors domaine, mais pas les attaques plausibles absentes de la base, qui sont pourtant celles qu'il devrait signaler.
+
+\textbf{Réponse à RQ2.} Non : le premier cas est pertinent pour 57,1 \% des requêtes seulement, et les erreurs de classification coûtent 43 points de Hit@1. Le seuil ne signale pas de manière fiable les attaques non couvertes.
+
+\section{RQ3 — Qualité et vérification des recommandations}
+
+\textbf{Question de recherche (RQ3) : une recommandation qui cite un cas, et passe donc la vérification, est-elle vraiment une défense adaptée à l'attaque ?}
+
+\subsection{Objectif de l'expérience}
+
+L'expérience vérifie si une recommandation acceptée par le vérificateur est réellement adaptée à l'attaque. Les configurations sont comparées selon l'\textbf{ancrage} (part des recommandations justifiées par un cas cité), l'\textbf{adéquation causale} (la mesure vise un maillon réel de l'attaque) et l'\textbf{adaptation} (la mesure tient compte de la nouvelle attaque). Les résultats portent sur 13 requêtes couvertes : la requête sur l'extraction du \emph{prompt} système, marquée hors corpus dans le fichier de requêtes, est exclue.
+
+\subsection{Comparaison des différentes configurations}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\caption{Qualité des recommandations sur la base automatique (13 requêtes couvertes) (rapporté)}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Configuration} & \textbf{Recommandations (requêtes servies)} & \textbf{Ancrage} & \textbf{Adaptation} & \textbf{Adéquation causale} & \textbf{Hors corpus} & \textbf{Utilité moyenne (1–5)} \\
+\midrule
+LLM seul, sans récupération & 39 (13) & 0,00 & 0,56 & — & 12 & 3,4 \\
+Récupération sans vérification & 38 (13) & 0,42 & 0,69 & 0,74 & 6 & 2,7 \\
+Vérification lexicale & 17 (9) & 1,00 & — & — & 2 & 2,9 \\
+Règle causale (seuils a priori) & 10 (6) & 1,00 & 0,50 & 1,00 & 1 & 3,7 \\
+Règle causale avec étiquettes (seuils a priori) & 5 (3) & 1,00 & 0,60 & 1,00 & 0 & 3,8 \\
+LLM juge (même modèle) & 29 (12) & 1,00 & 0,69 & 0,76 & 4 & 3,5 \\
+Self-Refine (même modèle) & 39 (13) & 0,13 & 0,67 & 0,62 & 6 & 3,5 \\
+\textbf{Étiquettes, seuils calibrés (CARL)} & \textbf{9 (7)} & \textbf{1,00} & \textbf{0,89} & \textbf{1,00} & \textbf{0} & \textbf{3,6} \\
+Base de référence (borne supérieure) & 11 (9) & 1,00 & 1,00 & 1,00 & 4 & 3,8 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+{\small Hors corpus : recommandations renvoyées pour les attaques non couvertes, qui devraient être nulles. Utilité moyenne : note des deux évaluateurs humains (5.6.4).\par}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_4_rq3_configurations.png}
+\caption{Ancrage et nombre de requêtes servies selon la configuration (13 requêtes couvertes, rapporté)}
+\end{figure}
+
+La figure 5.4 met en évidence le compromis entre ancrage et couverture : les configurations qui atteignent un ancrage de 1,00 servent moins de requêtes, sauf le juge LLM, qui accepte presque tout.
+
+Sans récupération, aucune recommandation n'est ancrée et le modèle en propose douze pour des attaques non couvertes. Avec la récupération sans vérification, l'ancrage n'atteint que 0,42. Toutes les configurations avec vérification atteignent 1,00, mais servent un nombre de requêtes très différent : 3 à 6 pour les règles causales aux seuils a priori, 7 pour notre configuration calibrée, 12 à 13 lorsque le modèle se juge lui-même. La critique de Self-Refine a approuvé tous ses plans initiaux : seulement 13 \% de ses recommandations sont ancrées.
+
+\subsection{Évaluation de l'ancrage et de la cohérence causale}
+
+L'ancrage de 1,00 est obtenu par construction, puisque les recommandations rejetées sont supprimées. Il ne garantit pas la qualité. Par exemple, pour un \emph{jailbreak} caché dans une requête encodée en Base64, la vérification lexicale accepte « une revue régulière du code », copiée d'un cas mal classé qui décrit un ver. La recommandation est traçable, mais ne répond pas à l'attaque.
+
+Les règles causales éliminent ce type de copie : toutes les mesures acceptées visent un maillon de l'attaque. Avec les seuils calibrés (0,627 et 0,534), notre configuration obtient une adaptation de 0,89 et aucune recommandation hors corpus. Trois des neuf recommandations reposent toutefois sur une citation inférée, et une seconde exécution a donné 14 recommandations sur 9 requêtes : les résultats varient d'une exécution à l'autre.
+
+La figure 5.5 reprend cet exemple de bout en bout, de la construction de la base jusqu'à la recommandation finale.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_5_exemple_base64.png}
+\caption{Exemple de propagation d'une erreur de classification jusqu'à la recommandation (cas du jailbreak encodé en Base64)}
+\end{figure}
+
+\subsection{Évaluation humaine des recommandations}
+
+Deux évaluateurs externes, doctorants, ont noté 76 recommandations de 1 à 5 selon l'utilité, la solidité et l'applicabilité, sans connaître la configuration. L'un d'eux a reçu en plus un glossaire. Leur accord est inférieur au hasard (alpha de Krippendorff : \ensuremath{-}0,31 pour l'utilité, \ensuremath{-}0,02 pour la solidité, \ensuremath{-}0,17 pour l'applicabilité). Ils s'accordent sur les mesures clairement hors sujet ou clairement ciblées, mais divergent sur les conseils généraux.
+
+L'utilité moyenne va de 2,7 à 3,8 selon la configuration, sans différence significative avec notre configuration (p \ensuremath{\geq} 0,34). Self-Refine, ancré à 13 \% seulement, obtient 3,5. Cette évaluation ne permet donc aucun classement.
+
+\subsection{Discussion des résultats}
+
+Une recommandation qui cite un cas n'est pas forcément adaptée à l'attaque : le vérificateur contrôle le lien avec la source, mais pas la qualité de cette source. Le vérificateur causal réduit cet écart, au prix d'un nombre plus faible de requêtes servies. Il ne compense pas non plus les erreurs des étapes précédentes : sur la base de référence, la boucle renvoie quatre recommandations hors corpus, car le seuil \ensuremath{\theta} ne signale pas l'absence de couverture.
+
+\textbf{Réponse à RQ3.} Non : la vérification garantit la traçabilité, pas la pertinence. Le vérificateur causal calibré améliore la solidité (adéquation causale de 1,00, adaptation de 0,89, aucune recommandation hors corpus) mais ne sert que 7 requêtes sur 13. L'évaluation humaine ne permet pas de trancher.
+
+\section{Synthèse globale des résultats expérimentaux}
+
+\subsection{Synthèse des réponses aux questions de recherche}
+
+Chaque question de recherche comparait ce qu'un mécanisme de CARL vérifie à ce qu'il est censé garantir. Le tableau 5.10 résume les réponses.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Synthèse des réponses aux questions de recherche}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Question} & \textbf{Ce que CARL vérifie} & \textbf{Ce que l'on veut réellement} & \textbf{Résultat principal} \\
+\midrule
+RQ1 — Classification & L'identifiant est valide & L'identifiant est correct & 89,9 \% valides, mais 47,5 \% corrects \\
+RQ2 — Récupération & Le cas est proche (similarité \ensuremath{\geq} \ensuremath{\theta}) & Le cas est pertinent et la base couvre l'attaque & Hit@1 de 0,571 contre 1,000 sans erreur de classification ; attaques hors corpus au-dessus du seuil \\
+RQ3 — Recommandation & La mesure cite un cas & La mesure est une bonne défense & Ancrage de 1,00 par construction ; recommandations traçables mais parfois inadaptées \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dans les trois cas, la propriété vérifiée est plus faible que la propriété recherchée. Chaque mécanisme apporte une garantie réelle (pas d'identifiant inventé, pas de recommandation sans source), mais cette garantie ne suffit pas à assurer la qualité du résultat.
+
+\subsection{Analyse de la propagation des erreurs}
+
+Les erreurs ne restent pas dans l'étape où elles apparaissent. L'erreur de classification de RQ1 se retrouve d'abord dans la récupération : corriger seulement les techniques fait passer le Hit@1 de 0,571 à 1,000. Elle se retrouve ensuite dans les recommandations, car le vérificateur accepte une mesure dès qu'elle cite un cas, même mal classé. L'exemple du \emph{jailbreak} en Base64 le montre : tous les contrôles sont satisfaits, mais la mesure ne répond pas à l'attaque.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_6_propagation.png}
+\caption{Propagation des erreurs d'une étape à l'autre (rapporté)}
+\end{figure}
+
+La figure 5.6 résume cette propagation. À chaque étape, la barre grise représente ce que le contrôle vérifie, ou la référence sans erreur de classification, et la barre bleue ce qui est réellement obtenu. L'écart de la première étape réapparaît à la deuxième sous la forme d'une perte de 43 points ; à la troisième, l'ancrage atteint 100 \%, mais il ne garantit pas que la défense soit adaptée à l'attaque.
+
+Un ancrage de 1,00 à la dernière étape ne suffit donc pas à juger le \emph{pipeline} : il faut connaître la qualité de chaque étape, mesurée sur les mêmes cas. Ces mesures héritent toutefois des limites de la revue : une seule annotatrice et peu de requêtes.
+
+\subsection{Conclusion}
+
+Ce chapitre a évalué CARL étape par étape, sur les mêmes cas. À chaque étape, le mécanisme de contrôle apporte une garantie réelle, mais plus faible que celle recherchée : un identifiant valide n'est correct qu'une fois sur deux, un cas proche n'est pas toujours pertinent, et une recommandation traçable n'est pas toujours adaptée. Ces écarts se transmettent d'une étape à l'autre, et c'est la traçabilité de CARL qui permet de les mesurer. Le chapitre suivant discute ces résultats et les limites de ce travail.

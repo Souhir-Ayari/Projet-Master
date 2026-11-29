@@ -198,7 +198,7 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
 | **IDS** | *Intrusion Detection System*, système de détection d'intrusion |
 | **IoC** | *Indicator of Compromise*, indicateur de compromission (adresse IP, nom de domaine, empreinte de fichier…) |
 | **JSONL** | *JSON Lines*, format de fichier qui contient un enregistrement JSON par ligne |
-| **LARIA** | laboratoire de recherche d'accueil de ce mémoire (ENSI) — [nom complet à compléter] |
+| **LARIA** | unité de recherche de l'ENSI au sein de laquelle ce mémoire a été réalisé |
 | **LLM** | *Large Language Model*, grand modèle de langage |
 | **LVD** | *LLM Vulnerability Database*, base de vulnérabilités des LLM introduite avec ATAG |
 | **NER** | *Named Entity Recognition*, reconnaissance d'entités nommées : repérer dans un texte les segments qui appartiennent à des catégories données |
@@ -295,8 +295,6 @@ Ces quatre difficultés ne sont pas indépendantes. Une erreur commise lors de l
 
 ## 1.3 Questions de recherche
 
-Ces constats conduisent à formuler la question centrale de ce mémoire :
-
 **Comment exploiter les connaissances issues de la littérature scientifique en cybersécurité pour générer, face à une attaque visant un LLM, des recommandations de défense précises, contextualisées et vérifiables, tout en maîtrisant les hallucinations, le manque de granularité et les déviations des modèles de langage ?**
 
 Cette question comporte deux versants. Le premier est un objectif : obtenir des recommandations précises, contextualisées et vérifiables. Le second désigne les obstacles à maîtriser : les hallucinations, le manque de granularité, et les déviations, par lesquelles le modèle s'écarte des sources qu'il est censé utiliser ou valide ses propres erreurs.
@@ -333,7 +331,7 @@ Le chapitre précédent a mis en évidence quatre difficultés : extraire des co
 
 Ces six approches se répartissent en deux groupes. Les trois premières, CTINexus, LADDER et FALCON, partent de rapports de renseignement sur les menaces (CTI) et les transforment en connaissances structurées, voire en défenses : elles représentent la chaîne qui va du texte brut à la protection. Les trois suivantes, TechniqueRAG, ATAG et Self-Refine, ne couvrent pas toute cette chaîne, mais chacune traite une étape précise que notre approche doit également réaliser : classer une attaque dans une taxonomie, constituer une base de connaissances sur les vulnérabilités des LLM, et corriger les réponses d'un modèle. Chaque approche est analysée selon la même grille : son principe, sa méthodologie, ses contributions et résultats, et ses limites. Une synthèse critique, en fin de chapitre, confronte ensuite ces approches aux difficultés du chapitre 1 et à ce que vise notre travail. Les résultats chiffrés sont ceux rapportés par les auteurs.
 
-Le choix de ces six approches repose sur trois critères. Elles sont récentes (2023 à 2025) ; elles exploitent des textes de sécurité à l'aide de modèles de langage, ou proposent un mécanisme que notre travail réutilise ; et, ensemble, elles couvrent chacune des étapes que CARL doit réaliser : extraire des connaissances (CTINexus, LADDER), les classer dans une taxonomie (TechniqueRAG), constituer une base sur les attaques contre les LLM (ATAG), produire une défense (FALCON) et vérifier une réponse (Self-Refine). Les nombreux travaux qui proposent une attaque ou une défense particulière contre les LLM, comme le *jailbreak* ou l'injection de *prompt*, ne sont pas retenus ici comme des approches concurrentes : ils ne cherchent pas à exploiter la littérature pour recommander des défenses, mais constituent au contraire la matière première de CARL, puisque ce sont eux qui forment son corpus (chapitre 5).
+Le choix de ces six approches repose sur trois critères. Elles sont récentes (2023 à 2025) ; elles exploitent des textes de sécurité à l'aide de modèles de langage, ou proposent un mécanisme que notre travail réutilise ; et, ensemble, elles couvrent chacune des étapes que CARL doit réaliser : extraire des connaissances (CTINexus, LADDER), les classer dans une taxonomie (TechniqueRAG), constituer une base sur les attaques contre les LLM (ATAG), produire une défense (FALCON) et vérifier une réponse (Self-Refine). Les nombreux travaux qui proposent une attaque ou une défense particulière contre les LLM, comme le *jailbreak* ou l'injection de *prompt*, ne sont pas retenus ici comme des approches concurrentes : ils ne cherchent pas à exploiter la littérature pour recommander des défenses, mais constituent au contraire la matière première de CARL, puisque ce sont eux qui forment son corpus.
 
 ## 2.1 CTINexus : construction de graphes de connaissances CTI par apprentissage en contexte
 

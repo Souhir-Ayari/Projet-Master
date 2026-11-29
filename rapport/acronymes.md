@@ -9,7 +9,7 @@ IA : Intelligence artificielle
 IDS : *Intrusion Detection System*, système de détection d'intrusion
 IoC : *Indicator of Compromise*, indicateur de compromission (adresse IP, nom de domaine, empreinte de fichier…)
 JSONL : *JSON Lines*, format de fichier qui contient un enregistrement JSON par ligne
-LARIA : laboratoire de recherche d'accueil de ce mémoire (ENSI) — [nom complet à compléter]
+LARIA : unité de recherche de l'ENSI au sein de laquelle ce mémoire a été réalisé
 LLM : *Large Language Model*, grand modèle de langage
 LVD : *LLM Vulnerability Database*, base de vulnérabilités des LLM introduite avec ATAG
 NER : *Named Entity Recognition*, reconnaissance d'entités nommées : repérer dans un texte les segments qui appartiennent à des catégories données

@@ -46,8 +46,6 @@ Ces quatre difficultés ne sont pas indépendantes. Une erreur commise lors de l
 
 ## 1.3 Questions de recherche
 
-Ces constats conduisent à formuler la question centrale de ce mémoire :
-
 **Comment exploiter les connaissances issues de la littérature scientifique en cybersécurité pour générer, face à une attaque visant un LLM, des recommandations de défense précises, contextualisées et vérifiables, tout en maîtrisant les hallucinations, le manque de granularité et les déviations des modèles de langage ?**
 
 Cette question comporte deux versants. Le premier est un objectif : obtenir des recommandations précises, contextualisées et vérifiables. Le second désigne les obstacles à maîtriser : les hallucinations, le manque de granularité, et les déviations, par lesquelles le modèle s'écarte des sources qu'il est censé utiliser ou valide ses propres erreurs.

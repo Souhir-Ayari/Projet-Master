@@ -1,0 +1,77 @@
+% Mémoire de Mastère de Recherche — Souhir Ayari (ENSI, 2025/2026)
+% Compilation : pdfLaTeX (deux passes pour la table des matières et les renvois)
+\documentclass[12pt,a4paper,oneside,openany]{book}
+
+% --- Langue et police ---------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english,french]{babel}
+\usepackage{newtxtext,newtxmath}   % Times New Roman
+\usepackage{wasysym}                % ● ◐ ○ du tableau 2.1
+\frenchsetup{SmallCapsFigTabCaptions=false}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\listtablename}{Liste des tableaux}\renewcommand{\listfigurename}{Liste des figures}\renewcommand{\contentsname}{Table des matières}}
+
+% --- Mise en page ---------------------------------------------------------------
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{0.75cm}
+\setlength{\parskip}{4pt}
+\usepackage{fancyhdr}
+\pagestyle{plain}
+
+% --- Titres : « Chapitre 1 — Titre » ------------------------------------------
+\usepackage{titlesec}
+\titleformat{\chapter}[hang]{\normalfont\fontsize{16}{20}\selectfont\bfseries}
+  {\chaptertitlename\ \thechapter\ —}{0.5em}{}
+\titlespacing*{\chapter}{0pt}{0pt}{18pt}
+\titleformat{\section}{\normalfont\fontsize{14}{17}\selectfont\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{0.6em}{}
+
+% --- Tableaux, figures, légendes ----------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[font=normalsize,labelsep=endash]{caption}
+\captionsetup[table]{position=top}
+\renewcommand{\arraystretch}{1.25}
+\usepackage{float}
+
+% --- Liens ----------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+
+% --- Liste des acronymes : « SIGLE : définition » -----------------------------
+\newcommand{\acro}[2]{\par\noindent\hangindent=1.5cm\hangafter=1\textbf{#1} : #2\par\smallskip}
+
+\begin{document}
+
+\frontmatter
+\input{page_de_garde}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Liste des acronymes}
+\addcontentsline{toc}{chapter}{Liste des acronymes}
+{\singlespacing\input{acronymes}}
+
+\input{chapitres/00_resume_abstract}
+
+\mainmatter
+\input{chapitres/01_introduction_generale}
+\input{chapitres/02_problematique}
+\input{chapitres/03_etat_de_l_art}
+\input{chapitres/04_positionnement_contributions}
+\input{chapitres/05_objectifs_methodologie}
+\input{chapitres/06_evaluations}
+\input{chapitres/07_discussion}
+\input{chapitres/08_conclusion_generale}
+
+\backmatter
+\addcontentsline{toc}{chapter}{Références bibliographiques}
+\renewcommand{\bibname}{Références bibliographiques}
+{\singlespacing\input{bibliographie}}
+
+\end{document}
