@@ -71,7 +71,7 @@ Les quatorze articles ont été traités par la phase hors ligne décrite au cha
 \begin{table}[htbp]
 \centering
 \small
-\caption{Du corpus à la base de cas : effectifs à chaque étape (rapporté)}
+\caption{Du corpus à la base de cas : effectifs à chaque étape}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.96\hsize}X>{\raggedright\arraybackslash\hsize=0.35\hsize}X>{\raggedright\arraybackslash\hsize=1.69\hsize}X}
 \toprule
 \textbf{Étape} & \textbf{Effectif} & \textbf{Définition} \\
@@ -261,7 +261,7 @@ Deux textes correspondent si leur similarité de chaînes, après normalisation 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Comparaison des extracteurs de la couche 1 sur l'annotation manuelle (45 entités) (rapporté)}
+\caption{Comparaison des extracteurs de la couche 1 sur l'annotation manuelle}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.57\hsize}X>{\raggedright\arraybackslash\hsize=0.78\hsize}X>{\raggedright\arraybackslash\hsize=0.75\hsize}X>{\raggedright\arraybackslash\hsize=0.75\hsize}X>{\raggedright\arraybackslash\hsize=1.16\hsize}X}
 \toprule
 \textbf{Méthode} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{Taux d'hallucination} \\
@@ -282,7 +282,7 @@ GLiNER obtient la meilleure précision et le meilleur F1, et n'extrait aucune en
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_1_extracteurs.png}
-\caption{Précision, rappel et F1 des extracteurs de la couche 1 (rapporté)}
+\caption{Précision, rappel et F1 des extracteurs de la couche 1}
 \end{figure}
 
 La figure 4.1 fait apparaître le compromis entre les méthodes : les variantes de Mistral-7B atteignent un rappel élevé au prix d'une précision faible, alors que GLiNER équilibre les deux.
@@ -294,7 +294,7 @@ Les filtres ont été évalués sur la variante thématique de Mistral-7B, en le
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Contribution de chaque filtre (Mistral-7B, variante thématique) (rapporté)}
+\caption{Contribution de chaque filtre (Mistral-7B, variante thématique)}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.22\hsize}X>{\raggedright\arraybackslash\hsize=2.26\hsize}X>{\raggedright\arraybackslash\hsize=0.57\hsize}X>{\raggedright\arraybackslash\hsize=0.55\hsize}X>{\raggedright\arraybackslash\hsize=0.55\hsize}X>{\raggedright\arraybackslash\hsize=0.85\hsize}X}
 \toprule
 \textbf{Configuration} & \textbf{Principe} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{Taux d'hallucination} \\
@@ -363,7 +363,7 @@ La figure 4.2 détaille les confusions. Chaque ligne correspond à la technique 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_2_matrice_confusion.png}
-\caption{Matrice de confusion de la classification ATLAS (99 identifiants validés, revue manuelle)}
+\caption{Matrice de confusion de la classification ATLAS}
 \end{figure}
 
 La matrice montre que les 52 erreurs ne sont pas dispersées au hasard. Elles se répartissent en trois groupes.
@@ -472,7 +472,7 @@ L'expérience vérifie si une recommandation acceptée par le vérificateur est 
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{Qualité des recommandations sur la base automatique (13 requêtes couvertes) (rapporté)}
+\caption{Qualité des recommandations sur la base automatique}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.66\hsize}X>{\raggedright\arraybackslash\hsize=1.18\hsize}X>{\raggedright\arraybackslash\hsize=0.63\hsize}X>{\raggedright\arraybackslash\hsize=0.73\hsize}X>{\raggedright\arraybackslash\hsize=0.98\hsize}X>{\raggedright\arraybackslash\hsize=0.77\hsize}X>{\raggedright\arraybackslash\hsize=1.06\hsize}X}
 \toprule
 \textbf{Configuration} & \textbf{Mesures (requêtes servies)} & \textbf{Ancrage} & \textbf{Adaptation} & \textbf{Adéquation causale} & \textbf{Hors corpus} & \textbf{Utilité moyenne (1–5)} \\
@@ -495,7 +495,7 @@ Base de référence corrigée manuellement & 11 (9) & 1,00 & 1,00 & 1,00 & 4 & 3
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_4_rq3_configurations.png}
-\caption{Ancrage et nombre de requêtes servies selon la configuration (13 requêtes couvertes, rapporté)}
+\caption{Ancrage et nombre de requêtes servies selon la configuration}
 \end{figure}
 
 La figure 4.4 met en évidence le compromis entre ancrage et couverture : les configurations qui atteignent un ancrage de 1,00 servent moins de requêtes, sauf le juge LLM, qui accepte presque tout.
@@ -538,7 +538,7 @@ D'autres exemples de recommandations acceptées et rejetées par la configuratio
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_5_exemple_base64.png}
-\caption{Exemple de propagation d'une erreur de classification jusqu'à la recommandation (cas du jailbreak encodé en Base64)}
+\caption{Exemple de propagation d'une erreur de classification jusqu'à la recommandation}
 \end{figure}
 
 \subsection{Évaluation humaine exploratoire}
@@ -587,7 +587,7 @@ Les erreurs ne restent pas dans l'étape où elles apparaissent. L'erreur de cla
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_6_propagation.png}
-\caption{Propagation des erreurs d'une étape à l'autre (rapporté)}
+\caption{Propagation des erreurs d'une étape à l'autre}
 \end{figure}
 
 La figure 4.6 résume cette propagation. À chaque étape, la barre grise représente ce que le contrôle vérifie, ou la référence sans erreur de classification, et la barre bleue ce qui est réellement obtenu. L'écart de la première étape réapparaît à la deuxième sous la forme d'une perte de 43 points ; à la troisième, l'ancrage atteint 100 \%, mais il ne garantit pas que la défense soit adaptée à l'attaque.

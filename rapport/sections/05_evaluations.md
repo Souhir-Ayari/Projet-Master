@@ -55,7 +55,7 @@ Cette variété est volontaire. Un article d'attaque fournit surtout la descript
 
 Les quatorze articles ont été traités par la phase hors ligne décrite au chapitre 3. Le tableau 4.2 suit le nombre de cas à chaque étape. Ces effectifs servent de dénominateurs à tous les taux présentés dans la suite du chapitre.
 
-*Tableau 4.2 — Du corpus à la base de cas : effectifs à chaque étape (rapporté)*
+*Tableau 4.2 — Du corpus à la base de cas : effectifs à chaque étape*
 
 | Étape | Effectif | Définition |
 |---|---|---|
@@ -206,7 +206,7 @@ Deux textes correspondent si leur similarité de chaînes, après normalisation 
 
 ### 4.3.1 Choix de l'extracteur
 
-*Tableau 4.7 — Comparaison des extracteurs de la couche 1 sur l'annotation manuelle (45 entités) (rapporté)*
+*Tableau 4.7 — Comparaison des extracteurs de la couche 1 sur l'annotation manuelle*
 
 | Méthode | Précision | Rappel | F1 | Taux d'hallucination |
 |---|---|---|---|---|
@@ -222,7 +222,7 @@ GLiNER obtient la meilleure précision et le meilleur F1, et n'extrait aucune en
 
 ![Comparaison des extracteurs](../figures/fig5_1_extracteurs.png)
 
-*Figure 4.1 — Précision, rappel et F1 des extracteurs de la couche 1 (rapporté)*
+*Figure 4.1 — Précision, rappel et F1 des extracteurs de la couche 1*
 
 La figure 4.1 fait apparaître le compromis entre les méthodes : les variantes de Mistral-7B atteignent un rappel élevé au prix d'une précision faible, alors que GLiNER équilibre les deux.
 
@@ -230,7 +230,7 @@ La figure 4.1 fait apparaître le compromis entre les méthodes : les variantes 
 
 Les filtres ont été évalués sur la variante thématique de Mistral-7B, en les ajoutant un par un aux mêmes sorties enregistrées du modèle.
 
-*Tableau 4.8 — Contribution de chaque filtre (Mistral-7B, variante thématique) (rapporté)*
+*Tableau 4.8 — Contribution de chaque filtre (Mistral-7B, variante thématique)*
 
 | Configuration | Principe | Précision | Rappel | F1 | Taux d'hallucination |
 |---|---|---|---|---|---|
@@ -285,7 +285,7 @@ La figure 4.2 détaille les confusions. Chaque ligne correspond à la technique 
 
 ![Matrice de confusion](../figures/fig5_2_matrice_confusion.png)
 
-*Figure 4.2 — Matrice de confusion de la classification ATLAS (99 identifiants validés, revue manuelle)*
+*Figure 4.2 — Matrice de confusion de la classification ATLAS*
 
 La matrice montre que les 52 erreurs ne sont pas dispersées au hasard. Elles se répartissent en trois groupes.
 
@@ -375,7 +375,7 @@ L'expérience vérifie si une recommandation acceptée par le vérificateur est 
 
 ### 4.6.2 Comparaison des différentes configurations
 
-*Tableau 4.11 — Qualité des recommandations sur la base automatique (13 requêtes couvertes) (rapporté)*
+*Tableau 4.11 — Qualité des recommandations sur la base automatique*
 
 | Configuration | Mesures (requêtes servies) | Ancrage | Adaptation | Adéquation causale | Hors corpus | Utilité moyenne (1–5) |
 |---|---|---|---|---|---|---|
@@ -393,7 +393,7 @@ L'expérience vérifie si une recommandation acceptée par le vérificateur est 
 
 ![Ancrage et requêtes servies](../figures/fig5_4_rq3_configurations.png)
 
-*Figure 4.4 — Ancrage et nombre de requêtes servies selon la configuration (13 requêtes couvertes, rapporté)*
+*Figure 4.4 — Ancrage et nombre de requêtes servies selon la configuration*
 
 La figure 4.4 met en évidence le compromis entre ancrage et couverture : les configurations qui atteignent un ancrage de 1,00 servent moins de requêtes, sauf le juge LLM, qui accepte presque tout.
 
@@ -432,7 +432,7 @@ D'autres exemples de recommandations acceptées et rejetées par la configuratio
 
 ![Exemple de bout en bout](../figures/fig5_5_exemple_base64.png)
 
-*Figure 4.5 — Exemple de propagation d'une erreur de classification jusqu'à la recommandation (cas du jailbreak encodé en Base64)*
+*Figure 4.5 — Exemple de propagation d'une erreur de classification jusqu'à la recommandation*
 
 ### 4.6.5 Évaluation humaine exploratoire
 
@@ -472,7 +472,7 @@ Les erreurs ne restent pas dans l'étape où elles apparaissent. L'erreur de cla
 
 ![Propagation des erreurs](../figures/fig5_6_propagation.png)
 
-*Figure 4.6 — Propagation des erreurs d'une étape à l'autre (rapporté)*
+*Figure 4.6 — Propagation des erreurs d'une étape à l'autre*
 
 La figure 4.6 résume cette propagation. À chaque étape, la barre grise représente ce que le contrôle vérifie, ou la référence sans erreur de classification, et la barre bleue ce qui est réellement obtenu. L'écart de la première étape réapparaît à la deuxième sous la forme d'une perte de 43 points ; à la troisième, l'ancrage atteint 100 %, mais il ne garantit pas que la défense soit adaptée à l'attaque.
 

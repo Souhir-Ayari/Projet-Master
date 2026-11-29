@@ -165,7 +165,12 @@ def convert(md, english=False):
                     out.append(r"\begin{otherlanguage}{english}")
                     english = True
                 out.append(r"\chapter*{" + inline(title) + "}")
-                out.append(r"\addcontentsline{toc}{chapter}{" + inline(title) + "}")
+                if title in ("Résumé", "Abstract"):
+                    # dans la table des matières, sans numéro de page (comme dans le Word)
+                    out.append(r"\addtocontents{toc}{\protect\contentsline{chapter}{" + inline(title)
+                               + r"}{}{chapter*.\thepage}}")
+                else:
+                    out.append(r"\addcontentsline{toc}{chapter}{" + inline(title) + "}")
                 out.append(r"\markboth{" + inline(title) + "}{" + inline(title) + "}")
         elif b.startswith("### "):
             out.append(r"\subsection{" + inline(strip_num(b[4:])) + "}")

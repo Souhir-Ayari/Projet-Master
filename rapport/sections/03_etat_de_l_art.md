@@ -32,7 +32,7 @@ Comme CTINexus, LADDER décrit les attaques sans proposer de défense. Son ratta
 
 ![Approches fondées sur la CTI](../figures/fig2_1_approches_cti.png)
 
-*Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après [7], [2] et [17])*
+*Figure 2.1 — Étapes de CTINexus, LADDER et FALCON*
 
 La figure 2.1 résume les étapes de ces deux approches et de FALCON, présenté en 2.4. Elles partent toutes de textes CTI, mais n'aboutissent pas au même résultat : un graphe de connaissances pour CTINexus et LADDER, des règles de détection pour FALCON.
 
@@ -114,7 +114,7 @@ L'efficacité de Self-Refine dépend de la capacité du modèle à juger correct
 
 ![Approches centrées sur une étape](../figures/fig2_2_approches_etapes.png)
 
-*Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après [14], [9] et [16])*
+*Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine*
 
 La figure 2.2 résume les étapes de TechniqueRAG, d'ATAG et de Self-Refine. Chacune ne traite qu'une partie du problème : la classification, la constitution d'une base ou la révision d'une réponse, où le même modèle produit, critique et révise.
 
@@ -138,7 +138,7 @@ Cette synthèse examine les travaux ensemble, du point de vue des difficultés p
 
 Le tableau 2.1 indique, pour chacune des six approches analysées en détail, si elle traite chacune des quatre difficultés du chapitre 1, ainsi que la propagation des erreurs. Une difficulté est dite **traitée** (●) lorsque l'approche propose un mécanisme dédié et l'évalue dans le cadre visé par notre problème ; **partiellement traitée** (◐) lorsqu'elle propose un mécanisme, mais dans un autre domaine (par exemple, les menaces informatiques classiques) ou sans l'automatiser ; **non traitée** (○) lorsque l'article ne décrit aucun mécanisme correspondant. Ce dernier cas signifie que la fonctionnalité n'est pas décrite dans l'article, et non qu'elle est nécessairement absente du système.
 
-*Tableau 2.1 — Difficultés du chapitre 1 traitées par les approches étudiées (notre analyse ; ● traitée, ◐ partiellement traitée, ○ non traitée)*
+*Tableau 2.1 — Difficultés du chapitre 1 traitées par les approches étudiées*
 
 | Approche | D1 — Extraire des connaissances fiables | D2 — Ancrer dans une taxonomie adaptée | D3 — Granularité suffisante | D4 — Hallucinations et vérification | Propagation des erreurs |
 |---|---|---|---|---|---|

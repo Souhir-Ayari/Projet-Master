@@ -1,4 +1,4 @@
-# Conclusion générale et perspectives
+# Conclusion générale
 
 Ce mémoire est parti de la problématique suivante : comment exploiter automatiquement les connaissances issues de la littérature scientifique pour recommander des défenses contextualisées et traçables contre les attaques visant les LLM, tout en évaluant les garanties apportées par les mécanismes de contrôle et l'impact de la propagation des erreurs sur la qualité des recommandations ?
 

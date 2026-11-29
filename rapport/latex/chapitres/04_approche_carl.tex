@@ -13,7 +13,7 @@ Le tableau 3.1 compare CARL aux six approches analysées au chapitre 2, selon le
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{Comparaison des approches de l'état de l'art avec CARL (notre analyse ; « non précisée » : propriété non décrite dans l'article)}
+\caption{Comparaison des approches de l'état de l'art avec CARL}
 \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.93\hsize}X>{\raggedright\arraybackslash\hsize=0.98\hsize}X>{\raggedright\arraybackslash\hsize=0.92\hsize}X>{\raggedright\arraybackslash\hsize=1.10\hsize}X>{\raggedright\arraybackslash\hsize=0.94\hsize}X>{\raggedright\arraybackslash\hsize=0.99\hsize}X>{\raggedright\arraybackslash\hsize=0.76\hsize}X>{\raggedright\arraybackslash\hsize=1.38\hsize}X}
 \toprule
 \textbf{Critère} & \textbf{CTINexus} & \textbf{LADDER} & \textbf{FALCON} & \textbf{TechniqueRAG} & \textbf{ATAG} & \textbf{Self-Refine} & \textbf{CARL (notre approche)} \\
@@ -349,7 +349,7 @@ où a\_c est le résumé d'attaque du cas c, e(\textperiodcentered{}) le vecteur
 
 \textbf{3. Sélection et seuil.} Les k = 3 cas de B\_q de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil \ensuremath{\theta} = 0,6 sont transmis à l'étape de proposition :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{R\_q = \{ c \ensuremath{\in} top\_k(B\_q, s) : s(q, c) \ensuremath{\geq} \ensuremath{\theta} \}}\hfill(3.8)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{R\_q = \{c \ensuremath{\in} top\_k(B\_q, s) : s(q, c) \ensuremath{\geq} \ensuremath{\theta}\}}\hfill(3.8)\par\medskip
 
 où top\_k(B\_q, s) désigne les k cas de B\_q qui ont le score s le plus élevé, et \ensuremath{\theta} le seuil de similarité. Cette formule garde au plus k cas, et seulement ceux dont le score atteint \ensuremath{\theta}.
 

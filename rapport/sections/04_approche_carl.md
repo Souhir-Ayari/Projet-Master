@@ -10,7 +10,7 @@ CARL aborde pour cela la recommandation de défense comme un problème de raison
 
 Le tableau 3.1 compare CARL aux six approches analysées au chapitre 2, selon les exigences de notre problème : la source et les attaques visées, le mode de construction, la granularité, la taxonomie, la défense produite et son contrôle, et la mesure de la propagation des erreurs. La dernière ligne indique la limite principale de chaque approche, y compris celle de CARL.
 
-*Tableau 3.1 — Comparaison des approches de l'état de l'art avec CARL (notre analyse ; « non précisée » : propriété non décrite dans l'article)*
+*Tableau 3.1 — Comparaison des approches de l'état de l'art avec CARL*
 
 | Critère | CTINexus | LADDER | FALCON | TechniqueRAG | ATAG | Self-Refine | **CARL (notre approche)** |
 |---|---|---|---|---|---|---|---|
@@ -294,7 +294,7 @@ où a_c est le résumé d'attaque du cas c, e(·) le vecteur d'un texte, α = 0,
 
 **3. Sélection et seuil.** Les k = 3 cas de B_q de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil θ = 0,6 sont transmis à l'étape de proposition :
 
-> R_q = { c ∈ top_k(B_q, s) : s(q, c) ≥ θ } (3.8)
+> R_q = {c ∈ top_k(B_q, s) : s(q, c) ≥ θ} (3.8)
 
 où top_k(B_q, s) désigne les k cas de B_q qui ont le score s le plus élevé, et θ le seuil de similarité. Cette formule garde au plus k cas, et seulement ceux dont le score atteint θ.
 
