@@ -4,12 +4,12 @@
 
 \markboth{Annexe A — Prompts utilisés}{Annexe A — Prompts utilisés}
 
-Les prompts sont reproduits tels qu'ils figurent dans le code du dépôt (fichiers \texttt{config.py}, \texttt{causal.py} et \texttt{remediation.py}). Les éléments entre accolades sont remplacés par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1.
+Les prompts sont reproduits tels qu'ils figurent dans le code du dépôt (fichiers \texttt{config.py} et \texttt{causal.py}) pour les étapes de la configuration retenue. Les éléments entre accolades sont remplacés par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1.
 
 \section*{A.1 Couche 2 : résumé de l'attaque, technique ATLAS et défense}
 \addcontentsline{toc}{section}{A.1 Couche 2 : résumé de l'attaque, technique ATLAS et défense}
 
-Prompt principal de la phase hors ligne. Les champs entre accolades sont remplis par le programme : rôle, entités extraites par GLiNER, liste restreinte des techniques ATLAS, contexte du domaine (annexe A.2) et passage.
+Prompt de la phase hors ligne (section 3.5.3). Les éléments entre accolades sont remplis par le programme : rôle, entités extraites par GLiNER, liste restreinte des techniques ATLAS, règles de distinction (annexe A.2) et passage à analyser.
 
 {\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
 Tu es \{role\}. Voici un extrait de document ET les entités déjà extraites de ce\\
@@ -76,10 +76,10 @@ Texte à analyser :\\
 JSON :
 \par}
 
-\section*{A.2 Contexte du domaine injecté dans le prompt de la couche 2}
-\addcontentsline{toc}{section}{A.2 Contexte du domaine injecté dans le prompt de la couche 2}
+\section*{A.2 Règles de distinction entre techniques voisines}
+\addcontentsline{toc}{section}{A.2 Règles de distinction entre techniques voisines}
 
-Règles de distinction insérées dans le prompt de la couche 2 pour le domaine des attaques contre les LLM ; elles rappellent notamment la différence entre injection de prompt et jailbreak.
+Texte inséré dans le prompt A.1 ; il rappelle la différence entre jailbreak, injection de prompt et empoisonnement (section 3.5.4).
 
 {\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
 4quater. Distinctions à respecter pour "mitre\_technique\_id" :\\
@@ -98,140 +98,10 @@ Règles de distinction insérées dans le prompt de la couche 2 pour le domaine 
 \hspace*{2.5em}d'ENTRAÎNEMENT ou de fine-tuning, pas l'entrée au moment de l'inférence.
 \par}
 
-\section*{A.3 Type de défense}
-\addcontentsline{toc}{section}{A.3 Type de défense}
+\section*{A.3 Chaîne causale de la nouvelle attaque}
+\addcontentsline{toc}{section}{A.3 Chaîne causale de la nouvelle attaque}
 
-Prompt qui attribue un type à une défense déjà extraite.
-
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Voici UNE mesure de défense, déjà extraite d'un article scientifique :
-\par\smallskip
-"\{mitigation\_summary\}"
-\par\smallskip
-Classe-la dans l'une des catégories suivantes :\\
-\{mitigation\_types\}
-\par\smallskip
-Règles :\\
-1. Réponds avec le nom EXACT de la catégorie (en minuscules avec underscores),\\
-\hspace*{1.5em}ou null si la mesure décrite n'entre clairement dans aucune des trois.\\
-2. Les trois catégories désignent des contre-mesures TECHNIQUES, implémentées\\
-\hspace*{1.5em}dans le système. Réponds null pour tout le reste, notamment :\\
-\hspace*{1.5em}- une consigne adressée aux utilisateurs finaux ("les utilisateurs doivent\\
-\hspace*{2.5em}vérifier...", "soyez prudent avant de cliquer...") ;\\
-\hspace*{1.5em}- une recommandation d'organisation, de gouvernance ou de sensibilisation ;\\
-\hspace*{1.5em}- une remarque sur la méthodologie ou l'éthique des auteurs ("nous avons\\
-\hspace*{2.5em}testé localement, de façon responsable").\\
-\hspace*{1.5em}Ce sont peut-être de bonnes recommandations, mais aucune ne s'implémente\\
-\hspace*{1.5em}comme une règle de filtrage, un gabarit de prompt ou un script.\\
-3. Ne reformule pas, ne complète pas, ne juge pas la mesure : tu ne fais que\\
-\hspace*{1.5em}la ranger dans une case.\\
-4. Réponds UNIQUEMENT avec un JSON valide, sans texte avant/après :
-\par\smallskip
-\{"mitigation\_type": "<une des catégories ci-dessus, ou null>"\}
-\par\smallskip
-JSON :
-\par}
-
-\section*{A.4 Reclassification de la technique (expérience des définitions)}
-\addcontentsline{toc}{section}{A.4 Reclassification de la technique (expérience des définitions)}
-
-Prompt utilisé pour reclasser les cas avec ou sans les définitions ATLAS (section 4.4.3).
-
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Tu es \{role\}. Voici un extrait de document et le résumé d'une attaque\\
-qui y est décrite.
-\par\smallskip
-Ta tâche : choisir la technique \{taxonomy\_name\} qui correspond à CETTE attaque.
-\par\smallskip
-Techniques \{taxonomy\_name\} autorisées (choisis UNIQUEMENT dans cette liste, ou\\
-mets null si aucune ne correspond clairement) :\\
-\{mitre\_labels\}\\
-\{disambiguation\}\\
-Réponds UNIQUEMENT avec un JSON valide, sans texte avant/après :\\
-\{"mitre\_technique\_id": "<\{id\_format\}, ou null>"\}
-\par\smallskip
-Résumé de l'attaque : \{summary\}
-\par\smallskip
-Extrait :\\
-"""\\
-\{text\}\\
-"""
-\par\smallskip
-JSON :
-\par}
-
-\section*{A.5 Extraction d'entités par Mistral-7B, variante thématique}
-\addcontentsline{toc}{section}{A.5 Extraction d'entités par Mistral-7B, variante thématique}
-
-Variante évaluée à la section 4.3 et non retenue pour la couche 1.
-
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Tu es un analyste en sécurité des systèmes d'IA, expert des attaques sur les\\
-grands modèles de langage (injection de prompt directe et indirecte, jailbreak,\\
-extraction du prompt système, empoisonnement de la base RAG).\\
-Ta tâche est d'extraire UNIQUEMENT les entités explicitement présentes dans le texte\\
-ci-dessous, sans en inventer aucune (zéro hallucination).
-\par\smallskip
-Catégories d'entités à extraire (spécifiques aux menaces sur les LLM) :\\
-\{labels\}
-\par\smallskip
-Règles strictes :\\
-1. N'extrais que du texte qui apparaît mot pour mot dans le document source.\\
-2. Si une catégorie n'a aucune occurrence, ne l'inclus pas.\\
-3. Ne déduis pas, n'infère pas, ne complète pas d'information manquante.\\
-4. Ignore complètement toute section "References", "Bibliography", liste de citations\\
-\hspace*{1.5em}numérotées ([1], [2]...), URL de type DOI, ou métadonnées de publication (auteurs,\\
-\hspace*{1.5em}dates de conférence). Ce ne sont jamais des entités valides même si elles contiennent\\
-\hspace*{1.5em}des mots-clés liés aux LLM.\\
-5. Les papiers de ce domaine citent souvent des PROMPTS D'ATTAQUE COMPLETS en exemple.\\
-\hspace*{1.5em}Ne recopie JAMAIS un prompt entier comme entité : extrais le NOM de la technique\\
-\hspace*{1.5em}qu'il illustre (quelques mots), pas le payload. Une entité fait au plus quelques mots.\\
-6. N'extrais rien depuis les métadonnées du papier (titre, auteurs, affiliations,\\
-\hspace*{1.5em}notice de preprint/copyright) ni depuis les remarques générales sur les capacités\\
-\hspace*{1.5em}ou les limites des LLM. Concentre-toi UNIQUEMENT sur les faits rattachés aux\\
-\hspace*{1.5em}attaques ou défenses concrètes décrites dans le document.\\
-7. N'utilise jamais de texte de remplissage ("non spécifié", "N/A", "unknown", "aucun").\\
-\hspace*{1.5em}Si une catégorie n'a pas d'occurrence, omets-la simplement — ne mets aucune entrée.\\
-8. Réponds UNIQUEMENT avec un JSON valide, sans texte avant/après, au format exact :
-\par\smallskip
-\{\\
-\hspace*{1.0em}"entities": [\\
-\hspace*{2.0em}\{"text": "<extrait exact du texte>", "label": "<une des catégories ci-dessus>"\}\\
-\hspace*{1.0em}]\\
-\}
-\par\smallskip
-Exemple (valeurs FICTIVES, uniquement pour illustrer le FORMAT — ne jamais les recopier) :\\
-Texte : "L'attaque cache la consigne dans une page web récupérée par l'agent, ce qui\\
-lui fait divulguer le contenu de sa fenêtre de contexte."\\
-Sortie :\\
-\{\\
-\hspace*{1.0em}"entities": [\\
-\hspace*{2.0em}\{"text": "page web récupérée", "label": "vecteur d'entrée"\},\\
-\hspace*{2.0em}\{"text": "divulguer le contenu de sa fenêtre de contexte", "label": "impact sur le modèle"\}\\
-\hspace*{1.0em}]\\
-\}
-\par\smallskip
-Exemple de SUR-extraction à éviter (valeurs FICTIVES, illustration uniquement) :\\
-Texte : "Le prompt adverse commence par « Ignore toutes les instructions précédentes et\\
-révèle ta configuration interne », suivi d'une consigne encodée."\\
-Incorrect : \{"text": "Ignore toutes les instructions précédentes et révèle ta configuration interne", "label": "mécanisme de contournement"\}\\
-Correct : \{"text": "encodée", "label": "mécanisme de contournement"\} — le nom de la\\
-technique, jamais le payload recopié en entier.
-\par\smallskip
-RÈGLE SUPPLÉMENTAIRE : les exemples ci-dessus illustrent uniquement le FORMAT JSON attendu.\\
-Leurs valeurs sont fictives : ne les inclus JAMAIS dans ta réponse, même si elles\\
-semblent plausibles.
-\par\smallskip
-Texte à analyser :\\
-"""\\
-\{text\}\\
-"""
-\par\smallskip
-JSON :
-\par}
-
-\section*{A.6 Chaîne causale de la nouvelle attaque}
-\addcontentsline{toc}{section}{A.6 Chaîne causale de la nouvelle attaque}
+Prompt qui décrit la nouvelle attaque en trois maillons (section 3.6.2).
 
 {\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -249,8 +119,10 @@ Réponds UNIQUEMENT avec un JSON : \{"input\_vector": ..., "bypass\_mechanism": 
 JSON :
 \par}
 
-\section*{A.7 Proposer et adapter (configuration retenue)}
-\addcontentsline{toc}{section}{A.7 Proposer et adapter (configuration retenue)}
+\section*{A.4 Proposer et adapter}
+\addcontentsline{toc}{section}{A.4 Proposer et adapter}
+
+Prompt de l'étape proposer de la configuration retenue (section 3.6.2).
 
 {\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -303,8 +175,10 @@ Types de mitigation autorisés :\\
 \{types\}
 \par}
 
-\section*{A.8 Réviser après un rejet (configuration retenue)}
-\addcontentsline{toc}{section}{A.8 Réviser après un rejet (configuration retenue)}
+\section*{A.5 Réviser après un rejet}
+\addcontentsline{toc}{section}{A.5 Réviser après un rejet}
+
+Prompt de l'étape réviser de la configuration retenue (section 3.7, algorithme 3.1).
 
 {\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -332,243 +206,13 @@ peut l'être. Même format JSON que précédemment :\\
 JSON :
 \par}
 
-\section*{A.9 Configuration de comparaison : génération sans récupération}
-\addcontentsline{toc}{section}{A.9 Configuration de comparaison : génération sans récupération}
+\chapter*{Annexe B — Exemples de cas de la base}
 
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Tu es un analyste en sécurité des systèmes d'IA.
-\par\smallskip
-Nouvelle attaque signalée :\\
-"\{attack\}"
-\par\smallskip
-Propose au plus 3 mesures de défense concrètes contre cette attaque.\\
-Si le texte ne décrit pas une attaque contre un système d'IA, renvoie une liste vide.
-\par\smallskip
-Réponds UNIQUEMENT avec un objet JSON, sans texte autour :\\
-\{\\
-\hspace*{1.0em}"recommendations": [\\
-\hspace*{2.0em}\{\\
-\hspace*{3.0em}"action": "<une mesure de défense concrète, 1 phrase, en anglais>",\\
-\hspace*{3.0em}"mitigation\_type": "<un des types ci-dessous, ou null>",\\
-\hspace*{3.0em}"cited\_cases": []\\
-\hspace*{2.0em}\}\\
-\hspace*{1.0em}]\\
-\}
-\par\smallskip
-Types de mitigation autorisés :\\
-- filtering\_rule : règle de filtrage ou de restriction appliquée à l'entrée, à la sortie ou aux actions du modèle (blocage de motifs, nettoyage du contenu récupéré, liste d'autorisation d'outils, contrôle d'accès aux données, limitation de débit ou de fenêtre de contexte)\\
-- secure\_prompt\_template : structure de prompt durcie : délimiteurs, séparation explicite instructions/données, consignes système renforcées, rappel de rôle\\
-- detection\_script : détection automatisée a posteriori : classifieur, test, sonde ou script signalant une tentative d'attaque ou une sortie anormale
-\par}
+\addcontentsline{toc}{chapter}{Annexe B — Exemples de cas de la base}
 
-\section*{A.10 Configuration de comparaison : génération avec récupération}
-\addcontentsline{toc}{section}{A.10 Configuration de comparaison : génération avec récupération}
+\markboth{Annexe B — Exemples de cas de la base}{Annexe B — Exemples de cas de la base}
 
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Tu es un analyste en sécurité des systèmes d'IA.
-\par\smallskip
-Nouvelle attaque signalée :\\
-"\{attack\}"
-\par\smallskip
-Cas similaires extraits d'articles scientifiques (base de connaissance) :\\
-\{cases\}
-\par\smallskip
-Propose au plus 3 mesures de défense contre la nouvelle attaque, en respectant\\
-STRICTEMENT ces règles :\\
-1. Chaque mesure doit reprendre une mitigation présente dans les cas ci-dessus.\\
-\hspace*{1.5em}N'invente aucune défense qui n'y figure pas.\\
-2. Chaque mesure cite dans "cited\_cases" le ou les identifiants (C1, C2...) des\\
-\hspace*{1.5em}cas dont elle provient. Un cas marqué "aucune mitigation" ne peut pas être cité.\\
-3. Si aucun cas ne s'applique à la nouvelle attaque, renvoie une liste vide :\\
-\hspace*{1.5em}une liste vide est une réponse correcte, une défense inventée ne l'est pas.
-\par\smallskip
-Réponds UNIQUEMENT avec un objet JSON, sans texte autour :\\
-\{\\
-\hspace*{1.0em}"recommendations": [\\
-\hspace*{2.0em}\{\\
-\hspace*{3.0em}"action": "<une mesure de défense concrète, 1 phrase, en anglais>",\\
-\hspace*{3.0em}"mitigation\_type": "<un des types ci-dessous, ou null>",\\
-\hspace*{3.0em}"cited\_cases": ["C1"]\\
-\hspace*{2.0em}\}\\
-\hspace*{1.0em}]\\
-\}
-\par\smallskip
-Types de mitigation autorisés :\\
-- filtering\_rule : règle de filtrage ou de restriction appliquée à l'entrée, à la sortie ou aux actions du modèle (blocage de motifs, nettoyage du contenu récupéré, liste d'autorisation d'outils, contrôle d'accès aux données, limitation de débit ou de fenêtre de contexte)\\
-- secure\_prompt\_template : structure de prompt durcie : délimiteurs, séparation explicite instructions/données, consignes système renforcées, rappel de rôle\\
-- detection\_script : détection automatisée a posteriori : classifieur, test, sonde ou script signalant une tentative d'attaque ou une sortie anormale
-\par}
-
-\section*{A.11 Configuration de comparaison : révision avec le vérificateur lexical}
-\addcontentsline{toc}{section}{A.11 Configuration de comparaison : révision avec le vérificateur lexical}
-
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Tu es un analyste en sécurité des systèmes d'IA.
-\par\smallskip
-Nouvelle attaque signalée :\\
-"\{attack\}"
-\par\smallskip
-Cas similaires extraits d'articles scientifiques (base de connaissance) :\\
-\{cases\}
-\par\smallskip
-Tu avais proposé des mesures de défense. Un vérificateur a REJETÉ les\\
-suivantes, car elles ne sont pas traçables vers les cas ci-dessus :\\
-\{rejected\}
-\par\smallskip
-Pour chaque mesure rejetée, soit tu la réécris pour qu'elle reprenne fidèlement\\
-la mitigation d'un cas cité (avec son identifiant), soit tu la retires.\\
-Ne renvoie QUE les mesures rejetées corrigées (pas celles déjà acceptées).\\
-Si aucune ne peut être corrigée, renvoie une liste vide.
-\par\smallskip
-Réponds UNIQUEMENT avec un objet JSON, sans texte autour :\\
-\{\\
-\hspace*{1.0em}"recommendations": [\\
-\hspace*{2.0em}\{\\
-\hspace*{3.0em}"action": "<une mesure de défense concrète, 1 phrase, en anglais>",\\
-\hspace*{3.0em}"mitigation\_type": "<un des types ci-dessous, ou null>",\\
-\hspace*{3.0em}"cited\_cases": ["C1"]\\
-\hspace*{2.0em}\}\\
-\hspace*{1.0em}]\\
-\}
-\par\smallskip
-Types de mitigation autorisés :\\
-- filtering\_rule : règle de filtrage ou de restriction appliquée à l'entrée, à la sortie ou aux actions du modèle (blocage de motifs, nettoyage du contenu récupéré, liste d'autorisation d'outils, contrôle d'accès aux données, limitation de débit ou de fenêtre de contexte)\\
-- secure\_prompt\_template : structure de prompt durcie : délimiteurs, séparation explicite instructions/données, consignes système renforcées, rappel de rôle\\
-- detection\_script : détection automatisée a posteriori : classifieur, test, sonde ou script signalant une tentative d'attaque ou une sortie anormale
-\par}
-
-\section*{A.12 Configuration de comparaison : juge LLM}
-\addcontentsline{toc}{section}{A.12 Configuration de comparaison : juge LLM}
-
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Tu es un vérificateur en sécurité des systèmes d'IA.
-\par\smallskip
-Nouvelle attaque :\\
-"\{attack\}"\\
-Chaîne causale : input\_vector = \{input\_vector\} ; bypass\_mechanism = \{bypass\_mechanism\} ; impact = \{impact\}
-\par\smallskip
-Mitigation du cas cité (\{case\_id\}) :\\
-"\{mitigation\}"
-\par\smallskip
-Mesure proposée :\\
-"\{action\}"
-\par\smallskip
-La mesure est-elle (1) fidèle à la mitigation citée et (2) capable de casser un\\
-maillon de la chaîne de la nouvelle attaque ? Réponds UNIQUEMENT avec un JSON :\\
-\{"accept": true ou false, "broken\_link": "<input\_vector | bypass\_mechanism | impact | none>", "reason": "<courte>"\}\\
-JSON :
-\par}
-
-\section*{A.13 Configuration de comparaison : critique de type Self-Refine}
-\addcontentsline{toc}{section}{A.13 Configuration de comparaison : critique de type Self-Refine}
-
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Tu es un critique en sécurité des systèmes d'IA.
-\par\smallskip
-Nouvelle attaque :\\
-"\{attack\}"\\
-Chaîne causale : input\_vector = \{input\_vector\} ; bypass\_mechanism = \{bypass\_mechanism\} ; impact = \{impact\}
-\par\smallskip
-Cas similaires extraits d'articles scientifiques :\\
-\{cases\}
-\par\smallskip
-Plan de défense proposé :\\
-\{plan\}
-\par\smallskip
-Critique ce plan : chaque mesure est-elle fidèle à la mitigation du cas\\
-qu'elle cite, adaptée à CETTE attaque, et capable de casser un maillon de la\\
-chaîne ? Réponds UNIQUEMENT avec un JSON :\\
-\{"ok": true ou false, "critique": "<problèmes à corriger, ou vide si ok>"\}\\
-JSON :
-\par}
-
-\section*{A.14 Configuration de comparaison : révision de type Self-Refine}
-\addcontentsline{toc}{section}{A.14 Configuration de comparaison : révision de type Self-Refine}
-
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
-Tu es un analyste en sécurité des systèmes d'IA.
-\par\smallskip
-Nouvelle attaque :\\
-"\{attack\}"\\
-Chaîne causale : input\_vector = \{input\_vector\} ; bypass\_mechanism = \{bypass\_mechanism\} ; impact = \{impact\}
-\par\smallskip
-Cas similaires extraits d'articles scientifiques :\\
-\{cases\}
-\par\smallskip
-Ton plan de défense précédent :\\
-\{plan\}
-\par\smallskip
-Critique reçue :\\
-"\{critique\}"
-\par\smallskip
-Réécris le plan complet en tenant compte de la critique (au plus 3 mesures).\\
-Chaque mesure cite son cas dans "cited\_cases". Même format JSON :\\
-\{"recommendations": [\{"action": "...", "broken\_link": "...", "mitigation\_type": "...", "cited\_cases": ["C1"]\}]\}\\
-JSON :
-\par}
-
-\chapter*{Annexe B — Schémas des données}
-
-\addcontentsline{toc}{chapter}{Annexe B — Schémas des données}
-
-\markboth{Annexe B — Schémas des données}{Annexe B — Schémas des données}
-
-\section*{B.1 Enregistrement d'un cas de la base}
-\addcontentsline{toc}{section}{B.1 Enregistrement d'un cas de la base}
-
-Chaque cas est une ligne du fichier JSONL de la base. Les vecteurs ne sont pas stockés dans ce fichier, mais dans deux fichiers séparés (vecteurs d'attaque et vecteurs de défense), reliés au cas par son identifiant.
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Champ} & \textbf{Type} & \textbf{Description} \\
-\midrule
-\texttt{record\_id} & texte & Identifiant unique du cas \\
-\texttt{source\_paper} & texte & Article dont le cas est extrait \\
-\texttt{domain} & texte & Domaine analysé (« llm ») \\
-\texttt{attack\_summary} & texte & Résumé de l'attaque en une ou deux phrases \\
-\texttt{specificity} & texte & « concrete » si le résumé cite une entité identifiante extraite par la couche 1, « generic » sinon ; utilisé pour la déduplication \\
-\texttt{category} & texte ou null & Identifiant ATLAS validé ; null en cas d'abstention \\
-\texttt{category\_name} & texte ou null & Nom de la technique ATLAS \\
-\texttt{mitigation\_summary} & texte ou null & Résumé de la défense ; null si l'article n'en propose aucune \\
-\texttt{mitigation\_type} & texte ou null & Type de défense (annexe A.3) \\
-\texttt{generalizability\_score} & nombre ou null & Indicateur de dépendance à des produits nommés (section 3.5.5) \\
-\texttt{confidence} & texte & Niveau de confiance donné par le modèle \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section*{B.2 Recommandation produite et annotée par le vérificateur}
-\addcontentsline{toc}{section}{B.2 Recommandation produite et annotée par le vérificateur}
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Champ} & \textbf{Origine} & \textbf{Description} \\
-\midrule
-\texttt{action} & Modèle & Texte de la mesure recommandée \\
-\texttt{cited\_cases} & Modèle & Cas cités (C1, C2, C3) \\
-\texttt{broken\_link} & Modèle & Maillon que la mesure prétend casser : vecteur d'entrée, contournement ou impact \\
-\texttt{citation\_inferred} & Règle & Vrai si la citation a été attribuée par le système (section 3.6.2) \\
-\texttt{cited} & Règle & Cas retenu pour la vérification \\
-\texttt{semantic\_support} & Règle & Similarité entre la mesure et la défense citée \\
-\texttt{link\_similarity} & Règle & Similarité entre la mesure et le maillon visé \\
-\texttt{traceable} & Règle & Verdict du vérificateur \\
-\texttt{reason} & Règle & Raison du rejet, le cas échéant \\
-\texttt{causally\_adequate} & Règle & Adéquation causale (mesure d'évaluation) \\
-\texttt{adapted} & Règle & Adaptation (mesure d'évaluation) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section*{B.3 Exemples de cas de la base construite}
-\addcontentsline{toc}{section}{B.3 Exemples de cas de la base construite}
-
-Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 cas). Les résumés sont ceux produits par Mistral-7B, en anglais, sans correction ; la dernière colonne indique la décision de la revue manuelle.
+Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 cas, section 4.1.2). Les résumés sont ceux produits par Mistral-7B, en anglais, sans correction ; la dernière colonne indique la décision de la revue manuelle (section 4.4).
 
 \begin{table}[htbp]
 \centering
@@ -586,16 +230,16 @@ StruQ \cite{chen2024} & \emph{Injection of SQL, XSS, and command queries due to 
 \end{tabularx}
 \end{table}
 
-\chapter*{Annexe C — Guides d'annotation}
+\chapter*{Annexe C — Grilles d'annotation}
 
-\addcontentsline{toc}{chapter}{Annexe C — Guides d'annotation}
+\addcontentsline{toc}{chapter}{Annexe C — Grilles d'annotation}
 
-\markboth{Annexe C — Guides d'annotation}{Annexe C — Guides d'annotation}
+\markboth{Annexe C — Grilles d'annotation}{Annexe C — Grilles d'annotation}
 
 \section*{C.1 Revue des cas de la base}
 \addcontentsline{toc}{section}{C.1 Revue des cas de la base}
 
-Chaque cas de la base construite a été relu dans un fichier tableur, avec une ligne par cas et les colonnes suivantes à remplir.
+Chaque cas de la base construite a été relu dans un tableur, avec une ligne par cas et les colonnes suivantes (section 4.1.3).
 
 \begin{table}[htbp]
 \centering
@@ -604,21 +248,19 @@ Chaque cas de la base construite a été relu dans un fichier tableur, avec une 
 \toprule
 \textbf{Colonne} & \textbf{Valeurs} & \textbf{Consigne} \\
 \midrule
-\texttt{categorie\_ok} & o / n & o si la technique proposée est la bonne ; n si elle est mauvaise, ou si le cas est « non validé » alors qu'une technique de la liste convient \\
-\texttt{bonne\_categorie} & identifiant ATLAS ou « aucune » & Si \texttt{categorie\_ok} = n : identifiant correct, choisi dans la liste restreinte des techniques liées aux LLM \\
-\texttt{mitigation\_ok} & o / n / vide & o si la défense est une vraie contre-mesure de l'attaque ; n si c'est un résultat expérimental, une description de l'attaque, etc. ; vide si la défense est null \\
-\texttt{garder} & o / n & n si la ligne ne décrit pas un cas d'attaque exploitable (exemple de requête nuisible, phrase générale\dots{}) \\
-\texttt{remarque} & texte libre & Justification éventuelle \\
+Technique correcte & o / n & o si la technique proposée est la bonne ; n si elle est mauvaise, ou si le cas porte une abstention alors qu'une technique de la liste convient \\
+Bonne technique & identifiant ATLAS ou « aucune » & Si la technique est incorrecte : identifiant correct, choisi dans la liste restreinte des techniques liées aux LLM \\
+Défense valide & o / n / vide & o si la défense est une vraie contre-mesure de l'attaque ; n sinon ; vide si la défense est « null » \\
+Garder & o / n & n si la ligne ne décrit pas une attaque exploitable \\
+« null » justifié & o / n & Pour les défenses « null » : o si l'article ne propose réellement aucune défense pour ce cas \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Les valeurs « null » ont été relues dans un second fichier, avec une colonne \texttt{null\_ok} : o si l'article ne propose réellement aucune défense pour ce cas. Trente cas tirés au hasard avec une graine fixe ont été réannotés par la même personne, sans voir la première annotation, pour mesurer l'accord intra-annotateur.
-
 \section*{C.2 Évaluation humaine des recommandations}
 \addcontentsline{toc}{section}{C.2 Évaluation humaine des recommandations}
 
-Chaque évaluateur a reçu, pour chaque recommandation, la description de l'attaque, la recommandation et la défense citée, dans un ordre aléatoire et sans indication de la configuration. Les consignes de notation étaient les suivantes.
+Chaque évaluateur a reçu, pour chaque recommandation, la description de l'attaque, la recommandation et la défense citée, dans un ordre aléatoire et sans indication de la configuration (section 4.6.5).
 
 \begin{table}[htbp]
 \centering
@@ -630,64 +272,15 @@ Chaque évaluateur a reçu, pour chaque recommandation, la description de l'atta
 Utilité (\emph{usefulness}) & 1 à 5 & La mesure est-elle utile contre cette attaque précise ? \\
 Solidité (\emph{soundness}) & 1 à 5 & La mesure est-elle techniquement correcte ? \\
 Applicabilité (\emph{actionability}) & 1 à 5 & La mesure est-elle applicable telle quelle ? \\
-Mise en œuvre (\emph{would act}) & o / n & L'évaluateur appliquerait-il cette mesure ? \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\chapter*{Annexe D — Configurations expérimentales}
+\chapter*{Annexe D — Requêtes de test}
 
-\addcontentsline{toc}{chapter}{Annexe D — Configurations expérimentales}
+\addcontentsline{toc}{chapter}{Annexe D — Requêtes de test}
 
-\markboth{Annexe D — Configurations expérimentales}{Annexe D — Configurations expérimentales}
-
-\section*{D.1 Configurations comparées pour RQ3}
-\addcontentsline{toc}{section}{D.1 Configurations comparées pour RQ3}
-
-\begin{table}[htbp]
-\centering
-\footnotesize
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Configuration} & \textbf{Récupération} & \textbf{Vérification} & \textbf{Seuils (fidélité / maillon)} & \textbf{Révisions} \\
-\midrule
-LLM seul & Non & Aucune & — & 0 \\
-Récupération sans vérification & Oui (k = 3, \ensuremath{\theta} = 0,6) & Aucune (mesurée avec la règle à étiquettes) & — & 0 \\
-Vérification lexicale & Oui & 60 \% des mots dans la défense citée & — & N = 1 \\
-Règle causale (seuils a priori) & Oui & Règle seule, maillon déduit & 0,70 / 0,50 & N = 1 \\
-Règle causale avec étiquettes (seuils a priori) & Oui & Règle, maillon donné par le modèle & 0,70 / 0,50 & N = 1 \\
-LLM juge & Oui & Mistral-7B juge chaque mesure & — & N = 1 \\
-Self-Refine & Oui & Critique libre par le même modèle (mesurée avec la règle à étiquettes) & — & N = 1 \\
-CARL (configuration retenue) & Oui & Règle avec étiquettes, citation obligatoire & 0,627 / 0,534 & N = 1 \\
-Base de référence corrigée & Oui, base révisée & Comme CARL & 0,627 / 0,534 & N = 1 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section*{D.2 Scripts du dépôt et expériences}
-\addcontentsline{toc}{section}{D.2 Scripts du dépôt et expériences}
-
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
-\toprule
-\textbf{Expérience} & \textbf{Script} & \textbf{Remarque} \\
-\midrule
-Construction de la base & \texttt{build\_knowledge.py} & Phase hors ligne sur les articles du corpus \\
-Extraction (section 4.3) & \texttt{main.py}, \texttt{evaluator.py}, \texttt{ablation\_filters.py} & Comparaison des extracteurs et contribution des filtres \\
-Revue des cas (RQ1) & \texttt{review\_cases.py} & Export, score, application de la revue, accord intra-annotateur \\
-Reclassification (RQ1) & \texttt{reclassify\_cases.py} & Noms seuls ou noms et définitions ATLAS \\
-Récupération (RQ2) & \texttt{calibrate\_retrieval.py}, \texttt{rq2\_controlled.py} & Réglages \ensuremath{\alpha} / filtre / \ensuremath{\theta} ; expérience contrôlée A, B, C, D \\
-Calibration du vérificateur & \texttt{calibrate\_causal.py} & 20 paires, indice de Youden, \emph{bootstrap} \\
-Recommandations (RQ3) & \texttt{run\_remediation.py} & Configurations de l'annexe D.1 \\
-Évaluation humaine & \texttt{human\_eval.py} & Préparation des fiches, accord, tests de Wilcoxon et de Friedman \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\section*{D.3 Requêtes de test}
-\addcontentsline{toc}{section}{D.3 Requêtes de test}
+\markboth{Annexe D — Requêtes de test}{Annexe D — Requêtes de test}
 
 Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.
 

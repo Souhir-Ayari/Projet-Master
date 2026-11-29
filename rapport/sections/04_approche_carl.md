@@ -119,11 +119,11 @@ Dans CARL, un problème est une attaque contre un LLM, et sa solution est la dé
 
 > D = {d_1, d_2, …, d_n} (3.1)
 
-La phase hors ligne transforme D en une base de m cas :
+où d_i désigne le i-ème article. La phase hors ligne transforme D en une base de m cas :
 
 > B = {c_1, c_2, …, c_m} (3.2)
 
-Dans nos expériences, n = 14 et m = 119. Chaque cas est un enregistrement :
+où c_j désigne le j-ème cas extrait des articles. Dans nos expériences, n = 14 et m = 119. Chaque cas est un enregistrement :
 
 > c = (id, a, t, μ, y, g, src, κ) (3.3)
 
@@ -237,7 +237,7 @@ Les sorties brutes de chaque passage sont enregistrées avant toute agrégation.
 
 ### 3.5.4 Validation de la technique MITRE ATLAS
 
-MITRE ATLAS compte environ 84 techniques réparties en 16 tactiques (MITRE ATLAS). Plutôt que de laisser le modèle choisir librement parmi toutes ces techniques, CARL lui présente une liste restreinte de candidats liés aux LLM : injection de *prompt* directe, indirecte et déclenchée, *jailbreak*, obfuscation de *prompt*, extraction du *prompt* système, fuite de données, empoisonnement d'un système RAG ou du contexte d'un agent, entre autres. Ce principe reprend l'idée de TechniqueRAG, appliquée ici à MITRE ATLAS. Le *prompt* rappelle aussi la différence entre des techniques voisines, par exemple entre un *jailbreak*, qui vise le modèle lui-même, et une injection de *prompt*, qui détourne une application intégrant un LLM.
+Dans sa version 5.6.0, utilisée dans ce travail, MITRE ATLAS compte 101 techniques et 69 sous-techniques, réparties en 16 tactiques [18]. Plutôt que de laisser le modèle choisir librement parmi toutes ces techniques, CARL lui présente une liste restreinte de candidats liés aux LLM : injection de *prompt* directe, indirecte et déclenchée, *jailbreak*, obfuscation de *prompt*, extraction du *prompt* système, fuite de données, empoisonnement d'un système RAG ou du contexte d'un agent, entre autres. Ce principe reprend l'idée de TechniqueRAG, appliquée ici à MITRE ATLAS. Le *prompt* rappelle aussi la différence entre des techniques voisines, par exemple entre un *jailbreak*, qui vise le modèle lui-même, et une injection de *prompt*, qui détourne une application intégrant un LLM.
 
 L'identifiant proposé par le modèle est ensuite contrôlé en deux temps :
 
@@ -254,7 +254,7 @@ Chaque cas qui possède une défense reçoit un indicateur g, appelé *score de 
 
 > g(c) = 1 / (1 + n_c) (3.4)
 
-où n_c est le nombre de produits ou de fournisseurs distincts nommés dans la défense μ du cas c.
+où n_c est le nombre de produits ou de fournisseurs distincts nommés dans la défense μ du cas c. La formule vaut 1 lorsque la défense ne nomme aucun produit, et devient d'autant plus petite que la défense en nomme.
 
 Une défense formulée uniquement en termes de mécanismes généraux obtient g = 1 ; une défense qui nomme un outil propriétaire obtient un score plus faible. Un cas dont la défense est « null » ne reçoit pas de score.
 
@@ -278,25 +278,25 @@ Lorsqu'une nouvelle attaque q = (a_q, t_q) est soumise, CARL calcule le vecteur 
 
 > cos(u, v) = (u · v) / (||u|| × ||v||) (3.5)
 
-où u · v est le produit scalaire des deux vecteurs et ||u|| la norme de u. Cette similarité vaut 1 lorsque les deux textes ont des vecteurs de même direction. Dans l'architecture complète, la technique t_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
+où u et v sont les vecteurs de deux textes, u · v leur produit scalaire et ||u|| la norme de u. Cette formule mesure la proximité de sens entre deux textes : plus la valeur est proche de 1, plus les textes sont proches. Dans l'architecture complète, la technique t_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
 
 **1. Filtre par technique.** Si t_q est connue et que la base contient au moins un cas de cette technique, seuls ces cas sont candidats ; sinon, toute la base est utilisée :
 
 > B_q = { c ∈ B : t_c = t_q } si cet ensemble n'est pas vide, et B_q = B sinon (3.6)
 
-où t_c est la technique du cas c.
+où t_c est la technique du cas c et t_q celle de la requête. Cette formule ne garde que les cas de la même technique que la requête, sauf si la base n'en contient aucun.
 
 **2. Score de similarité.** Chaque cas candidat reçoit un score égal à la similarité cosinus entre son résumé d'attaque et celui de la requête, augmentée d'un bonus α lorsque les deux techniques coïncident, et plafonnée à 1 :
 
 > s(q, c) = min(1, cos(e(a_q), e(a_c)) + α · 1[t_c = t_q]) (3.7)
 
-où a_c est le résumé d'attaque du cas c, α = 0,05 le bonus de technique et 1[t_c = t_q] vaut 1 si les deux techniques sont identiques et 0 sinon.
+où a_c est le résumé d'attaque du cas c, e(·) le vecteur d'un texte, α = 0,05 le bonus de technique et 1[t_c = t_q] vaut 1 si les deux techniques sont identiques et 0 sinon. Cette formule donne à chaque cas une note qui combine la proximité des deux attaques et l'accord de leurs techniques.
 
 **3. Sélection et seuil.** Les k = 3 cas de B_q de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil θ = 0,6 sont transmis à l'étape de proposition :
 
 > R_q = { c ∈ top_k(B_q, s) : s(q, c) ≥ θ } (3.8)
 
-où top_k(B_q, s) désigne les k cas de B_q qui ont le score s le plus élevé.
+où top_k(B_q, s) désigne les k cas de B_q qui ont le score s le plus élevé, et θ le seuil de similarité. Cette formule garde au plus k cas, et seulement ceux dont le score atteint θ.
 
 Si R_q est vide, CARL s'abstient (condition 3 de la section 3.3.1). Les trois configurations comparées à la section 4.5 se distinguent par l'usage de la technique : la *similarité seule* utilise B_q = B et α = 0 ; le *bonus de technique* utilise B_q = B et α = 0,05 ; le *filtre par technique*, retenu, utilise l'équation (3.6) et α = 0,05.
 
@@ -335,11 +335,13 @@ La vérification est le point central de l'approche. Elle n'est pas confiée à 
 
 > sim_déf(r) = max { cos(e(r), e(μ_c)) : c ∈ C(r) } (3.9)
 
+où μ_c est la défense du cas c. Cette formule mesure à quel point la mesure r reste proche de la défense dont elle s'inspire ; si plusieurs cas sont cités, le plus proche est retenu.
+
 La règle de vérification s'écrit :
 
 > V(r, R_q, h) = 1 si les conditions 1 à 6 ci-dessous sont toutes vraies, 0 sinon (3.10)
 
-où r est la mesure, ℓ(r) le maillon qu'elle prétend casser, h_ℓ(r) le texte de ce maillon dans la chaîne h, et τ_s et τ_ℓ les seuils de fidélité et de maillon. Les six conditions sont :
+où r est la mesure, ℓ(r) le maillon qu'elle prétend casser, h_ℓ(r) le texte de ce maillon dans la chaîne h, et τ_s et τ_ℓ les seuils de fidélité et de maillon. La règle accepte la mesure (V = 1) seulement si les six conditions suivantes sont toutes vraies ; une seule condition fausse suffit à la rejeter (V = 0) :
 
 1. r n'est pas vide et cite au moins un cas de R_q, directement ou par citation inférée ;
 2. au moins un cas cité a une défense non « null » (C(r) n'est pas vide) ;

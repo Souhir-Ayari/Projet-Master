@@ -151,11 +151,11 @@ Dans CARL, un problème est une attaque contre un LLM, et sa solution est la dé
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{D = \{d\_1, d\_2, \dots{}, d\_n\}}\hfill(3.1)\par\medskip
 
-La phase hors ligne transforme D en une base de m cas :
+où d\_i désigne le i-ème article. La phase hors ligne transforme D en une base de m cas :
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{B = \{c\_1, c\_2, \dots{}, c\_m\}}\hfill(3.2)\par\medskip
 
-Dans nos expériences, n = 14 et m = 119. Chaque cas est un enregistrement :
+où c\_j désigne le j-ème cas extrait des articles. Dans nos expériences, n = 14 et m = 119. Chaque cas est un enregistrement :
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{c = (id, a, t, \ensuremath{\mu}, y, g, src, \ensuremath{\kappa})}\hfill(3.3)\par\medskip
 
@@ -290,7 +290,7 @@ Les sorties brutes de chaque passage sont enregistrées avant toute agrégation.
 
 \subsection{Validation de la technique MITRE ATLAS}
 
-MITRE ATLAS compte environ 84 techniques réparties en 16 tactiques (MITRE ATLAS). Plutôt que de laisser le modèle choisir librement parmi toutes ces techniques, CARL lui présente une liste restreinte de candidats liés aux LLM : injection de \emph{prompt} directe, indirecte et déclenchée, \emph{jailbreak}, obfuscation de \emph{prompt}, extraction du \emph{prompt} système, fuite de données, empoisonnement d'un système RAG ou du contexte d'un agent, entre autres. Ce principe reprend l'idée de TechniqueRAG, appliquée ici à MITRE ATLAS. Le \emph{prompt} rappelle aussi la différence entre des techniques voisines, par exemple entre un \emph{jailbreak}, qui vise le modèle lui-même, et une injection de \emph{prompt}, qui détourne une application intégrant un LLM.
+Dans sa version 5.6.0, utilisée dans ce travail, MITRE ATLAS compte 101 techniques et 69 sous-techniques, réparties en 16 tactiques \cite{mitreatlas}. Plutôt que de laisser le modèle choisir librement parmi toutes ces techniques, CARL lui présente une liste restreinte de candidats liés aux LLM : injection de \emph{prompt} directe, indirecte et déclenchée, \emph{jailbreak}, obfuscation de \emph{prompt}, extraction du \emph{prompt} système, fuite de données, empoisonnement d'un système RAG ou du contexte d'un agent, entre autres. Ce principe reprend l'idée de TechniqueRAG, appliquée ici à MITRE ATLAS. Le \emph{prompt} rappelle aussi la différence entre des techniques voisines, par exemple entre un \emph{jailbreak}, qui vise le modèle lui-même, et une injection de \emph{prompt}, qui détourne une application intégrant un LLM.
 
 L'identifiant proposé par le modèle est ensuite contrôlé en deux temps :
 
@@ -309,7 +309,7 @@ Chaque cas qui possède une défense reçoit un indicateur g, appelé \emph{scor
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{g(c) = 1 / (1 + n\_c)}\hfill(3.4)\par\medskip
 
-où n\_c est le nombre de produits ou de fournisseurs distincts nommés dans la défense \ensuremath{\mu} du cas c.
+où n\_c est le nombre de produits ou de fournisseurs distincts nommés dans la défense \ensuremath{\mu} du cas c. La formule vaut 1 lorsque la défense ne nomme aucun produit, et devient d'autant plus petite que la défense en nomme.
 
 Une défense formulée uniquement en termes de mécanismes généraux obtient g = 1 ; une défense qui nomme un outil propriétaire obtient un score plus faible. Un cas dont la défense est « null » ne reçoit pas de score.
 
@@ -333,25 +333,25 @@ Lorsqu'une nouvelle attaque q = (a\_q, t\_q) est soumise, CARL calcule le vecteu
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{cos(u, v) = (u \textperiodcentered{} v) / (||u|| \ensuremath{\times} ||v||)}\hfill(3.5)\par\medskip
 
-où u \textperiodcentered{} v est le produit scalaire des deux vecteurs et ||u|| la norme de u. Cette similarité vaut 1 lorsque les deux textes ont des vecteurs de même direction. Dans l'architecture complète, la technique t\_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
+où u et v sont les vecteurs de deux textes, u \textperiodcentered{} v leur produit scalaire et ||u|| la norme de u. Cette formule mesure la proximité de sens entre deux textes : plus la valeur est proche de 1, plus les textes sont proches. Dans l'architecture complète, la technique t\_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
 
 \textbf{1. Filtre par technique.} Si t\_q est connue et que la base contient au moins un cas de cette technique, seuls ces cas sont candidats ; sinon, toute la base est utilisée :
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{B\_q = \{ c \ensuremath{\in} B : t\_c = t\_q \} si cet ensemble n'est pas vide, et B\_q = B sinon}\hfill(3.6)\par\medskip
 
-où t\_c est la technique du cas c.
+où t\_c est la technique du cas c et t\_q celle de la requête. Cette formule ne garde que les cas de la même technique que la requête, sauf si la base n'en contient aucun.
 
 \textbf{2. Score de similarité.} Chaque cas candidat reçoit un score égal à la similarité cosinus entre son résumé d'attaque et celui de la requête, augmentée d'un bonus \ensuremath{\alpha} lorsque les deux techniques coïncident, et plafonnée à 1 :
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{s(q, c) = min(1, cos(e(a\_q), e(a\_c)) + \ensuremath{\alpha} \textperiodcentered{} 1[t\_c = t\_q])}\hfill(3.7)\par\medskip
 
-où a\_c est le résumé d'attaque du cas c, \ensuremath{\alpha} = 0,05 le bonus de technique et 1[t\_c = t\_q] vaut 1 si les deux techniques sont identiques et 0 sinon.
+où a\_c est le résumé d'attaque du cas c, e(\textperiodcentered{}) le vecteur d'un texte, \ensuremath{\alpha} = 0,05 le bonus de technique et 1[t\_c = t\_q] vaut 1 si les deux techniques sont identiques et 0 sinon. Cette formule donne à chaque cas une note qui combine la proximité des deux attaques et l'accord de leurs techniques.
 
 \textbf{3. Sélection et seuil.} Les k = 3 cas de B\_q de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil \ensuremath{\theta} = 0,6 sont transmis à l'étape de proposition :
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{R\_q = \{ c \ensuremath{\in} top\_k(B\_q, s) : s(q, c) \ensuremath{\geq} \ensuremath{\theta} \}}\hfill(3.8)\par\medskip
 
-où top\_k(B\_q, s) désigne les k cas de B\_q qui ont le score s le plus élevé.
+où top\_k(B\_q, s) désigne les k cas de B\_q qui ont le score s le plus élevé, et \ensuremath{\theta} le seuil de similarité. Cette formule garde au plus k cas, et seulement ceux dont le score atteint \ensuremath{\theta}.
 
 Si R\_q est vide, CARL s'abstient (condition 3 de la section 3.3.1). Les trois configurations comparées à la section 4.5 se distinguent par l'usage de la technique : la \emph{similarité seule} utilise B\_q = B et \ensuremath{\alpha} = 0 ; le \emph{bonus de technique} utilise B\_q = B et \ensuremath{\alpha} = 0,05 ; le \emph{filtre par technique}, retenu, utilise l'équation (3.6) et \ensuremath{\alpha} = 0,05.
 
@@ -394,11 +394,13 @@ La vérification est le point central de l'approche. Elle n'est pas confiée à 
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{sim\_déf(r) = max \{ cos(e(r), e(\ensuremath{\mu}\_c)) : c \ensuremath{\in} C(r) \}}\hfill(3.9)\par\medskip
 
+où \ensuremath{\mu}\_c est la défense du cas c. Cette formule mesure à quel point la mesure r reste proche de la défense dont elle s'inspire ; si plusieurs cas sont cités, le plus proche est retenu.
+
 La règle de vérification s'écrit :
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{V(r, R\_q, h) = 1 si les conditions 1 à 6 ci-dessous sont toutes vraies, 0 sinon}\hfill(3.10)\par\medskip
 
-où r est la mesure, \ensuremath{\ell}(r) le maillon qu'elle prétend casser, h\_\ensuremath{\ell}(r) le texte de ce maillon dans la chaîne h, et \ensuremath{\tau}\_s et \ensuremath{\tau}\_\ensuremath{\ell} les seuils de fidélité et de maillon. Les six conditions sont :
+où r est la mesure, \ensuremath{\ell}(r) le maillon qu'elle prétend casser, h\_\ensuremath{\ell}(r) le texte de ce maillon dans la chaîne h, et \ensuremath{\tau}\_s et \ensuremath{\tau}\_\ensuremath{\ell} les seuils de fidélité et de maillon. La règle accepte la mesure (V = 1) seulement si les six conditions suivantes sont toutes vraies ; une seule condition fausse suffit à la rejeter (V = 0) :
 
 \begin{enumerate}
 \item r n'est pas vide et cite au moins un cas de R\_q, directement ou par citation inférée ;

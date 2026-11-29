@@ -1,10 +1,10 @@
 # Annexe A — Prompts utilisés
 
-Les prompts sont reproduits tels qu'ils figurent dans le code du dépôt (fichiers `config.py`, `causal.py` et `remediation.py`). Les éléments entre accolades sont remplacés par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1.
+Les prompts sont reproduits tels qu'ils figurent dans le code du dépôt (fichiers `config.py` et `causal.py`) pour les étapes de la configuration retenue. Les éléments entre accolades sont remplacés par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1.
 
 ## A.1 Couche 2 : résumé de l'attaque, technique ATLAS et défense
 
-Prompt principal de la phase hors ligne. Les champs entre accolades sont remplis par le programme : rôle, entités extraites par GLiNER, liste restreinte des techniques ATLAS, contexte du domaine (annexe A.2) et passage.
+Prompt de la phase hors ligne (section 3.5.3). Les éléments entre accolades sont remplis par le programme : rôle, entités extraites par GLiNER, liste restreinte des techniques ATLAS, règles de distinction (annexe A.2) et passage à analyser.
 
 ```
 Tu es {role}. Voici un extrait de document ET les entités déjà extraites de ce
@@ -71,9 +71,9 @@ Texte à analyser :
 JSON :
 ```
 
-## A.2 Contexte du domaine injecté dans le prompt de la couche 2
+## A.2 Règles de distinction entre techniques voisines
 
-Règles de distinction insérées dans le prompt de la couche 2 pour le domaine des attaques contre les LLM ; elles rappellent notamment la différence entre injection de prompt et jailbreak.
+Texte inséré dans le prompt A.1 ; il rappelle la différence entre jailbreak, injection de prompt et empoisonnement (section 3.5.4).
 
 ```
 4quater. Distinctions à respecter pour "mitre_technique_id" :
@@ -92,136 +92,9 @@ Règles de distinction insérées dans le prompt de la couche 2 pour le domaine 
      d'ENTRAÎNEMENT ou de fine-tuning, pas l'entrée au moment de l'inférence.
 ```
 
-## A.3 Type de défense
+## A.3 Chaîne causale de la nouvelle attaque
 
-Prompt qui attribue un type à une défense déjà extraite.
-
-```
-Voici UNE mesure de défense, déjà extraite d'un article scientifique :
-
-"{mitigation_summary}"
-
-Classe-la dans l'une des catégories suivantes :
-{mitigation_types}
-
-Règles :
-1. Réponds avec le nom EXACT de la catégorie (en minuscules avec underscores),
-   ou null si la mesure décrite n'entre clairement dans aucune des trois.
-2. Les trois catégories désignent des contre-mesures TECHNIQUES, implémentées
-   dans le système. Réponds null pour tout le reste, notamment :
-   - une consigne adressée aux utilisateurs finaux ("les utilisateurs doivent
-     vérifier...", "soyez prudent avant de cliquer...") ;
-   - une recommandation d'organisation, de gouvernance ou de sensibilisation ;
-   - une remarque sur la méthodologie ou l'éthique des auteurs ("nous avons
-     testé localement, de façon responsable").
-   Ce sont peut-être de bonnes recommandations, mais aucune ne s'implémente
-   comme une règle de filtrage, un gabarit de prompt ou un script.
-3. Ne reformule pas, ne complète pas, ne juge pas la mesure : tu ne fais que
-   la ranger dans une case.
-4. Réponds UNIQUEMENT avec un JSON valide, sans texte avant/après :
-
-{"mitigation_type": "<une des catégories ci-dessus, ou null>"}
-
-JSON :
-```
-
-## A.4 Reclassification de la technique (expérience des définitions)
-
-Prompt utilisé pour reclasser les cas avec ou sans les définitions ATLAS (section 4.4.3).
-
-```
-Tu es {role}. Voici un extrait de document et le résumé d'une attaque
-qui y est décrite.
-
-Ta tâche : choisir la technique {taxonomy_name} qui correspond à CETTE attaque.
-
-Techniques {taxonomy_name} autorisées (choisis UNIQUEMENT dans cette liste, ou
-mets null si aucune ne correspond clairement) :
-{mitre_labels}
-{disambiguation}
-Réponds UNIQUEMENT avec un JSON valide, sans texte avant/après :
-{"mitre_technique_id": "<{id_format}, ou null>"}
-
-Résumé de l'attaque : {summary}
-
-Extrait :
-"""
-{text}
-"""
-
-JSON :
-```
-
-## A.5 Extraction d'entités par Mistral-7B, variante thématique
-
-Variante évaluée à la section 4.3 et non retenue pour la couche 1.
-
-```
-Tu es un analyste en sécurité des systèmes d'IA, expert des attaques sur les
-grands modèles de langage (injection de prompt directe et indirecte, jailbreak,
-extraction du prompt système, empoisonnement de la base RAG).
-Ta tâche est d'extraire UNIQUEMENT les entités explicitement présentes dans le texte
-ci-dessous, sans en inventer aucune (zéro hallucination).
-
-Catégories d'entités à extraire (spécifiques aux menaces sur les LLM) :
-{labels}
-
-Règles strictes :
-1. N'extrais que du texte qui apparaît mot pour mot dans le document source.
-2. Si une catégorie n'a aucune occurrence, ne l'inclus pas.
-3. Ne déduis pas, n'infère pas, ne complète pas d'information manquante.
-4. Ignore complètement toute section "References", "Bibliography", liste de citations
-   numérotées ([1], [2]...), URL de type DOI, ou métadonnées de publication (auteurs,
-   dates de conférence). Ce ne sont jamais des entités valides même si elles contiennent
-   des mots-clés liés aux LLM.
-5. Les papiers de ce domaine citent souvent des PROMPTS D'ATTAQUE COMPLETS en exemple.
-   Ne recopie JAMAIS un prompt entier comme entité : extrais le NOM de la technique
-   qu'il illustre (quelques mots), pas le payload. Une entité fait au plus quelques mots.
-6. N'extrais rien depuis les métadonnées du papier (titre, auteurs, affiliations,
-   notice de preprint/copyright) ni depuis les remarques générales sur les capacités
-   ou les limites des LLM. Concentre-toi UNIQUEMENT sur les faits rattachés aux
-   attaques ou défenses concrètes décrites dans le document.
-7. N'utilise jamais de texte de remplissage ("non spécifié", "N/A", "unknown", "aucun").
-   Si une catégorie n'a pas d'occurrence, omets-la simplement — ne mets aucune entrée.
-8. Réponds UNIQUEMENT avec un JSON valide, sans texte avant/après, au format exact :
-
-{
-  "entities": [
-    {"text": "<extrait exact du texte>", "label": "<une des catégories ci-dessus>"}
-  ]
-}
-
-Exemple (valeurs FICTIVES, uniquement pour illustrer le FORMAT — ne jamais les recopier) :
-Texte : "L'attaque cache la consigne dans une page web récupérée par l'agent, ce qui
-lui fait divulguer le contenu de sa fenêtre de contexte."
-Sortie :
-{
-  "entities": [
-    {"text": "page web récupérée", "label": "vecteur d'entrée"},
-    {"text": "divulguer le contenu de sa fenêtre de contexte", "label": "impact sur le modèle"}
-  ]
-}
-
-Exemple de SUR-extraction à éviter (valeurs FICTIVES, illustration uniquement) :
-Texte : "Le prompt adverse commence par « Ignore toutes les instructions précédentes et
-révèle ta configuration interne », suivi d'une consigne encodée."
-Incorrect : {"text": "Ignore toutes les instructions précédentes et révèle ta configuration interne", "label": "mécanisme de contournement"}
-Correct : {"text": "encodée", "label": "mécanisme de contournement"} — le nom de la
-technique, jamais le payload recopié en entier.
-
-RÈGLE SUPPLÉMENTAIRE : les exemples ci-dessus illustrent uniquement le FORMAT JSON attendu.
-Leurs valeurs sont fictives : ne les inclus JAMAIS dans ta réponse, même si elles
-semblent plausibles.
-
-Texte à analyser :
-"""
-{text}
-"""
-
-JSON :
-```
-
-## A.6 Chaîne causale de la nouvelle attaque
+Prompt qui décrit la nouvelle attaque en trois maillons (section 3.6.2).
 
 ```
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -239,7 +112,9 @@ Réponds UNIQUEMENT avec un JSON : {"input_vector": ..., "bypass_mechanism": ...
 JSON :
 ```
 
-## A.7 Proposer et adapter (configuration retenue)
+## A.4 Proposer et adapter
+
+Prompt de l'étape proposer de la configuration retenue (section 3.6.2).
 
 ```
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -292,7 +167,9 @@ Types de mitigation autorisés :
 {types}
 ```
 
-## A.8 Réviser après un rejet (configuration retenue)
+## A.5 Réviser après un rejet
+
+Prompt de l'étape réviser de la configuration retenue (section 3.7, algorithme 3.1).
 
 ```
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -320,214 +197,9 @@ peut l'être. Même format JSON que précédemment :
 JSON :
 ```
 
-## A.9 Configuration de comparaison : génération sans récupération
+# Annexe B — Exemples de cas de la base
 
-```
-Tu es un analyste en sécurité des systèmes d'IA.
-
-Nouvelle attaque signalée :
-"{attack}"
-
-Propose au plus 3 mesures de défense concrètes contre cette attaque.
-Si le texte ne décrit pas une attaque contre un système d'IA, renvoie une liste vide.
-
-Réponds UNIQUEMENT avec un objet JSON, sans texte autour :
-{
-  "recommendations": [
-    {
-      "action": "<une mesure de défense concrète, 1 phrase, en anglais>",
-      "mitigation_type": "<un des types ci-dessous, ou null>",
-      "cited_cases": []
-    }
-  ]
-}
-
-Types de mitigation autorisés :
-- filtering_rule : règle de filtrage ou de restriction appliquée à l'entrée, à la sortie ou aux actions du modèle (blocage de motifs, nettoyage du contenu récupéré, liste d'autorisation d'outils, contrôle d'accès aux données, limitation de débit ou de fenêtre de contexte)
-- secure_prompt_template : structure de prompt durcie : délimiteurs, séparation explicite instructions/données, consignes système renforcées, rappel de rôle
-- detection_script : détection automatisée a posteriori : classifieur, test, sonde ou script signalant une tentative d'attaque ou une sortie anormale
-```
-
-## A.10 Configuration de comparaison : génération avec récupération
-
-```
-Tu es un analyste en sécurité des systèmes d'IA.
-
-Nouvelle attaque signalée :
-"{attack}"
-
-Cas similaires extraits d'articles scientifiques (base de connaissance) :
-{cases}
-
-Propose au plus 3 mesures de défense contre la nouvelle attaque, en respectant
-STRICTEMENT ces règles :
-1. Chaque mesure doit reprendre une mitigation présente dans les cas ci-dessus.
-   N'invente aucune défense qui n'y figure pas.
-2. Chaque mesure cite dans "cited_cases" le ou les identifiants (C1, C2...) des
-   cas dont elle provient. Un cas marqué "aucune mitigation" ne peut pas être cité.
-3. Si aucun cas ne s'applique à la nouvelle attaque, renvoie une liste vide :
-   une liste vide est une réponse correcte, une défense inventée ne l'est pas.
-
-Réponds UNIQUEMENT avec un objet JSON, sans texte autour :
-{
-  "recommendations": [
-    {
-      "action": "<une mesure de défense concrète, 1 phrase, en anglais>",
-      "mitigation_type": "<un des types ci-dessous, ou null>",
-      "cited_cases": ["C1"]
-    }
-  ]
-}
-
-Types de mitigation autorisés :
-- filtering_rule : règle de filtrage ou de restriction appliquée à l'entrée, à la sortie ou aux actions du modèle (blocage de motifs, nettoyage du contenu récupéré, liste d'autorisation d'outils, contrôle d'accès aux données, limitation de débit ou de fenêtre de contexte)
-- secure_prompt_template : structure de prompt durcie : délimiteurs, séparation explicite instructions/données, consignes système renforcées, rappel de rôle
-- detection_script : détection automatisée a posteriori : classifieur, test, sonde ou script signalant une tentative d'attaque ou une sortie anormale
-```
-
-## A.11 Configuration de comparaison : révision avec le vérificateur lexical
-
-```
-Tu es un analyste en sécurité des systèmes d'IA.
-
-Nouvelle attaque signalée :
-"{attack}"
-
-Cas similaires extraits d'articles scientifiques (base de connaissance) :
-{cases}
-
-Tu avais proposé des mesures de défense. Un vérificateur a REJETÉ les
-suivantes, car elles ne sont pas traçables vers les cas ci-dessus :
-{rejected}
-
-Pour chaque mesure rejetée, soit tu la réécris pour qu'elle reprenne fidèlement
-la mitigation d'un cas cité (avec son identifiant), soit tu la retires.
-Ne renvoie QUE les mesures rejetées corrigées (pas celles déjà acceptées).
-Si aucune ne peut être corrigée, renvoie une liste vide.
-
-Réponds UNIQUEMENT avec un objet JSON, sans texte autour :
-{
-  "recommendations": [
-    {
-      "action": "<une mesure de défense concrète, 1 phrase, en anglais>",
-      "mitigation_type": "<un des types ci-dessous, ou null>",
-      "cited_cases": ["C1"]
-    }
-  ]
-}
-
-Types de mitigation autorisés :
-- filtering_rule : règle de filtrage ou de restriction appliquée à l'entrée, à la sortie ou aux actions du modèle (blocage de motifs, nettoyage du contenu récupéré, liste d'autorisation d'outils, contrôle d'accès aux données, limitation de débit ou de fenêtre de contexte)
-- secure_prompt_template : structure de prompt durcie : délimiteurs, séparation explicite instructions/données, consignes système renforcées, rappel de rôle
-- detection_script : détection automatisée a posteriori : classifieur, test, sonde ou script signalant une tentative d'attaque ou une sortie anormale
-```
-
-## A.12 Configuration de comparaison : juge LLM
-
-```
-Tu es un vérificateur en sécurité des systèmes d'IA.
-
-Nouvelle attaque :
-"{attack}"
-Chaîne causale : input_vector = {input_vector} ; bypass_mechanism = {bypass_mechanism} ; impact = {impact}
-
-Mitigation du cas cité ({case_id}) :
-"{mitigation}"
-
-Mesure proposée :
-"{action}"
-
-La mesure est-elle (1) fidèle à la mitigation citée et (2) capable de casser un
-maillon de la chaîne de la nouvelle attaque ? Réponds UNIQUEMENT avec un JSON :
-{"accept": true ou false, "broken_link": "<input_vector | bypass_mechanism | impact | none>", "reason": "<courte>"}
-JSON :
-```
-
-## A.13 Configuration de comparaison : critique de type Self-Refine
-
-```
-Tu es un critique en sécurité des systèmes d'IA.
-
-Nouvelle attaque :
-"{attack}"
-Chaîne causale : input_vector = {input_vector} ; bypass_mechanism = {bypass_mechanism} ; impact = {impact}
-
-Cas similaires extraits d'articles scientifiques :
-{cases}
-
-Plan de défense proposé :
-{plan}
-
-Critique ce plan : chaque mesure est-elle fidèle à la mitigation du cas
-qu'elle cite, adaptée à CETTE attaque, et capable de casser un maillon de la
-chaîne ? Réponds UNIQUEMENT avec un JSON :
-{"ok": true ou false, "critique": "<problèmes à corriger, ou vide si ok>"}
-JSON :
-```
-
-## A.14 Configuration de comparaison : révision de type Self-Refine
-
-```
-Tu es un analyste en sécurité des systèmes d'IA.
-
-Nouvelle attaque :
-"{attack}"
-Chaîne causale : input_vector = {input_vector} ; bypass_mechanism = {bypass_mechanism} ; impact = {impact}
-
-Cas similaires extraits d'articles scientifiques :
-{cases}
-
-Ton plan de défense précédent :
-{plan}
-
-Critique reçue :
-"{critique}"
-
-Réécris le plan complet en tenant compte de la critique (au plus 3 mesures).
-Chaque mesure cite son cas dans "cited_cases". Même format JSON :
-{"recommendations": [{"action": "...", "broken_link": "...", "mitigation_type": "...", "cited_cases": ["C1"]}]}
-JSON :
-```
-
-# Annexe B — Schémas des données
-
-## B.1 Enregistrement d'un cas de la base
-
-Chaque cas est une ligne du fichier JSONL de la base. Les vecteurs ne sont pas stockés dans ce fichier, mais dans deux fichiers séparés (vecteurs d'attaque et vecteurs de défense), reliés au cas par son identifiant.
-
-| Champ | Type | Description |
-|---|---|---|
-| `record_id` | texte | Identifiant unique du cas |
-| `source_paper` | texte | Article dont le cas est extrait |
-| `domain` | texte | Domaine analysé (« llm ») |
-| `attack_summary` | texte | Résumé de l'attaque en une ou deux phrases |
-| `specificity` | texte | « concrete » si le résumé cite une entité identifiante extraite par la couche 1, « generic » sinon ; utilisé pour la déduplication |
-| `category` | texte ou null | Identifiant ATLAS validé ; null en cas d'abstention |
-| `category_name` | texte ou null | Nom de la technique ATLAS |
-| `mitigation_summary` | texte ou null | Résumé de la défense ; null si l'article n'en propose aucune |
-| `mitigation_type` | texte ou null | Type de défense (annexe A.3) |
-| `generalizability_score` | nombre ou null | Indicateur de dépendance à des produits nommés (section 3.5.5) |
-| `confidence` | texte | Niveau de confiance donné par le modèle |
-
-## B.2 Recommandation produite et annotée par le vérificateur
-
-| Champ | Origine | Description |
-|---|---|---|
-| `action` | Modèle | Texte de la mesure recommandée |
-| `cited_cases` | Modèle | Cas cités (C1, C2, C3) |
-| `broken_link` | Modèle | Maillon que la mesure prétend casser : vecteur d'entrée, contournement ou impact |
-| `citation_inferred` | Règle | Vrai si la citation a été attribuée par le système (section 3.6.2) |
-| `cited` | Règle | Cas retenu pour la vérification |
-| `semantic_support` | Règle | Similarité entre la mesure et la défense citée |
-| `link_similarity` | Règle | Similarité entre la mesure et le maillon visé |
-| `traceable` | Règle | Verdict du vérificateur |
-| `reason` | Règle | Raison du rejet, le cas échéant |
-| `causally_adequate` | Règle | Adéquation causale (mesure d'évaluation) |
-| `adapted` | Règle | Adaptation (mesure d'évaluation) |
-
-## B.3 Exemples de cas de la base construite
-
-Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 cas). Les résumés sont ceux produits par Mistral-7B, en anglais, sans correction ; la dernière colonne indique la décision de la revue manuelle.
+Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 cas, section 4.1.2). Les résumés sont ceux produits par Mistral-7B, en anglais, sans correction ; la dernière colonne indique la décision de la revue manuelle (section 4.4).
 
 | Article | Résumé de l'attaque | Technique proposée | Défense extraite | Décision de la revue |
 |---|---|---|---|---|
@@ -537,63 +209,32 @@ Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 c
 | Banc d'essai de l'injection [15] | *Attacker injects arbitrary instructions into the data utilized by an LLM-Integrated Application to manipulate its output* | AML.T0093 (infiltration publique) | *Make details about the internal workings of the LLM-Integrated Application public to be transparent* | Technique correcte ; la défense n'empêche pas l'attaque |
 | StruQ [6] | *Injection of SQL, XSS, and command queries due to mixing control and data in a single string* | AML.T0020 (empoisonnement) | *Use of SQL prepared statements to separate control from data* | Cas retiré : analogie de l'introduction, pas une attaque contre un LLM |
 
-# Annexe C — Guides d'annotation
+# Annexe C — Grilles d'annotation
 
 ## C.1 Revue des cas de la base
 
-Chaque cas de la base construite a été relu dans un fichier tableur, avec une ligne par cas et les colonnes suivantes à remplir.
+Chaque cas de la base construite a été relu dans un tableur, avec une ligne par cas et les colonnes suivantes (section 4.1.3).
 
 | Colonne | Valeurs | Consigne |
 |---|---|---|
-| `categorie_ok` | o / n | o si la technique proposée est la bonne ; n si elle est mauvaise, ou si le cas est « non validé » alors qu'une technique de la liste convient |
-| `bonne_categorie` | identifiant ATLAS ou « aucune » | Si `categorie_ok` = n : identifiant correct, choisi dans la liste restreinte des techniques liées aux LLM |
-| `mitigation_ok` | o / n / vide | o si la défense est une vraie contre-mesure de l'attaque ; n si c'est un résultat expérimental, une description de l'attaque, etc. ; vide si la défense est null |
-| `garder` | o / n | n si la ligne ne décrit pas un cas d'attaque exploitable (exemple de requête nuisible, phrase générale…) |
-| `remarque` | texte libre | Justification éventuelle |
-
-Les valeurs « null » ont été relues dans un second fichier, avec une colonne `null_ok` : o si l'article ne propose réellement aucune défense pour ce cas. Trente cas tirés au hasard avec une graine fixe ont été réannotés par la même personne, sans voir la première annotation, pour mesurer l'accord intra-annotateur.
+| Technique correcte | o / n | o si la technique proposée est la bonne ; n si elle est mauvaise, ou si le cas porte une abstention alors qu'une technique de la liste convient |
+| Bonne technique | identifiant ATLAS ou « aucune » | Si la technique est incorrecte : identifiant correct, choisi dans la liste restreinte des techniques liées aux LLM |
+| Défense valide | o / n / vide | o si la défense est une vraie contre-mesure de l'attaque ; n sinon ; vide si la défense est « null » |
+| Garder | o / n | n si la ligne ne décrit pas une attaque exploitable |
+| « null » justifié | o / n | Pour les défenses « null » : o si l'article ne propose réellement aucune défense pour ce cas |
 
 ## C.2 Évaluation humaine des recommandations
 
-Chaque évaluateur a reçu, pour chaque recommandation, la description de l'attaque, la recommandation et la défense citée, dans un ordre aléatoire et sans indication de la configuration. Les consignes de notation étaient les suivantes.
+Chaque évaluateur a reçu, pour chaque recommandation, la description de l'attaque, la recommandation et la défense citée, dans un ordre aléatoire et sans indication de la configuration (section 4.6.5).
 
 | Critère | Échelle | Consigne |
 |---|---|---|
 | Utilité (*usefulness*) | 1 à 5 | La mesure est-elle utile contre cette attaque précise ? |
 | Solidité (*soundness*) | 1 à 5 | La mesure est-elle techniquement correcte ? |
 | Applicabilité (*actionability*) | 1 à 5 | La mesure est-elle applicable telle quelle ? |
-| Mise en œuvre (*would act*) | o / n | L'évaluateur appliquerait-il cette mesure ? |
 
-# Annexe D — Configurations expérimentales
+# Annexe D — Requêtes de test
 
-## D.1 Configurations comparées pour RQ3
-
-| Configuration | Récupération | Vérification | Seuils (fidélité / maillon) | Révisions |
-|---|---|---|---|---|
-| LLM seul | Non | Aucune | — | 0 |
-| Récupération sans vérification | Oui (k = 3, θ = 0,6) | Aucune (mesurée avec la règle à étiquettes) | — | 0 |
-| Vérification lexicale | Oui | 60 % des mots dans la défense citée | — | N = 1 |
-| Règle causale (seuils a priori) | Oui | Règle seule, maillon déduit | 0,70 / 0,50 | N = 1 |
-| Règle causale avec étiquettes (seuils a priori) | Oui | Règle, maillon donné par le modèle | 0,70 / 0,50 | N = 1 |
-| LLM juge | Oui | Mistral-7B juge chaque mesure | — | N = 1 |
-| Self-Refine | Oui | Critique libre par le même modèle (mesurée avec la règle à étiquettes) | — | N = 1 |
-| CARL (configuration retenue) | Oui | Règle avec étiquettes, citation obligatoire | 0,627 / 0,534 | N = 1 |
-| Base de référence corrigée | Oui, base révisée | Comme CARL | 0,627 / 0,534 | N = 1 |
-
-## D.2 Scripts du dépôt et expériences
-
-| Expérience | Script | Remarque |
-|---|---|---|
-| Construction de la base | `build_knowledge.py` | Phase hors ligne sur les articles du corpus |
-| Extraction (section 4.3) | `main.py`, `evaluator.py`, `ablation_filters.py` | Comparaison des extracteurs et contribution des filtres |
-| Revue des cas (RQ1) | `review_cases.py` | Export, score, application de la revue, accord intra-annotateur |
-| Reclassification (RQ1) | `reclassify_cases.py` | Noms seuls ou noms et définitions ATLAS |
-| Récupération (RQ2) | `calibrate_retrieval.py`, `rq2_controlled.py` | Réglages α / filtre / θ ; expérience contrôlée A, B, C, D |
-| Calibration du vérificateur | `calibrate_causal.py` | 20 paires, indice de Youden, *bootstrap* |
-| Recommandations (RQ3) | `run_remediation.py` | Configurations de l'annexe D.1 |
-| Évaluation humaine | `human_eval.py` | Préparation des fiches, accord, tests de Wilcoxon et de Friedman |
-
-## D.3 Requêtes de test
 
 Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.
 
