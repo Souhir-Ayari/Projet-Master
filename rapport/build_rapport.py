@@ -28,8 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 GARDE = {
     "parcours": "Smart Systems & IoT",
-    "sujet": "Nexus Intel : De la Publication à la Protection — Synthèse Automatisée "
-             "des Défenses contre les Menaces Émergentes sur les LLM",
+    "sujet": "CARL : Recommandation de défenses contre les attaques visant les LLM "
+             "par raisonnement à partir de cas et analyse de la propagation des erreurs",
     "auteur": "Souhir AYARI",
     "sigle": "LARIA",
     "encadrant": "Dr Amal TARIFA, Maître Assistante",
@@ -325,9 +325,30 @@ def add_table(doc, block):
 
 def add_markdown(doc, path, body, first):
     with open(path, encoding="utf-8") as f:
-        blocks = [b.strip() for b in f.read().split("\n\n") if b.strip()]
+        text = f.read()
+    codes = []  # blocs ``` (prompts en annexe) : rendus ligne par ligne, sans mise en forme Markdown
+
+    def keep_code(m):
+        codes.append(m.group(1))
+        return f"\n\n@@CODE{len(codes) - 1}@@\n\n"
+    text = re.sub(r"```\n(.*?)\n```", keep_code, text, flags=re.S)
+    blocks = [b.strip() for b in text.split("\n\n") if b.strip()]
     base = os.path.dirname(path)
     for block in blocks:
+        if re.fullmatch(r"@@CODE\d+@@", block):
+            for line in codes[int(block[6:-2])].splitlines():
+                p = doc.add_paragraph(style=body)
+                p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                p.paragraph_format.first_line_indent = Cm(0)
+                p.paragraph_format.left_indent = Cm(0.5 + 0.2 * (len(line) - len(line.lstrip())))
+                p.paragraph_format.space_after = Pt(0)
+                p.paragraph_format.space_before = Pt(0)
+                p.paragraph_format.line_spacing = 1.0
+                run = p.add_run(line.strip() or " ")
+                run.font.size = Pt(10)
+                run.font.name = FONT
+            doc.add_paragraph(style=body).paragraph_format.space_after = Pt(0)
+            continue
         if block.startswith("# "):
             title = block[2:].strip()
             if title.startswith("Introduction générale"):

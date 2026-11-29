@@ -13,7 +13,6 @@ LARIA : unité de recherche de l'ENSI au sein de laquelle ce mémoire a été r�
 LLM : *Large Language Model*, grand modèle de langage
 LVD : *LLM Vulnerability Database*, base de vulnérabilités des LLM introduite avec ATAG
 NER : *Named Entity Recognition*, reconnaissance d'entités nommées : repérer dans un texte les segments qui appartiennent à des catégories données
-Nexus Intel : nom du projet présenté dans ce mémoire (de la publication à la protection) ; l'approche proposée et implémentée s'appelle CARL
 OS : Objectif spécifique
 RAG : *Retrieval-Augmented Generation*, génération augmentée par la recherche : le modèle répond à partir de documents retrouvés plutôt que de sa seule mémoire
 RQ : *Research Question*, question de recherche

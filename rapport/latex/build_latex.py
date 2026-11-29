@@ -109,11 +109,44 @@ def caption_text(block):
     return inline(inner)
 
 
+def code_block(text):
+    """Bloc ``` (prompts en annexe) : lignes conservées, retrait reproduit, police du texte."""
+    paras, cur = [], []
+    for line in text.splitlines():
+        if not line.strip():
+            if cur:
+                paras.append(cur)
+                cur = []
+            continue
+        indent = len(line) - len(line.lstrip())
+        cur.append((r"\hspace*{%.1fem}" % (indent * 0.5) if indent else "") + escape(line.strip()))
+    if cur:
+        paras.append(cur)
+    body = "\n\\par\\smallskip\n".join("\\\\\n".join(p) for p in paras)
+    return r"{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em" + "\n" + body + "\n" + r"\par}"
+
+
 def convert(md, english=False):
+    codes = []
+
+    def keep_code(m):
+        codes.append(m.group(1))
+        return f"\n\n@@CODE{len(codes) - 1}@@\n\n"
+    md = re.sub(r"```\n(.*?)\n```", keep_code, md, flags=re.S)
     blocks = [b.strip() for b in md.split("\n\n") if b.strip()]
     out, pending_table_caption, i = [], None, 0
     while i < len(blocks):
         b = blocks[i]
+        if re.fullmatch(r"@@CODE\d+@@", b):
+            out.append(code_block(codes[int(b[6:-2])]))
+            i += 1
+            continue
+        if b.startswith(("## ", "### ")) and re.match(r"^#+ [A-Z]\.\d", b):
+            level = "section" if b.startswith("## ") else "subsection"
+            title = inline(b.split(" ", 1)[1].strip())
+            out.append(r"\%s*{%s}" % (level, title) + "\n" + r"\addcontentsline{toc}{%s}{%s}" % (level, title))
+            i += 1
+            continue
         if b.startswith("# "):
             title = b[2:].strip()
             m = re.match(r"Chapitre \d+ — (.+)", title)
