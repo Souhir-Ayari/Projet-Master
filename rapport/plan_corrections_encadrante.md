@@ -38,12 +38,12 @@ L'encadrante écrit « LaTeX est beaucoup meilleur ! ». À trancher avant tout 
 - Annoncer les contributions.
 - Paragraphe « Organisation du mémoire » (une phrase par chapitre, renvoi aux RQ).
 
-## Étape 5 — Chapitre 5 ◐ (rédigée, en attente de validation)
+## Étape 5 — Chapitre 5 ☑
 - §5.3 renommée « Évaluation préliminaire : extraction des entités » (ou fondue dans le protocole).
 - Raccourcir le titre de §5.6 (problème d'affichage dans la table des matières).
 - Renvois RQ1–RQ3 cohérents avec le nouveau §1.3.
 
-## Étape 6 — Figures (de 2 à environ 10) ☐
+## Étape 6 — Figures (de 2 à 13) ◐ (insérées, en attente de validation)
 Priorité 1 :
 1. Propagation des erreurs (diagramme en cascade ou Sankey) — chapitre 5 ou 6.
 2. Résultats de classification (matrice de confusion si les données le permettent, sinon barres validité/exactitude).

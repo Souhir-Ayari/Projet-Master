@@ -117,7 +117,7 @@ def fig_ch1_fosse():
         fc=BLUE_L, ec=BLUE, fs=11)
     box(ax, 9.1, 1.2, 2.8, 2.4, "Analyste face à\nune nouvelle attaque\n\nbesoin d'une défense\nprécise, contextualisée\net vérifiable",
         fc=ORANGE_L, ec=ORANGE, fs=11)
-    ax.text(6.0, 4.45, "Le fossé entre publication et protection", ha="center", fontsize=13, fontweight="bold")
+    ax.text(6.0, 4.45, "De la publication à la protection : les difficultés à surmonter", ha="center", fontsize=13, fontweight="bold")
     obstacles = ["D1 — Extraire des connaissances fiables d'articles hétérogènes",
                  "D2 — Ancrer chaque attaque dans une taxonomie adaptée",
                  "D3 — Décrire l'attaque avec une granularité suffisante",
@@ -130,7 +130,7 @@ def fig_ch1_fosse():
             va="center", fontsize=10, color=RED)
     arrow(ax, 2.95, 2.4, 3.3, 2.4, color=INK2)
     arrow(ax, 8.7, 2.4, 9.05, 2.4, color=INK2)
-    save(fig, "fig1_1_fosse_publication_protection.png")
+    save(fig, "fig1_1_publication_protection.png")
 
 
 def fig_ch3_positionnement():
@@ -244,14 +244,14 @@ def fig_confusion(csv_path):
     for s in ax.spines.values():
         s.set_visible(False)
     ax.tick_params(length=0)
-    save(fig, "fig5_6_matrice_confusion.png")
+    save(fig, "fig5_2_matrice_confusion.png")
 
 
 if __name__ == "__main__":
     fig_ch1_fosse()
     fig_ch2_cti()
     fig_ch2_etapes()
-    fig_ch3_positionnement()
+    # fig_ch3_positionnement()  (non retenue)
     fig_exemple_base64()
     if len(sys.argv) > 1:
         fig_confusion(sys.argv[1])

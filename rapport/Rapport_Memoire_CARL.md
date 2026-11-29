@@ -146,12 +146,17 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
 
 ---
 
+- Figure 1.1 — De la publication à la protection : les difficultés à surmonter
+- Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après Cheng et al., 2025 ; Alam et al., 2023 ; Mitra et al., 2025)
+- Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après Lekssays et al., 2025 ; Gandhi et al., 2025 ; Madaan et al., 2023)
 - Figure 4.1 — Pipeline global de CARL : de chaque limite de l'état de l'art à l'étape qui y répond
 - Figure 4.2 — Architecture de CARL : construction hors ligne, recommandation en ligne et services partagés
 - Figure 5.1 — Précision, rappel et F1 des extracteurs de la couche 1 (rapporté)
-- Figure 5.2 — Hit@1 sur la base automatique et sur la base de référence, selon la configuration (rapporté)
-- Figure 5.3 — Ancrage et nombre de requêtes servies selon la configuration (13 requêtes couvertes, rapporté)
-- Figure 5.4 — Propagation des erreurs d'une étape à l'autre (rapporté)
+- Figure 5.2 — Matrice de confusion de la classification ATLAS (99 identifiants validés, revue manuelle)
+- Figure 5.3 — Hit@1 sur la base automatique et sur la base de référence, selon la configuration (rapporté)
+- Figure 5.4 — Ancrage et nombre de requêtes servies selon la configuration (13 requêtes couvertes, rapporté)
+- Figure 5.5 — Exemple de propagation d'une erreur de classification jusqu'à la recommandation (cas du jailbreak encodé en Base64)
+- Figure 5.6 — Propagation des erreurs d'une étape à l'autre (rapporté)
 
 ---
 
@@ -243,6 +248,12 @@ Un scénario simple illustre ce problème. Un analyste apprend qu'un assistant i
 ## 1.2 Les difficultés à surmonter
 
 Exploiter la littérature pour recommander des défenses soulève quatre difficultés, qui interviennent à des étapes différentes du traitement, ainsi qu'une difficulté transversale qui les relie.
+
+![De la publication à la protection](figures/fig1_1_publication_protection.png)
+
+*Figure 1.1 — De la publication à la protection : les difficultés à surmonter*
+
+La figure 1.1 résume ces difficultés : elles se situent entre la littérature scientifique, où la connaissance est disponible, et l'analyste, qui a besoin d'une défense applicable. La propagation des erreurs les traverse toutes.
 
 ### 1.2.1 Extraire des connaissances fiables à partir d'articles hétérogènes
 
@@ -362,6 +373,12 @@ FALCON est l'une des premières approches à produire, à partir de la CTI, des 
 
 La qualité des règles est contrôlée en partie par le modèle qui les a générées. Or, plusieurs travaux montrent qu'un LLM a tendance à juger favorablement ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024), ce qui fragilise ce type de validation. Par ailleurs, FALCON porte sur des attaques réseau et système, et non sur les attaques visant les LLM. Enfin, les règles produites ne sont pas présentées comme rattachées à un cas documenté ou à un article source qui permettrait à un analyste de retracer d'où vient chaque défense.
 
+La figure 2.1 résume les étapes des trois approches de ce premier groupe. Elles partent toutes de textes CTI, mais n'aboutissent pas au même résultat : un graphe de connaissances pour CTINexus et LADDER, des règles de détection pour FALCON.
+
+![Approches fondées sur la CTI](figures/fig2_1_approches_cti.png)
+
+*Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après Cheng et al., 2025 ; Alam et al., 2023 ; Mitra et al., 2025)*
+
 ## 2.4 TechniqueRAG : classification des techniques d'attaque par génération augmentée
 
 ### 2.4.1 Principe
@@ -415,6 +432,12 @@ Les auteurs évaluent Self-Refine sur sept tâches variées, de la génération 
 ### 2.6.4 Limites
 
 L'efficacité de Self-Refine dépend de la capacité du modèle à juger correctement sa propre réponse. Or, des travaux ultérieurs montrent que les LLM ont tendance à surévaluer leurs propres productions, un biais qui s'amplifie au fil des itérations d'auto-raffinement (Xu et al., 2024). Une revue critique conclut par ailleurs que les gains d'auto-correction annoncés résistent rarement à une évaluation équitable face à des références contrôlées (Kamoi et al., 2024). Self-Refine n'a pas non plus été conçu pour vérifier qu'une réponse s'appuie sur une source. Ce sont ces limites qui expliquent le choix de CARL : reprendre l'idée d'un cycle « proposer, vérifier, réviser », mais confier la vérification à une règle extérieure au modèle. Self-Refine sert d'ailleurs de point de comparaison dans notre évaluation (chapitre 5).
+
+La figure 2.2 résume les étapes des trois approches de ce second groupe. Chacune ne traite qu'une partie du problème : la classification pour TechniqueRAG, la constitution d'une base pour ATAG, la révision d'une réponse pour Self-Refine, où le même modèle produit, critique et révise.
+
+![Approches centrées sur une étape](figures/fig2_2_approches_etapes.png)
+
+*Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après Lekssays et al., 2025 ; Gandhi et al., 2025 ; Madaan et al., 2023)*
 
 ## 2.7 Autres travaux connexes
 
@@ -993,6 +1016,12 @@ Les erreurs ne sont pas dues au hasard. Le modèle confond surtout le *jailbreak
 
 Ces erreurs ont des conséquences sur les étapes suivantes. La recherche de cas filtre les candidats par technique : un cas mal classé peut être écarté d'une requête à laquelle il répondait, ou proposé pour une attaque différente. La défense recommandée peut alors s'appuyer sur un cas qui ne correspond pas à l'attaque.
 
+La figure 5.2 détaille ces confusions. Chaque ligne correspond à la technique attribuée par CARL et chaque colonne à la technique correcte selon la revue ; les cases encadrées, sur la diagonale, sont les classifications correctes. La colonne du *jailbreak* concentre une grande partie des erreurs : des cas de *jailbreak* sont classés comme injection indirecte (10), injection déclenchée (7) ou infiltration publique (4).
+
+![Matrice de confusion](figures/fig5_2_matrice_confusion.png)
+
+*Figure 5.2 — Matrice de confusion de la classification ATLAS (99 identifiants validés, revue manuelle)*
+
 ### 5.4.4 Discussion des résultats
 
 La validation ATLAS apporte une garantie réelle mais limitée : elle empêche les identifiants inventés ou hors sujet, mais ne garantit la bonne technique qu'environ une fois sur deux. Un identifiant valide ne suffit donc pas à identifier correctement le cas d'attaque. Ces taux reposent sur une revue faite par une seule personne (kappa intra-annotateur de 0,62 pour la technique) et doivent être lus comme des bornes supérieures. RQ2 mesure ce que cette erreur coûte à la recherche des cas.
@@ -1018,11 +1047,11 @@ CARL retrouve les trois cas les plus similaires (k = 3) si le meilleur dépasse 
 
 *Définitions — **Hit@1** : part des requêtes pour lesquelles le premier cas retrouvé est pertinent. **Hit@3** : part des requêtes pour lesquelles au moins un des trois cas retrouvés est pertinent. **MRR** (*Mean Reciprocal Rank*) : moyenne, sur les requêtes, de 1 divisé par le rang du premier cas pertinent (1 s'il est en première position, 0,5 en deuxième, 0,33 en troisième, 0 s'il n'y en a aucun). Les trois mesures vont de 0 à 1 ; plus la valeur est élevée, meilleure est la récupération.*
 
-![Récupération selon la base](figures/fig5_2_recuperation.png)
+![Récupération selon la base](figures/fig5_3_recuperation.png)
 
-*Figure 5.2 — Hit@1 sur la base automatique et sur la base de référence, selon la configuration (rapporté)*
+*Figure 5.3 — Hit@1 sur la base automatique et sur la base de référence, selon la configuration (rapporté)*
 
-La figure 5.2 montre que, sur la base automatique, aucune configuration ne dépasse 0,571, alors que la base de référence atteint 1,000 avec le filtre par technique.
+La figure 5.3 montre que, sur la base automatique, aucune configuration ne dépasse 0,571, alors que la base de référence atteint 1,000 avec le filtre par technique.
 
 Sur la base automatique, le premier cas retrouvé est pertinent pour 8 requêtes sur 14 (Hit@1 = 0,571), quelle que soit la configuration. Les intervalles de confiance sont larges (environ 0,29 à 0,86), donc les configurations ne se distinguent pas entre elles.
 
@@ -1066,11 +1095,11 @@ L'expérience vérifie si une recommandation acceptée par le vérificateur est 
 
 *Hors corpus : recommandations renvoyées pour les attaques non couvertes, qui devraient être nulles. Utilité moyenne : note des deux évaluateurs humains (5.6.4).*
 
-![Ancrage et requêtes servies](figures/fig5_3_rq3_configurations.png)
+![Ancrage et requêtes servies](figures/fig5_4_rq3_configurations.png)
 
-*Figure 5.3 — Ancrage et nombre de requêtes servies selon la configuration (13 requêtes couvertes, rapporté)*
+*Figure 5.4 — Ancrage et nombre de requêtes servies selon la configuration (13 requêtes couvertes, rapporté)*
 
-La figure 5.3 met en évidence le compromis entre ancrage et couverture : les configurations qui atteignent un ancrage de 1,00 servent moins de requêtes, sauf le juge LLM, qui accepte presque tout.
+La figure 5.4 met en évidence le compromis entre ancrage et couverture : les configurations qui atteignent un ancrage de 1,00 servent moins de requêtes, sauf le juge LLM, qui accepte presque tout.
 
 Sans récupération, aucune recommandation n'est ancrée et le modèle en propose douze pour des attaques non couvertes. Avec la récupération sans vérification, l'ancrage n'atteint que 0,42. Toutes les configurations avec vérification atteignent 1,00, mais servent un nombre de requêtes très différent : 3 à 6 pour les règles causales aux seuils a priori, 7 pour notre configuration calibrée, 12 à 13 lorsque le modèle se juge lui-même. La critique de Self-Refine a approuvé tous ses plans initiaux : seulement 13 % de ses recommandations sont ancrées.
 
@@ -1079,6 +1108,12 @@ Sans récupération, aucune recommandation n'est ancrée et le modèle en propos
 L'ancrage de 1,00 est obtenu par construction, puisque les recommandations rejetées sont supprimées. Il ne garantit pas la qualité. Par exemple, pour un *jailbreak* caché dans une requête encodée en Base64, la vérification lexicale accepte « une revue régulière du code », copiée d'un cas mal classé qui décrit un ver. La recommandation est traçable, mais ne répond pas à l'attaque.
 
 Les règles causales éliminent ce type de copie : toutes les mesures acceptées visent un maillon de l'attaque. Avec les seuils calibrés (0,627 et 0,534), notre configuration obtient une adaptation de 0,89 et aucune recommandation hors corpus. Trois des neuf recommandations reposent toutefois sur une citation inférée, et une seconde exécution a donné 14 recommandations sur 9 requêtes : les résultats varient d'une exécution à l'autre.
+
+La figure 5.5 reprend cet exemple de bout en bout, de la construction de la base jusqu'à la recommandation finale.
+
+![Exemple de bout en bout](figures/fig5_5_exemple_base64.png)
+
+*Figure 5.5 — Exemple de propagation d'une erreur de classification jusqu'à la recommandation (cas du jailbreak encodé en Base64)*
 
 ### 5.6.4 Évaluation humaine des recommandations
 
@@ -1112,11 +1147,11 @@ Dans les trois cas, la propriété vérifiée est plus faible que la propriété
 
 Les erreurs ne restent pas dans l'étape où elles apparaissent. L'erreur de classification de RQ1 se retrouve d'abord dans la récupération : corriger seulement les techniques fait passer le Hit@1 de 0,571 à 1,000. Elle se retrouve ensuite dans les recommandations, car le vérificateur accepte une mesure dès qu'elle cite un cas, même mal classé. L'exemple du *jailbreak* en Base64 le montre : tous les contrôles sont satisfaits, mais la mesure ne répond pas à l'attaque.
 
-![Propagation des erreurs](figures/fig5_4_propagation.png)
+![Propagation des erreurs](figures/fig5_6_propagation.png)
 
-*Figure 5.4 — Propagation des erreurs d'une étape à l'autre (rapporté)*
+*Figure 5.6 — Propagation des erreurs d'une étape à l'autre (rapporté)*
 
-La figure 5.4 résume cette propagation. À chaque étape, la barre grise représente ce que le contrôle vérifie, ou la référence sans erreur de classification, et la barre bleue ce qui est réellement obtenu. L'écart de la première étape réapparaît à la deuxième sous la forme d'une perte de 43 points ; à la troisième, l'ancrage atteint 100 %, mais il ne garantit pas que la défense soit adaptée à l'attaque.
+La figure 5.6 résume cette propagation. À chaque étape, la barre grise représente ce que le contrôle vérifie, ou la référence sans erreur de classification, et la barre bleue ce qui est réellement obtenu. L'écart de la première étape réapparaît à la deuxième sous la forme d'une perte de 43 points ; à la troisième, l'ancrage atteint 100 %, mais il ne garantit pas que la défense soit adaptée à l'attaque.
 
 Un ancrage de 1,00 à la dernière étape ne suffit donc pas à juger le *pipeline* : il faut connaître la qualité de chaque étape, mesurée sur les mêmes cas. Ces mesures héritent toutefois des limites de la revue : une seule annotatrice et peu de requêtes.
 

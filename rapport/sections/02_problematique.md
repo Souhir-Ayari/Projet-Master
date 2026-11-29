@@ -16,6 +16,12 @@ Un scénario simple illustre ce problème. Un analyste apprend qu'un assistant i
 
 Exploiter la littérature pour recommander des défenses soulève quatre difficultés, qui interviennent à des étapes différentes du traitement, ainsi qu'une difficulté transversale qui les relie.
 
+![De la publication à la protection](../figures/fig1_1_publication_protection.png)
+
+*Figure 1.1 — De la publication à la protection : les difficultés à surmonter*
+
+La figure 1.1 résume ces difficultés : elles se situent entre la littérature scientifique, où la connaissance est disponible, et l'analyste, qui a besoin d'une défense applicable. La propagation des erreurs les traverse toutes.
+
 ### 1.2.1 Extraire des connaissances fiables à partir d'articles hétérogènes
 
 Les articles scientifiques ne sont pas rédigés pour être exploités automatiquement. Une même section peut mêler la description d'une attaque, les résultats d'une expérience et la présentation d'une défense, avec des terminologies qui varient d'un auteur à l'autre. Il faut donc identifier, dans un texte long et peu structuré, les passages qui décrivent réellement une attaque, puis en extraire le mécanisme et la défense proposée. Par exemple, un article consacré à une seule attaque la reformule dans son introduction, son état de l'art, sa discussion et sa conclusion : sans précaution, une même attaque est comptée plusieurs fois. Une difficulté supplémentaire tient au fait que tous les articles ne proposent pas de défense : dans ce cas, le système doit enregistrer cette absence, plutôt que de la combler par une mesure inventée.

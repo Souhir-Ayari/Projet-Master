@@ -60,6 +60,12 @@ FALCON est l'une des premières approches à produire, à partir de la CTI, des 
 
 La qualité des règles est contrôlée en partie par le modèle qui les a générées. Or, plusieurs travaux montrent qu'un LLM a tendance à juger favorablement ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024), ce qui fragilise ce type de validation. Par ailleurs, FALCON porte sur des attaques réseau et système, et non sur les attaques visant les LLM. Enfin, les règles produites ne sont pas présentées comme rattachées à un cas documenté ou à un article source qui permettrait à un analyste de retracer d'où vient chaque défense.
 
+La figure 2.1 résume les étapes des trois approches de ce premier groupe. Elles partent toutes de textes CTI, mais n'aboutissent pas au même résultat : un graphe de connaissances pour CTINexus et LADDER, des règles de détection pour FALCON.
+
+![Approches fondées sur la CTI](../figures/fig2_1_approches_cti.png)
+
+*Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après Cheng et al., 2025 ; Alam et al., 2023 ; Mitra et al., 2025)*
+
 ## 2.4 TechniqueRAG : classification des techniques d'attaque par génération augmentée
 
 ### 2.4.1 Principe
@@ -113,6 +119,12 @@ Les auteurs évaluent Self-Refine sur sept tâches variées, de la génération 
 ### 2.6.4 Limites
 
 L'efficacité de Self-Refine dépend de la capacité du modèle à juger correctement sa propre réponse. Or, des travaux ultérieurs montrent que les LLM ont tendance à surévaluer leurs propres productions, un biais qui s'amplifie au fil des itérations d'auto-raffinement (Xu et al., 2024). Une revue critique conclut par ailleurs que les gains d'auto-correction annoncés résistent rarement à une évaluation équitable face à des références contrôlées (Kamoi et al., 2024). Self-Refine n'a pas non plus été conçu pour vérifier qu'une réponse s'appuie sur une source. Ce sont ces limites qui expliquent le choix de CARL : reprendre l'idée d'un cycle « proposer, vérifier, réviser », mais confier la vérification à une règle extérieure au modèle. Self-Refine sert d'ailleurs de point de comparaison dans notre évaluation (chapitre 5).
+
+La figure 2.2 résume les étapes des trois approches de ce second groupe. Chacune ne traite qu'une partie du problème : la classification pour TechniqueRAG, la constitution d'une base pour ATAG, la révision d'une réponse pour Self-Refine, où le même modèle produit, critique et révise.
+
+![Approches centrées sur une étape](../figures/fig2_2_approches_etapes.png)
+
+*Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après Lekssays et al., 2025 ; Gandhi et al., 2025 ; Madaan et al., 2023)*
 
 ## 2.7 Autres travaux connexes
 

@@ -96,7 +96,7 @@ def figure_propagation():
              "Gris : ce que le contrôle vérifie (ou la référence sans erreur de classification). "
              "Bleu : ce qui est réellement obtenu.",
              ha="center", fontsize=10, color=INK2)
-    save(fig, "fig5_4_propagation.png")
+    save(fig, "fig5_6_propagation.png")
 
 
 def figure_recuperation():
@@ -120,7 +120,7 @@ def figure_recuperation():
     ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=GREY)],
               labels=["Base automatique (119 cas)", "Base de référence (108 cas)"],
               frameon=False, loc="upper left", fontsize=10)
-    save(fig, "fig5_2_recuperation.png")
+    save(fig, "fig5_3_recuperation.png")
 
 
 def figure_rq3():
@@ -150,7 +150,7 @@ def figure_rq3():
     b.yaxis.grid(True, color=GRID, zorder=0)
     b.set_xticks(list(x))
     b.set_xticklabels(configs, fontsize=9.5)
-    save(fig, "fig5_3_rq3_configurations.png")
+    save(fig, "fig5_4_rq3_configurations.png")
 
 
 def figure_extracteurs():
