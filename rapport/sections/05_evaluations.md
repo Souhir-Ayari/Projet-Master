@@ -377,7 +377,7 @@ L'expérience vérifie si une recommandation acceptée par le vérificateur est 
 
 *Tableau 4.11 — Qualité des recommandations sur la base automatique (13 requêtes couvertes) (rapporté)*
 
-| Configuration | Recommandations (requêtes servies) | Ancrage | Adaptation | Adéquation causale | Hors corpus | Utilité moyenne (1–5) |
+| Configuration | Mesures (requêtes servies) | Ancrage | Adaptation | Adéquation causale | Hors corpus | Utilité moyenne (1–5) |
 |---|---|---|---|---|---|---|
 | LLM seul, sans récupération | 39 (13) | 0,00 | 0,56 | — | 12 | 3,4 |
 | Récupération sans vérification | 38 (13) | 0,42 | 0,69 | 0,74 | 6 | 2,7 |

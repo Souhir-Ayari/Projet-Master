@@ -14,7 +14,7 @@ Le tableau 3.1 compare CARL aux six approches analysées au chapitre 2, selon le
 \centering
 \scriptsize
 \caption{Comparaison des approches de l'état de l'art avec CARL (notre analyse ; « non précisée » : propriété non décrite dans l'article)}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.93\hsize}X>{\raggedright\arraybackslash\hsize=0.98\hsize}X>{\raggedright\arraybackslash\hsize=0.92\hsize}X>{\raggedright\arraybackslash\hsize=1.10\hsize}X>{\raggedright\arraybackslash\hsize=0.94\hsize}X>{\raggedright\arraybackslash\hsize=0.99\hsize}X>{\raggedright\arraybackslash\hsize=0.76\hsize}X>{\raggedright\arraybackslash\hsize=1.38\hsize}X}
 \toprule
 \textbf{Critère} & \textbf{CTINexus} & \textbf{LADDER} & \textbf{FALCON} & \textbf{TechniqueRAG} & \textbf{ATAG} & \textbf{Self-Refine} & \textbf{CARL (notre approche)} \\
 \midrule
@@ -76,7 +76,7 @@ Le tableau 3.2 récapitule le lien entre chaque limite, l'objectif qui y répond
 \centering
 \small
 \caption{Des limites de l'état de l'art aux étapes de CARL}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.18\hsize}X>{\raggedright\arraybackslash\hsize=0.35\hsize}X>{\raggedright\arraybackslash\hsize=1.46\hsize}X>{\raggedright\arraybackslash\hsize=1.00\hsize}X}
 \toprule
 \textbf{Limite de l'état de l'art} & \textbf{Objectif} & \textbf{Choix de conception de CARL} & \textbf{Étape et phase} \\
 \midrule
@@ -103,7 +103,7 @@ Le tableau 3.3 distingue, pour chaque contribution, ce qui est repris de travaux
 \centering
 \small
 \caption{Nature des deux contributions}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.47\hsize}X>{\raggedright\arraybackslash\hsize=1.26\hsize}X>{\raggedright\arraybackslash\hsize=1.26\hsize}X}
 \toprule
 \textbf{} & \textbf{C1 — Approche CARL} & \textbf{C2 — Mesure de la propagation des erreurs} \\
 \midrule
@@ -123,7 +123,7 @@ Quatre propriétés sont utilisées dans la suite du mémoire. Elles sont distin
 \centering
 \small
 \caption{Propriétés d'une recommandation et ce que CARL en garantit}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.52\hsize}X>{\raggedright\arraybackslash\hsize=1.29\hsize}X>{\raggedright\arraybackslash\hsize=1.13\hsize}X>{\raggedright\arraybackslash\hsize=1.06\hsize}X}
 \toprule
 \textbf{Propriété} & \textbf{Définition} & \textbf{Ce que fait CARL} & \textbf{Statut} \\
 \midrule
@@ -175,7 +175,7 @@ Le tableau 3.5 met en correspondance les quatre étapes du cycle et les composan
 \centering
 \small
 \caption{Cycle du raisonnement à partir de cas et composants de CARL}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.80\hsize}X>{\raggedright\arraybackslash\hsize=1.58\hsize}X>{\raggedright\arraybackslash\hsize=0.51\hsize}X>{\raggedright\arraybackslash\hsize=1.12\hsize}X}
 \toprule
 \textbf{Étape du cycle} & \textbf{Composant de CARL} & \textbf{Section} & \textbf{Évaluation} \\
 \midrule
@@ -375,7 +375,7 @@ L'étape \emph{proposer} demande au modèle une ou plusieurs mesures, fondées u
 \item indiquer le maillon de la chaîne causale qu'elle casse.
 \end{itemize}
 
-Citer un cas est obligatoire. Lorsque le modèle omet la citation alors qu'il a vu les cas, CARL attribue la mesure au cas de R\_q dont la défense est la plus proche, c\emph{ = argmax cos(e(r), e(\ensuremath{\mu}\_c)) parmi les cas dont la défense n'est pas « null », et la signale comme }citation inférée*. Elle est alors soumise aux mêmes contrôles qu'une mesure citée par le modèle. Les deux types de citation sont distingués dans la sortie et dans l'évaluation : une citation inférée montre d'où la mesure pourrait provenir, mais pas que le modèle s'est réellement appuyé sur ce cas.
+Citer un cas est obligatoire. Lorsque le modèle omet la citation alors qu'il a vu les cas, CARL attribue la mesure au cas de R\_q dont la défense est la plus proche, c' = argmax cos(e(r), e(\ensuremath{\mu}\_c)) parmi les cas dont la défense n'est pas « null », et la signale comme \emph{citation inférée}. Elle est alors soumise aux mêmes contrôles qu'une mesure citée par le modèle. Les deux types de citation sont distingués dans la sortie et dans l'évaluation : une citation inférée montre d'où la mesure pourrait provenir, mais pas que le modèle s'est réellement appuyé sur ce cas.
 
 Deux propriétés supplémentaires sont relevées pour chaque mesure r citant le cas c. Elles servent à l'évaluation et n'interviennent pas dans la décision :
 
@@ -440,7 +440,7 @@ CARL est implémenté en Python. Le tableau 3.6 récapitule les composants, les 
 \centering
 \small
 \caption{Composants, outils et paramètres de CARL}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.67\hsize}X>{\raggedright\arraybackslash\hsize=0.94\hsize}X>{\raggedright\arraybackslash\hsize=1.39\hsize}X}
 \toprule
 \textbf{Composant} & \textbf{Outil ou modèle} & \textbf{Paramètres principaux} \\
 \midrule

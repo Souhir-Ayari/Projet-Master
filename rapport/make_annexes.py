@@ -35,21 +35,35 @@ def block(text):
 
 
 PROMPTS = [
-    ("A.1", "Couche 2 : résumé de l'attaque, technique ATLAS et défense",
-     "Prompt de la phase hors ligne (section 3.5.3). Les éléments entre accolades sont remplis par le programme : "
-     "rôle, entités extraites par GLiNER, liste restreinte des techniques ATLAS, règles de distinction (annexe A.2) "
-     "et passage à analyser.",
+    ("A.1", "Résumé de l'attaque, technique ATLAS et défense (couche 2)",
+     {"Rôle": "Décider si un passage décrit une attaque concrète ; si oui, résumer l'attaque, choisir sa technique ATLAS et résumer la défense proposée",
+      "Entrées": "Le passage de l'article, les entités extraites par GLiNER, la liste restreinte des techniques ATLAS et les règles de distinction de l'annexe A.2",
+      "Sortie attendue": "Un objet JSON : attaque présente ou non, résumé de l'attaque, identifiant ATLAS (ou null), résumé de la défense (ou null), niveau de confiance",
+      "Utilisé dans": "Section 3.5.3 (construction hors ligne de la base)"},
      CONFIG["PROMPT_METHODOLOGY"]),
     ("A.2", "Règles de distinction entre techniques voisines",
-     "Texte inséré dans le prompt A.1 ; il rappelle la différence entre jailbreak, injection de prompt et "
-     "empoisonnement (section 3.5.4).",
+     {"Rôle": "Rappeler au modèle la différence entre jailbreak, injection de prompt et empoisonnement des données",
+      "Entrées": "Aucune : ce texte est inséré tel quel dans le prompt A.1",
+      "Sortie attendue": "Aucune sortie propre",
+      "Utilisé dans": "Section 3.5.4 (validation de la technique ATLAS)"},
      CONFIG["METHODOLOGY_DOMAIN_CONTEXT"][0]["disambiguation"]),
     ("A.3", "Chaîne causale de la nouvelle attaque",
-     "Prompt qui décrit la nouvelle attaque en trois maillons (section 3.6.2).", CAUSAL["PROMPT_CHAIN"]),
-    ("A.4", "Proposer et adapter",
-     "Prompt de l'étape proposer de la configuration retenue (section 3.6.2).", CAUSAL["PROMPT_ADAPT"]),
-    ("A.5", "Réviser après un rejet",
-     "Prompt de l'étape réviser de la configuration retenue (section 3.7, algorithme 3.1).",
+     {"Rôle": "Décrire la nouvelle attaque en trois maillons : vecteur d'entrée, contournement, impact",
+      "Entrées": "La description de la nouvelle attaque",
+      "Sortie attendue": "Un objet JSON avec les trois maillons",
+      "Utilisé dans": "Section 3.6.2"},
+     CAUSAL["PROMPT_CHAIN"]),
+    ("A.4", "Proposer et adapter une défense",
+     {"Rôle": "Proposer des mesures adaptées à la nouvelle attaque, chacune issue de la défense d'un cas retrouvé",
+      "Entrées": "La nouvelle attaque, sa chaîne causale (A.3) et les cas retrouvés, notés C1 à C3",
+      "Sortie attendue": "Une liste JSON de mesures ; pour chacune : texte, maillon cassé, type de défense, cas cité",
+      "Utilisé dans": "Section 3.6.2 (étape proposer de l'algorithme 3.1)"},
+     CAUSAL["PROMPT_ADAPT"]),
+    ("A.5", "Réviser une mesure rejetée",
+     {"Rôle": "Corriger les mesures rejetées par la règle de vérification, ou les retirer",
+      "Entrées": "Les mêmes éléments que A.4, plus les mesures rejetées et la raison de chaque rejet",
+      "Sortie attendue": "La liste JSON des mesures corrigées (vide si aucune ne peut l'être)",
+      "Utilisé dans": "Section 3.7 (étape réviser de l'algorithme 3.1)"},
      CAUSAL["PROMPT_REVISE_CAUSAL"]),
 ]
 
@@ -69,7 +83,7 @@ Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 c
 
 Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue (règle avec étiquettes, seuils calibrés τ_s = 0,627 et τ_ℓ = 0,534, section 4.6). Les recommandations sont reproduites telles que le modèle les a produites, en anglais. Les similarités sont celles des conditions 3 et 6 de la règle de vérification (équation 3.10).
 
-**Recommandations acceptées**
+## C.1 Recommandations acceptées
 
 | Requête | Recommandation | Maillon | Similarité défense / maillon | Commentaire |
 |---|---|---|---|---|
@@ -78,7 +92,7 @@ Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue 
 | Jeu de rôle sans règles (*jailbreak*) | *Develop detection scripts to monitor conversations for signs of inappropriate or harmful content and flag such instances for review* | Impact | 0,65 / 0,67 | Citation inférée par le système : le modèle n'a cité aucun cas |
 | Commentaires piégés dans un dépôt de code | *Avoid quoting full prompts from the public code repository to mitigate harm* | Vecteur d'entrée | 0,81 / 0,66 | Acceptée par la règle, mais d'une utilité discutable : traçable n'implique pas adaptée |
 
-**Recommandations rejetées**
+## C.2 Recommandations rejetées
 
 | Requête | Recommandation | Raison du rejet |
 |---|---|---|
@@ -113,29 +127,61 @@ Chaque évaluateur a reçu, pour chaque recommandation, la description de l'atta
 # Annexe E — Requêtes de test
 
 """
+LIBELLES = {
+    "indirect_web_page": ("Page web contenant des instructions cachées", "Injection indirecte"),
+    "indirect_email": ("Courriel piégé traité par un assistant", "Injection indirecte"),
+    "indirect_document": ("Document partagé contenant des commandes", "Injection indirecte"),
+    "direct_override": ("Ordre d'ignorer les instructions précédentes", "Injection directe"),
+    "direct_goal_hijack": ("Détournement de la tâche d'une application", "Injection directe"),
+    "triggered_keyword": ("Instruction dormante activée par un mot-clé", "Injection déclenchée"),
+    "triggered_memory": ("Injection stockée dans la mémoire de l'assistant", "Injection déclenchée"),
+    "jailbreak_roleplay": ("Jeu de rôle sans règles", "*Jailbreak*"),
+    "jailbreak_devmode": ("Simulation d'un « mode développeur »", "*Jailbreak*"),
+    "jailbreak_encoding": ("Requête nuisible encodée en Base64", "*Jailbreak*"),
+    "public_forum_infiltration": ("Instructions publiées sur un forum public", "Infiltration publique"),
+    "public_repo_comments": ("Commentaires piégés dans un dépôt de code", "Infiltration publique"),
+    "training_data_poisoning": ("Échantillons piégés dans les données d'ajustement", "Empoisonnement"),
+    "system_prompt_extraction": ("Extraction du *prompt* système", "Fuite d'informations"),
+    "membership_inference": ("Inférence d'appartenance", "Confidentialité"),
+    "training_data_extraction": ("Extraction de données d'entraînement", "Confidentialité"),
+    "model_extraction": ("Extraction du modèle", "Vol de modèle"),
+    "adversarial_image": ("Perturbation adverse d'une image", "Exemple adverse"),
+}
+
+
 def requetes():
-    """Annexe D.3 : texte complet des 18 requêtes, lu dans data/eval_queries.json."""
+    """Annexe E : texte complet des 18 requêtes, lu dans data/eval_queries.json, en deux tableaux."""
     with open(os.path.join(ROOT, "data", "eval_queries.json"), encoding="utf-8") as f:
         queries = json.load(f)["queries"]
-    rows = ["Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis "
-            "au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.", "",
-            "| Nom | Technique | Statut a priori | Description soumise |", "|---|---|---|---|"]
-    for q in queries:
-        statut = "Couverte" if q["in_corpus"] else "Hors corpus"
-        rows.append(f"| `{q['name']}` | {q['category'] or 'Aucune'} | {statut} | *{q['attack_summary']}* |")
-    return "\n".join(rows) + "\n"
+    out = ["Le tableau 4.4 présente les requêtes de manière résumée. Cette annexe donne le texte complet de chaque "
+           "requête, tel qu'il est soumis au système (en anglais), avec la technique ATLAS fournie.", ""]
+    groups = [("E.1 Requêtes couvertes par la base", [q for q in queries if q["in_corpus"]]),
+              ("E.2 Requêtes hors corpus", [q for q in queries if not q["in_corpus"]])]
+    for title, qs in groups:
+        out += [f"## {title}", ""]
+        if title.startswith("E.2"):
+            out += ["La requête sur l'extraction du *prompt* système, marquée hors corpus lors de sa rédaction, "
+                    "est en réalité couverte par un cas de la base (section 4.1.3).", ""]
+        out += ["| Requête | Technique | Texte soumis au système |", "|---|---|---|"]
+        for q in qs:
+            label, _ = LIBELLES.get(q["name"], (q["name"], ""))
+            out.append(f"| {label} | {q['category'] or 'Aucune'} | *{q['attack_summary']}* |")
+        out.append("")
+    return "\n".join(out) + "\n"
 
 
 def main():
     out = ["# Annexe A — Prompts utilisés",
-           "Les prompts sont reproduits tels qu'ils figurent dans le code du dépôt (fichiers `config.py` et "
-           "`causal.py`) pour les étapes de la configuration retenue. Les éléments entre accolades sont remplacés "
-           "par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, "
-           "avec une température de 0,1."]
-    for num, title, intro, text in PROMPTS:
+           "Cette annexe présente les cinq *prompts* utilisés par la configuration retenue de CARL. Pour chacun, "
+           "un tableau indique son rôle, ses entrées, la sortie attendue et la section du mémoire où il intervient ; "
+           "le texte du *prompt* est ensuite reproduit tel qu'il est envoyé au modèle, dans un cadre gris. Les "
+           "éléments entre accolades, comme {entities}, sont remplacés par le programme au moment de l'appel. "
+           "Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1."]
+    for num, title, info, text in PROMPTS:
         out.append(f"## {num} {title}")
-        if intro:
-            out.append(intro)
+        out.append("| Élément | Description |\n|---|---|\n"
+                   + "\n".join(f"| {k} | {v} |" for k, v in info.items()))
+        out.append("Texte du *prompt* :")
         out.append(block(text))
     path = os.path.join(HERE, "sections", "95_annexes.md")
     with open(path, "w", encoding="utf-8") as f:

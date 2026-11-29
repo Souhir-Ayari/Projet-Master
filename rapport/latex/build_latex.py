@@ -88,7 +88,13 @@ def table(block, caption):
     cells = [[c.strip() for c in r.strip("|").split("|")] for r in rows]
     n = max(len(r) for r in cells)
     size = r"\small" if n <= 4 else (r"\footnotesize" if n <= 6 else r"\scriptsize")
-    spec = "".join(r">{\raggedright\arraybackslash}X" for _ in range(n))
+    import math
+    weights = []
+    for j in range(n):
+        lens = [len(r[j]) for r in cells[1:] if j < len(r)] or [1]
+        weights.append(math.sqrt(max(sum(lens) / len(lens), len(cells[0][j]) * 0.6 if j < len(cells[0]) else 4, 4)))
+    hs = [n * w / sum(weights) for w in weights]
+    spec = "".join(r">{\raggedright\arraybackslash\hsize=%.2f\hsize}X" % h for h in hs)
     out = [r"\begin{table}[htbp]", r"\centering", size]
     if caption:
         out.append(r"\caption{" + caption + "}")
@@ -124,7 +130,8 @@ def code_block(text):
     if cur:
         paras.append(cur)
     body = "\n\\par\\smallskip\n".join("\\\\\n".join(p) for p in paras)
-    return r"{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em" + "\n" + body + "\n" + r"\par}"
+    return (r"\begin{shaded}\small\raggedright\setlength{\parindent}{0pt}" + "\n" + body + "\n"
+            + r"\end{shaded}")
 
 
 def convert(md, english=False):

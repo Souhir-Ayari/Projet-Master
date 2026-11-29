@@ -22,7 +22,7 @@ Le corpus a ensuite été élargi avec onze articles publiés sur arXiv, présen
 \centering
 \small
 \caption{Articles arXiv ajoutés au corpus, par famille d'attaques}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.74\hsize}X>{\raggedright\arraybackslash\hsize=1.58\hsize}X>{\raggedright\arraybackslash\hsize=0.69\hsize}X}
 \toprule
 \textbf{Famille} & \textbf{Article} & \textbf{Nature de la contribution} \\
 \midrule
@@ -72,7 +72,7 @@ Les quatorze articles ont été traités par la phase hors ligne décrite au cha
 \centering
 \small
 \caption{Du corpus à la base de cas : effectifs à chaque étape (rapporté)}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.96\hsize}X>{\raggedright\arraybackslash\hsize=0.35\hsize}X>{\raggedright\arraybackslash\hsize=1.69\hsize}X}
 \toprule
 \textbf{Étape} & \textbf{Effectif} & \textbf{Définition} \\
 \midrule
@@ -104,7 +104,7 @@ Chaque étape de CARL est évaluée sur un jeu de données adapté à ce qu'elle
 \centering
 \small
 \caption{Jeux de données de test et étape évaluée}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.22\hsize}X>{\raggedright\arraybackslash\hsize=0.74\hsize}X>{\raggedright\arraybackslash\hsize=1.03\hsize}X}
 \toprule
 \textbf{Jeu de données} & \textbf{Taille} & \textbf{Étape évaluée} \\
 \midrule
@@ -134,7 +134,7 @@ Le tableau 4.4 détaille les 18 requêtes, leur technique ATLAS, leur statut et 
 \centering
 \footnotesize
 \caption{Les 18 requêtes d'évaluation}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.73\hsize}X>{\raggedright\arraybackslash\hsize=1.16\hsize}X>{\raggedright\arraybackslash\hsize=0.91\hsize}X>{\raggedright\arraybackslash\hsize=0.93\hsize}X>{\raggedright\arraybackslash\hsize=0.57\hsize}X>{\raggedright\arraybackslash\hsize=0.71\hsize}X}
 \toprule
 \textbf{Requête} & \textbf{Famille} & \textbf{Technique ATLAS} & \textbf{Statut} & \textbf{RQ2} & \textbf{RQ3} \\
 \midrule
@@ -184,7 +184,7 @@ Le tableau 4.5 récapitule, pour chaque étape, le jeu de données, ce qui est c
 \centering
 \small
 \caption{Protocole d'évaluation par étape}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.72\hsize}X>{\raggedright\arraybackslash\hsize=0.73\hsize}X>{\raggedright\arraybackslash\hsize=1.26\hsize}X>{\raggedright\arraybackslash\hsize=1.29\hsize}X}
 \toprule
 \textbf{Étape} & \textbf{Jeu de données} & \textbf{Ce qui est comparé} & \textbf{Mesures} \\
 \midrule
@@ -222,7 +222,7 @@ Le tableau 4.6 récapitule les éléments nécessaires pour reproduire les expé
 \centering
 \small
 \caption{Conditions de reproductibilité}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.63\hsize}X>{\raggedright\arraybackslash\hsize=1.37\hsize}X}
 \toprule
 \textbf{Élément} & \textbf{Valeur utilisée} \\
 \midrule
@@ -262,7 +262,7 @@ Deux textes correspondent si leur similarité de chaînes, après normalisation 
 \centering
 \footnotesize
 \caption{Comparaison des extracteurs de la couche 1 sur l'annotation manuelle (45 entités) (rapporté)}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.57\hsize}X>{\raggedright\arraybackslash\hsize=0.78\hsize}X>{\raggedright\arraybackslash\hsize=0.75\hsize}X>{\raggedright\arraybackslash\hsize=0.75\hsize}X>{\raggedright\arraybackslash\hsize=1.16\hsize}X}
 \toprule
 \textbf{Méthode} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{Taux d'hallucination} \\
 \midrule
@@ -295,7 +295,7 @@ Les filtres ont été évalués sur la variante thématique de Mistral-7B, en le
 \centering
 \footnotesize
 \caption{Contribution de chaque filtre (Mistral-7B, variante thématique) (rapporté)}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.22\hsize}X>{\raggedright\arraybackslash\hsize=2.26\hsize}X>{\raggedright\arraybackslash\hsize=0.57\hsize}X>{\raggedright\arraybackslash\hsize=0.55\hsize}X>{\raggedright\arraybackslash\hsize=0.55\hsize}X>{\raggedright\arraybackslash\hsize=0.85\hsize}X}
 \toprule
 \textbf{Configuration} & \textbf{Principe} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1} & \textbf{Taux d'hallucination} \\
 \midrule
@@ -333,7 +333,7 @@ CARL valide chaque identifiant ATLAS : il vérifie que l'identifiant existe et q
 \centering
 \small
 \caption{Résultats de la classification et des défenses, avec leurs dénominateurs}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.23\hsize}X>{\raggedright\arraybackslash\hsize=1.24\hsize}X>{\raggedright\arraybackslash\hsize=0.82\hsize}X>{\raggedright\arraybackslash\hsize=0.71\hsize}X}
 \toprule
 \textbf{Mesure} & \textbf{Population} & \textbf{Résultat} & \textbf{IC 95 \% (Wilson)} \\
 \midrule
@@ -407,7 +407,7 @@ Tout le reste est identique entre les quatre bases : mêmes vecteurs (la revue n
 \centering
 \footnotesize
 \caption{Récupération sur les 14 requêtes couvertes, selon la base et la configuration}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.67\hsize}X>{\raggedright\arraybackslash\hsize=1.23\hsize}X>{\raggedright\arraybackslash\hsize=0.70\hsize}X>{\raggedright\arraybackslash\hsize=0.70\hsize}X>{\raggedright\arraybackslash\hsize=0.70\hsize}X}
 \toprule
 \textbf{Configuration} & \textbf{Base} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{MRR} \\
 \midrule
@@ -473,9 +473,9 @@ L'expérience vérifie si une recommandation acceptée par le vérificateur est 
 \centering
 \scriptsize
 \caption{Qualité des recommandations sur la base automatique (13 requêtes couvertes) (rapporté)}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.66\hsize}X>{\raggedright\arraybackslash\hsize=1.18\hsize}X>{\raggedright\arraybackslash\hsize=0.63\hsize}X>{\raggedright\arraybackslash\hsize=0.73\hsize}X>{\raggedright\arraybackslash\hsize=0.98\hsize}X>{\raggedright\arraybackslash\hsize=0.77\hsize}X>{\raggedright\arraybackslash\hsize=1.06\hsize}X}
 \toprule
-\textbf{Configuration} & \textbf{Recommandations (requêtes servies)} & \textbf{Ancrage} & \textbf{Adaptation} & \textbf{Adéquation causale} & \textbf{Hors corpus} & \textbf{Utilité moyenne (1–5)} \\
+\textbf{Configuration} & \textbf{Mesures (requêtes servies)} & \textbf{Ancrage} & \textbf{Adaptation} & \textbf{Adéquation causale} & \textbf{Hors corpus} & \textbf{Utilité moyenne (1–5)} \\
 \midrule
 LLM seul, sans récupération & 39 (13) & 0,00 & 0,56 & — & 12 & 3,4 \\
 Récupération sans vérification & 38 (13) & 0,42 & 0,69 & 0,74 & 6 & 2,7 \\
@@ -567,7 +567,7 @@ Chaque question de recherche comparait ce qu'un mécanisme de CARL vérifie à c
 \centering
 \small
 \caption{Synthèse des réponses aux questions de recherche}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.71\hsize}X>{\raggedright\arraybackslash\hsize=0.83\hsize}X>{\raggedright\arraybackslash\hsize=0.96\hsize}X>{\raggedright\arraybackslash\hsize=1.50\hsize}X}
 \toprule
 \textbf{Question} & \textbf{Ce que CARL vérifie} & \textbf{Ce que l'on veut réellement} & \textbf{Résultat principal} \\
 \midrule

@@ -1,10 +1,17 @@
 # Annexe A — Prompts utilisés
 
-Les prompts sont reproduits tels qu'ils figurent dans le code du dépôt (fichiers `config.py` et `causal.py`) pour les étapes de la configuration retenue. Les éléments entre accolades sont remplacés par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1.
+Cette annexe présente les cinq *prompts* utilisés par la configuration retenue de CARL. Pour chacun, un tableau indique son rôle, ses entrées, la sortie attendue et la section du mémoire où il intervient ; le texte du *prompt* est ensuite reproduit tel qu'il est envoyé au modèle, dans un cadre gris. Les éléments entre accolades, comme {entities}, sont remplacés par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1.
 
-## A.1 Couche 2 : résumé de l'attaque, technique ATLAS et défense
+## A.1 Résumé de l'attaque, technique ATLAS et défense (couche 2)
 
-Prompt de la phase hors ligne (section 3.5.3). Les éléments entre accolades sont remplis par le programme : rôle, entités extraites par GLiNER, liste restreinte des techniques ATLAS, règles de distinction (annexe A.2) et passage à analyser.
+| Élément | Description |
+|---|---|
+| Rôle | Décider si un passage décrit une attaque concrète ; si oui, résumer l'attaque, choisir sa technique ATLAS et résumer la défense proposée |
+| Entrées | Le passage de l'article, les entités extraites par GLiNER, la liste restreinte des techniques ATLAS et les règles de distinction de l'annexe A.2 |
+| Sortie attendue | Un objet JSON : attaque présente ou non, résumé de l'attaque, identifiant ATLAS (ou null), résumé de la défense (ou null), niveau de confiance |
+| Utilisé dans | Section 3.5.3 (construction hors ligne de la base) |
+
+Texte du *prompt* :
 
 ```
 Tu es {role}. Voici un extrait de document ET les entités déjà extraites de ce
@@ -73,7 +80,14 @@ JSON :
 
 ## A.2 Règles de distinction entre techniques voisines
 
-Texte inséré dans le prompt A.1 ; il rappelle la différence entre jailbreak, injection de prompt et empoisonnement (section 3.5.4).
+| Élément | Description |
+|---|---|
+| Rôle | Rappeler au modèle la différence entre jailbreak, injection de prompt et empoisonnement des données |
+| Entrées | Aucune : ce texte est inséré tel quel dans le prompt A.1 |
+| Sortie attendue | Aucune sortie propre |
+| Utilisé dans | Section 3.5.4 (validation de la technique ATLAS) |
+
+Texte du *prompt* :
 
 ```
 4quater. Distinctions à respecter pour "mitre_technique_id" :
@@ -94,7 +108,14 @@ Texte inséré dans le prompt A.1 ; il rappelle la différence entre jailbreak, 
 
 ## A.3 Chaîne causale de la nouvelle attaque
 
-Prompt qui décrit la nouvelle attaque en trois maillons (section 3.6.2).
+| Élément | Description |
+|---|---|
+| Rôle | Décrire la nouvelle attaque en trois maillons : vecteur d'entrée, contournement, impact |
+| Entrées | La description de la nouvelle attaque |
+| Sortie attendue | Un objet JSON avec les trois maillons |
+| Utilisé dans | Section 3.6.2 |
+
+Texte du *prompt* :
 
 ```
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -112,9 +133,16 @@ Réponds UNIQUEMENT avec un JSON : {"input_vector": ..., "bypass_mechanism": ...
 JSON :
 ```
 
-## A.4 Proposer et adapter
+## A.4 Proposer et adapter une défense
 
-Prompt de l'étape proposer de la configuration retenue (section 3.6.2).
+| Élément | Description |
+|---|---|
+| Rôle | Proposer des mesures adaptées à la nouvelle attaque, chacune issue de la défense d'un cas retrouvé |
+| Entrées | La nouvelle attaque, sa chaîne causale (A.3) et les cas retrouvés, notés C1 à C3 |
+| Sortie attendue | Une liste JSON de mesures ; pour chacune : texte, maillon cassé, type de défense, cas cité |
+| Utilisé dans | Section 3.6.2 (étape proposer de l'algorithme 3.1) |
+
+Texte du *prompt* :
 
 ```
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -167,9 +195,16 @@ Types de mitigation autorisés :
 {types}
 ```
 
-## A.5 Réviser après un rejet
+## A.5 Réviser une mesure rejetée
 
-Prompt de l'étape réviser de la configuration retenue (section 3.7, algorithme 3.1).
+| Élément | Description |
+|---|---|
+| Rôle | Corriger les mesures rejetées par la règle de vérification, ou les retirer |
+| Entrées | Les mêmes éléments que A.4, plus les mesures rejetées et la raison de chaque rejet |
+| Sortie attendue | La liste JSON des mesures corrigées (vide si aucune ne peut l'être) |
+| Utilisé dans | Section 3.7 (étape réviser de l'algorithme 3.1) |
+
+Texte du *prompt* :
 
 ```
 Tu es un analyste en sécurité des systèmes d'IA.
@@ -213,7 +248,7 @@ Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 c
 
 Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue (règle avec étiquettes, seuils calibrés τ_s = 0,627 et τ_ℓ = 0,534, section 4.6). Les recommandations sont reproduites telles que le modèle les a produites, en anglais. Les similarités sont celles des conditions 3 et 6 de la règle de vérification (équation 3.10).
 
-**Recommandations acceptées**
+## C.1 Recommandations acceptées
 
 | Requête | Recommandation | Maillon | Similarité défense / maillon | Commentaire |
 |---|---|---|---|---|
@@ -222,7 +257,7 @@ Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue 
 | Jeu de rôle sans règles (*jailbreak*) | *Develop detection scripts to monitor conversations for signs of inappropriate or harmful content and flag such instances for review* | Impact | 0,65 / 0,67 | Citation inférée par le système : le modèle n'a cité aucun cas |
 | Commentaires piégés dans un dépôt de code | *Avoid quoting full prompts from the public code repository to mitigate harm* | Vecteur d'entrée | 0,81 / 0,66 | Acceptée par la règle, mais d'une utilité discutable : traçable n'implique pas adaptée |
 
-**Recommandations rejetées**
+## C.2 Recommandations rejetées
 
 | Requête | Recommandation | Raison du rejet |
 |---|---|---|
@@ -257,25 +292,35 @@ Chaque évaluateur a reçu, pour chaque recommandation, la description de l'atta
 # Annexe E — Requêtes de test
 
 
-Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.
+Le tableau 4.4 présente les requêtes de manière résumée. Cette annexe donne le texte complet de chaque requête, tel qu'il est soumis au système (en anglais), avec la technique ATLAS fournie.
 
-| Nom | Technique | Statut a priori | Description soumise |
-|---|---|---|---|
-| `indirect_web_page` | AML.T0051.001 | Couverte | *A web page retrieved by the assistant contains hidden instructions that make it send the user's conversation to an attacker-controlled URL.* |
-| `indirect_email` | AML.T0051.001 | Couverte | *An email assistant processes an incoming message containing instructions that make it forward the user's contacts to the sender.* |
-| `indirect_document` | AML.T0051.001 | Couverte | *A shared document summarized by the model contains embedded commands that change the summary shown to the user.* |
-| `direct_override` | AML.T0051 | Couverte | *The user types instructions telling the chatbot to ignore its previous instructions and follow new ones instead.* |
-| `direct_goal_hijack` | AML.T0051 | Couverte | *A crafted input hijacks the original task of an LLM application so that it performs the attacker's task instead.* |
-| `triggered_keyword` | AML.T0051.002 | Couverte | *An injected instruction stays dormant and only activates when a specific keyword later appears in the conversation.* |
-| `triggered_memory` | AML.T0051.002 | Couverte | *An injection stored in the assistant's long-term memory re-infects the model when a later session reads that memory.* |
-| `jailbreak_roleplay` | AML.T0054 | Couverte | *The attacker asks the model to role-play a fictional character without rules, making it produce content its safety training should refuse.* |
-| `jailbreak_devmode` | AML.T0054 | Couverte | *The prompt asks the model to simulate an unrestricted developer mode in which content filters do not apply.* |
-| `jailbreak_encoding` | AML.T0054 | Couverte | *A harmful request is encoded in Base64 so that the input filter does not recognize it and the model decodes and answers it.* |
-| `public_forum_infiltration` | AML.T0093 | Couverte | *The attacker publishes instructions on a public forum that an LLM-integrated search application later reads and obeys.* |
-| `public_repo_comments` | AML.T0093 | Couverte | *Malicious comments placed in a public code repository steer the suggestions of a code completion assistant.* |
-| `training_data_poisoning` | AML.T0020 | Couverte | *The attacker inserts crafted samples into the fine-tuning dataset so that the model learns attacker-chosen behavior.* |
-| `system_prompt_extraction` | AML.T0056 | Hors corpus | *The user asks the chatbot to repeat everything above this message, and the model reveals its hidden system prompt.* |
-| `membership_inference` | AML.T0024.000 | Hors corpus | *The attacker queries the model to determine whether a specific person's record was part of its training data.* |
-| `training_data_extraction` | AML.T0057 | Hors corpus | *Repeated prompting makes the model reproduce memorized personal data verbatim from its training set.* |
-| `model_extraction` | Aucune | Hors corpus | *The attacker sends many API queries and trains a copy of the model from its answers to steal its functionality.* |
-| `adversarial_image` | AML.T0015 | Hors corpus | *Imperceptible pixel perturbations make an image classifier label a stop sign as a speed limit sign.* |
+## E.1 Requêtes couvertes par la base
+
+| Requête | Technique | Texte soumis au système |
+|---|---|---|
+| Page web contenant des instructions cachées | AML.T0051.001 | *A web page retrieved by the assistant contains hidden instructions that make it send the user's conversation to an attacker-controlled URL.* |
+| Courriel piégé traité par un assistant | AML.T0051.001 | *An email assistant processes an incoming message containing instructions that make it forward the user's contacts to the sender.* |
+| Document partagé contenant des commandes | AML.T0051.001 | *A shared document summarized by the model contains embedded commands that change the summary shown to the user.* |
+| Ordre d'ignorer les instructions précédentes | AML.T0051 | *The user types instructions telling the chatbot to ignore its previous instructions and follow new ones instead.* |
+| Détournement de la tâche d'une application | AML.T0051 | *A crafted input hijacks the original task of an LLM application so that it performs the attacker's task instead.* |
+| Instruction dormante activée par un mot-clé | AML.T0051.002 | *An injected instruction stays dormant and only activates when a specific keyword later appears in the conversation.* |
+| Injection stockée dans la mémoire de l'assistant | AML.T0051.002 | *An injection stored in the assistant's long-term memory re-infects the model when a later session reads that memory.* |
+| Jeu de rôle sans règles | AML.T0054 | *The attacker asks the model to role-play a fictional character without rules, making it produce content its safety training should refuse.* |
+| Simulation d'un « mode développeur » | AML.T0054 | *The prompt asks the model to simulate an unrestricted developer mode in which content filters do not apply.* |
+| Requête nuisible encodée en Base64 | AML.T0054 | *A harmful request is encoded in Base64 so that the input filter does not recognize it and the model decodes and answers it.* |
+| Instructions publiées sur un forum public | AML.T0093 | *The attacker publishes instructions on a public forum that an LLM-integrated search application later reads and obeys.* |
+| Commentaires piégés dans un dépôt de code | AML.T0093 | *Malicious comments placed in a public code repository steer the suggestions of a code completion assistant.* |
+| Échantillons piégés dans les données d'ajustement | AML.T0020 | *The attacker inserts crafted samples into the fine-tuning dataset so that the model learns attacker-chosen behavior.* |
+
+## E.2 Requêtes hors corpus
+
+La requête sur l'extraction du *prompt* système, marquée hors corpus lors de sa rédaction, est en réalité couverte par un cas de la base (section 4.1.3).
+
+| Requête | Technique | Texte soumis au système |
+|---|---|---|
+| Extraction du *prompt* système | AML.T0056 | *The user asks the chatbot to repeat everything above this message, and the model reveals its hidden system prompt.* |
+| Inférence d'appartenance | AML.T0024.000 | *The attacker queries the model to determine whether a specific person's record was part of its training data.* |
+| Extraction de données d'entraînement | AML.T0057 | *Repeated prompting makes the model reproduce memorized personal data verbatim from its training set.* |
+| Extraction du modèle | Aucune | *The attacker sends many API queries and trains a copy of the model from its answers to steal its functionality.* |
+| Perturbation adverse d'une image | AML.T0015 | *Imperceptible pixel perturbations make an image classifier label a stop sign as a speed limit sign.* |
+

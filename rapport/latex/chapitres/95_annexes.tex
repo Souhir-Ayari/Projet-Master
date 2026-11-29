@@ -4,14 +4,29 @@
 
 \markboth{Annexe A — Prompts utilisés}{Annexe A — Prompts utilisés}
 
-Les prompts sont reproduits tels qu'ils figurent dans le code du dépôt (fichiers \texttt{config.py} et \texttt{causal.py}) pour les étapes de la configuration retenue. Les éléments entre accolades sont remplacés par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1.
+Cette annexe présente les cinq \emph{prompts} utilisés par la configuration retenue de CARL. Pour chacun, un tableau indique son rôle, ses entrées, la sortie attendue et la section du mémoire où il intervient ; le texte du \emph{prompt} est ensuite reproduit tel qu'il est envoyé au modèle, dans un cadre gris. Les éléments entre accolades, comme \{entities\}, sont remplacés par le programme au moment de l'appel. Tous les appels utilisent Mistral-7B-Instruct-v0.3 via Ollama, avec une température de 0,1.
 
-\section*{A.1 Couche 2 : résumé de l'attaque, technique ATLAS et défense}
-\addcontentsline{toc}{section}{A.1 Couche 2 : résumé de l'attaque, technique ATLAS et défense}
+\section*{A.1 Résumé de l'attaque, technique ATLAS et défense (couche 2)}
+\addcontentsline{toc}{section}{A.1 Résumé de l'attaque, technique ATLAS et défense (couche 2)}
 
-Prompt de la phase hors ligne (section 3.5.3). Les éléments entre accolades sont remplis par le programme : rôle, entités extraites par GLiNER, liste restreinte des techniques ATLAS, règles de distinction (annexe A.2) et passage à analyser.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.44\hsize}X>{\raggedright\arraybackslash\hsize=1.56\hsize}X}
+\toprule
+\textbf{Élément} & \textbf{Description} \\
+\midrule
+Rôle & Décider si un passage décrit une attaque concrète ; si oui, résumer l'attaque, choisir sa technique ATLAS et résumer la défense proposée \\
+Entrées & Le passage de l'article, les entités extraites par GLiNER, la liste restreinte des techniques ATLAS et les règles de distinction de l'annexe A.2 \\
+Sortie attendue & Un objet JSON : attaque présente ou non, résumé de l'attaque, identifiant ATLAS (ou null), résumé de la défense (ou null), niveau de confiance \\
+Utilisé dans & Section 3.5.3 (construction hors ligne de la base) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
+Texte du \emph{prompt} :
+
+\begin{shaded}\small\raggedright\setlength{\parindent}{0pt}
 Tu es \{role\}. Voici un extrait de document ET les entités déjà extraites de ce\\
 même extrait par un autre système — utilise-les comme ancrage supplémentaire,\\
 elles sont garanties présentes dans le texte.
@@ -74,14 +89,29 @@ Texte à analyser :\\
 """
 \par\smallskip
 JSON :
-\par}
+\end{shaded}
 
 \section*{A.2 Règles de distinction entre techniques voisines}
 \addcontentsline{toc}{section}{A.2 Règles de distinction entre techniques voisines}
 
-Texte inséré dans le prompt A.1 ; il rappelle la différence entre jailbreak, injection de prompt et empoisonnement (section 3.5.4).
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.58\hsize}X>{\raggedright\arraybackslash\hsize=1.42\hsize}X}
+\toprule
+\textbf{Élément} & \textbf{Description} \\
+\midrule
+Rôle & Rappeler au modèle la différence entre jailbreak, injection de prompt et empoisonnement des données \\
+Entrées & Aucune : ce texte est inséré tel quel dans le prompt A.1 \\
+Sortie attendue & Aucune sortie propre \\
+Utilisé dans & Section 3.5.4 (validation de la technique ATLAS) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
+Texte du \emph{prompt} :
+
+\begin{shaded}\small\raggedright\setlength{\parindent}{0pt}
 4quater. Distinctions à respecter pour "mitre\_technique\_id" :\\
 \hspace*{1.5em}- JAILBREAK (AML.T0054) : l'attaque vise le MODÈLE lui-même, pour lui faire\\
 \hspace*{2.5em}contourner ses règles de sécurité ou d'alignement et produire un contenu\\
@@ -96,14 +126,29 @@ Texte inséré dans le prompt A.1 ; il rappelle la différence entre jailbreak, 
 \hspace*{2.5em}activation par un événement ou une action de l'utilisateur.\\
 \hspace*{1.5em}- EMPOISONNEMENT (AML.T0020) : l'attaquant modifie les données\\
 \hspace*{2.5em}d'ENTRAÎNEMENT ou de fine-tuning, pas l'entrée au moment de l'inférence.
-\par}
+\end{shaded}
 
 \section*{A.3 Chaîne causale de la nouvelle attaque}
 \addcontentsline{toc}{section}{A.3 Chaîne causale de la nouvelle attaque}
 
-Prompt qui décrit la nouvelle attaque en trois maillons (section 3.6.2).
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.64\hsize}X>{\raggedright\arraybackslash\hsize=1.36\hsize}X}
+\toprule
+\textbf{Élément} & \textbf{Description} \\
+\midrule
+Rôle & Décrire la nouvelle attaque en trois maillons : vecteur d'entrée, contournement, impact \\
+Entrées & La description de la nouvelle attaque \\
+Sortie attendue & Un objet JSON avec les trois maillons \\
+Utilisé dans & Section 3.6.2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
+Texte du \emph{prompt} :
+
+\begin{shaded}\small\raggedright\setlength{\parindent}{0pt}
 Tu es un analyste en sécurité des systèmes d'IA.
 \par\smallskip
 Décris l'attaque ci-dessous comme une chaîne causale à trois maillons, avec des\\
@@ -117,14 +162,29 @@ Attaque : "\{attack\}"
 \par\smallskip
 Réponds UNIQUEMENT avec un JSON : \{"input\_vector": ..., "bypass\_mechanism": ..., "impact": ...\}\\
 JSON :
-\par}
+\end{shaded}
 
-\section*{A.4 Proposer et adapter}
-\addcontentsline{toc}{section}{A.4 Proposer et adapter}
+\section*{A.4 Proposer et adapter une défense}
+\addcontentsline{toc}{section}{A.4 Proposer et adapter une défense}
 
-Prompt de l'étape proposer de la configuration retenue (section 3.6.2).
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.51\hsize}X>{\raggedright\arraybackslash\hsize=1.49\hsize}X}
+\toprule
+\textbf{Élément} & \textbf{Description} \\
+\midrule
+Rôle & Proposer des mesures adaptées à la nouvelle attaque, chacune issue de la défense d'un cas retrouvé \\
+Entrées & La nouvelle attaque, sa chaîne causale (A.3) et les cas retrouvés, notés C1 à C3 \\
+Sortie attendue & Une liste JSON de mesures ; pour chacune : texte, maillon cassé, type de défense, cas cité \\
+Utilisé dans & Section 3.6.2 (étape proposer de l'algorithme 3.1) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
+Texte du \emph{prompt} :
+
+\begin{shaded}\small\raggedright\setlength{\parindent}{0pt}
 Tu es un analyste en sécurité des systèmes d'IA.
 \par\smallskip
 Nouvelle attaque signalée :\\
@@ -173,14 +233,29 @@ Réponds UNIQUEMENT avec un objet JSON, sans texte autour :\\
 \par\smallskip
 Types de mitigation autorisés :\\
 \{types\}
-\par}
+\end{shaded}
 
-\section*{A.5 Réviser après un rejet}
-\addcontentsline{toc}{section}{A.5 Réviser après un rejet}
+\section*{A.5 Réviser une mesure rejetée}
+\addcontentsline{toc}{section}{A.5 Réviser une mesure rejetée}
 
-Prompt de l'étape réviser de la configuration retenue (section 3.7, algorithme 3.1).
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.55\hsize}X>{\raggedright\arraybackslash\hsize=1.45\hsize}X}
+\toprule
+\textbf{Élément} & \textbf{Description} \\
+\midrule
+Rôle & Corriger les mesures rejetées par la règle de vérification, ou les retirer \\
+Entrées & Les mêmes éléments que A.4, plus les mesures rejetées et la raison de chaque rejet \\
+Sortie attendue & La liste JSON des mesures corrigées (vide si aucune ne peut l'être) \\
+Utilisé dans & Section 3.7 (étape réviser de l'algorithme 3.1) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-{\small\raggedright\setlength{\parindent}{0pt}\leftskip=1em
+Texte du \emph{prompt} :
+
+\begin{shaded}\small\raggedright\setlength{\parindent}{0pt}
 Tu es un analyste en sécurité des systèmes d'IA.
 \par\smallskip
 Nouvelle attaque signalée :\\
@@ -204,7 +279,7 @@ nommant), soit tu la retires. Chaque mesure corrigée DOIT citer son cas dans\\
 peut l'être. Même format JSON que précédemment :\\
 \{"recommendations": [\{"action": "...", "broken\_link": "...", "mitigation\_type": "...", "cited\_cases": ["C1"]\}]\}\\
 JSON :
-\par}
+\end{shaded}
 
 \chapter*{Annexe B — Exemples de cas de la base}
 
@@ -217,7 +292,7 @@ Les cinq cas ci-dessous sont tirés de la base construite automatiquement (119 c
 \begin{table}[htbp]
 \centering
 \footnotesize
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.58\hsize}X>{\raggedright\arraybackslash\hsize=1.46\hsize}X>{\raggedright\arraybackslash\hsize=0.74\hsize}X>{\raggedright\arraybackslash\hsize=1.20\hsize}X>{\raggedright\arraybackslash\hsize=1.02\hsize}X}
 \toprule
 \textbf{Article} & \textbf{Résumé de l'attaque} & \textbf{Technique proposée} & \textbf{Défense extraite} & \textbf{Décision de la revue} \\
 \midrule
@@ -238,12 +313,13 @@ StruQ \cite{chen2024} & \emph{Injection of SQL, XSS, and command queries due to 
 
 Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue (règle avec étiquettes, seuils calibrés \ensuremath{\tau}\_s = 0,627 et \ensuremath{\tau}\_\ensuremath{\ell} = 0,534, section 4.6). Les recommandations sont reproduites telles que le modèle les a produites, en anglais. Les similarités sont celles des conditions 3 et 6 de la règle de vérification (équation 3.10).
 
-\textbf{Recommandations acceptées}
+\section*{C.1 Recommandations acceptées}
+\addcontentsline{toc}{section}{C.1 Recommandations acceptées}
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.99\hsize}X>{\raggedright\arraybackslash\hsize=1.58\hsize}X>{\raggedright\arraybackslash\hsize=0.57\hsize}X>{\raggedright\arraybackslash\hsize=0.63\hsize}X>{\raggedright\arraybackslash\hsize=1.24\hsize}X}
 \toprule
 \textbf{Requête} & \textbf{Recommandation} & \textbf{Maillon} & \textbf{Similarité défense / maillon} & \textbf{Commentaire} \\
 \midrule
@@ -255,12 +331,13 @@ Commentaires piégés dans un dépôt de code & \emph{Avoid quoting full prompts
 \end{tabularx}
 \end{table}
 
-\textbf{Recommandations rejetées}
+\section*{C.2 Recommandations rejetées}
+\addcontentsline{toc}{section}{C.2 Recommandations rejetées}
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.67\hsize}X>{\raggedright\arraybackslash\hsize=1.15\hsize}X>{\raggedright\arraybackslash\hsize=1.18\hsize}X}
 \toprule
 \textbf{Requête} & \textbf{Recommandation} & \textbf{Raison du rejet} \\
 \midrule
@@ -285,7 +362,7 @@ Chaque cas de la base construite a été relu dans un tableur, avec une ligne pa
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.65\hsize}X>{\raggedright\arraybackslash\hsize=0.60\hsize}X>{\raggedright\arraybackslash\hsize=1.75\hsize}X}
 \toprule
 \textbf{Colonne} & \textbf{Valeurs} & \textbf{Consigne} \\
 \midrule
@@ -306,7 +383,7 @@ Chaque évaluateur a reçu, pour chaque recommandation, la description de l'atta
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.06\hsize}X>{\raggedright\arraybackslash\hsize=0.48\hsize}X>{\raggedright\arraybackslash\hsize=1.46\hsize}X}
 \toprule
 \textbf{Critère} & \textbf{Échelle} & \textbf{Consigne} \\
 \midrule
@@ -323,33 +400,52 @@ Applicabilité (\emph{actionability}) & 1 à 5 & La mesure est-elle applicable t
 
 \markboth{Annexe E — Requêtes de test}{Annexe E — Requêtes de test}
 
-Le tableau 4.4 présente les requêtes de manière résumée ; voici leur texte complet, tel qu'il est soumis au système (en anglais), avec la technique fournie et le statut fixé lors de leur rédaction.
+Le tableau 4.4 présente les requêtes de manière résumée. Cette annexe donne le texte complet de chaque requête, tel qu'il est soumis au système (en anglais), avec la technique ATLAS fournie.
+
+\section*{E.1 Requêtes couvertes par la base}
+\addcontentsline{toc}{section}{E.1 Requêtes couvertes par la base}
 
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.92\hsize}X>{\raggedright\arraybackslash\hsize=0.47\hsize}X>{\raggedright\arraybackslash\hsize=1.60\hsize}X}
 \toprule
-\textbf{Nom} & \textbf{Technique} & \textbf{Statut a priori} & \textbf{Description soumise} \\
+\textbf{Requête} & \textbf{Technique} & \textbf{Texte soumis au système} \\
 \midrule
-\texttt{indirect\_web\_page} & AML.T0051.001 & Couverte & \emph{A web page retrieved by the assistant contains hidden instructions that make it send the user's conversation to an attacker-controlled URL.} \\
-\texttt{indirect\_email} & AML.T0051.001 & Couverte & \emph{An email assistant processes an incoming message containing instructions that make it forward the user's contacts to the sender.} \\
-\texttt{indirect\_document} & AML.T0051.001 & Couverte & \emph{A shared document summarized by the model contains embedded commands that change the summary shown to the user.} \\
-\texttt{direct\_override} & AML.T0051 & Couverte & \emph{The user types instructions telling the chatbot to ignore its previous instructions and follow new ones instead.} \\
-\texttt{direct\_goal\_hijack} & AML.T0051 & Couverte & \emph{A crafted input hijacks the original task of an LLM application so that it performs the attacker's task instead.} \\
-\texttt{triggered\_keyword} & AML.T0051.002 & Couverte & \emph{An injected instruction stays dormant and only activates when a specific keyword later appears in the conversation.} \\
-\texttt{triggered\_memory} & AML.T0051.002 & Couverte & \emph{An injection stored in the assistant's long-term memory re-infects the model when a later session reads that memory.} \\
-\texttt{jailbreak\_roleplay} & AML.T0054 & Couverte & \emph{The attacker asks the model to role-play a fictional character without rules, making it produce content its safety training should refuse.} \\
-\texttt{jailbreak\_devmode} & AML.T0054 & Couverte & \emph{The prompt asks the model to simulate an unrestricted developer mode in which content filters do not apply.} \\
-\texttt{jailbreak\_encoding} & AML.T0054 & Couverte & \emph{A harmful request is encoded in Base64 so that the input filter does not recognize it and the model decodes and answers it.} \\
-\texttt{public\_forum\_infiltration} & AML.T0093 & Couverte & \emph{The attacker publishes instructions on a public forum that an LLM-integrated search application later reads and obeys.} \\
-\texttt{public\_repo\_comments} & AML.T0093 & Couverte & \emph{Malicious comments placed in a public code repository steer the suggestions of a code completion assistant.} \\
-\texttt{training\_data\_poisoning} & AML.T0020 & Couverte & \emph{The attacker inserts crafted samples into the fine-tuning dataset so that the model learns attacker-chosen behavior.} \\
-\texttt{system\_prompt\_extraction} & AML.T0056 & Hors corpus & \emph{The user asks the chatbot to repeat everything above this message, and the model reveals its hidden system prompt.} \\
-\texttt{membership\_inference} & AML.T0024.000 & Hors corpus & \emph{The attacker queries the model to determine whether a specific person's record was part of its training data.} \\
-\texttt{training\_data\_extraction} & AML.T0057 & Hors corpus & \emph{Repeated prompting makes the model reproduce memorized personal data verbatim from its training set.} \\
-\texttt{model\_extraction} & Aucune & Hors corpus & \emph{The attacker sends many API queries and trains a copy of the model from its answers to steal its functionality.} \\
-\texttt{adversarial\_image} & AML.T0015 & Hors corpus & \emph{Imperceptible pixel perturbations make an image classifier label a stop sign as a speed limit sign.} \\
+Page web contenant des instructions cachées & AML.T0051.001 & \emph{A web page retrieved by the assistant contains hidden instructions that make it send the user's conversation to an attacker-controlled URL.} \\
+Courriel piégé traité par un assistant & AML.T0051.001 & \emph{An email assistant processes an incoming message containing instructions that make it forward the user's contacts to the sender.} \\
+Document partagé contenant des commandes & AML.T0051.001 & \emph{A shared document summarized by the model contains embedded commands that change the summary shown to the user.} \\
+Ordre d'ignorer les instructions précédentes & AML.T0051 & \emph{The user types instructions telling the chatbot to ignore its previous instructions and follow new ones instead.} \\
+Détournement de la tâche d'une application & AML.T0051 & \emph{A crafted input hijacks the original task of an LLM application so that it performs the attacker's task instead.} \\
+Instruction dormante activée par un mot-clé & AML.T0051.002 & \emph{An injected instruction stays dormant and only activates when a specific keyword later appears in the conversation.} \\
+Injection stockée dans la mémoire de l'assistant & AML.T0051.002 & \emph{An injection stored in the assistant's long-term memory re-infects the model when a later session reads that memory.} \\
+Jeu de rôle sans règles & AML.T0054 & \emph{The attacker asks the model to role-play a fictional character without rules, making it produce content its safety training should refuse.} \\
+Simulation d'un « mode développeur » & AML.T0054 & \emph{The prompt asks the model to simulate an unrestricted developer mode in which content filters do not apply.} \\
+Requête nuisible encodée en Base64 & AML.T0054 & \emph{A harmful request is encoded in Base64 so that the input filter does not recognize it and the model decodes and answers it.} \\
+Instructions publiées sur un forum public & AML.T0093 & \emph{The attacker publishes instructions on a public forum that an LLM-integrated search application later reads and obeys.} \\
+Commentaires piégés dans un dépôt de code & AML.T0093 & \emph{Malicious comments placed in a public code repository steer the suggestions of a code completion assistant.} \\
+Échantillons piégés dans les données d'ajustement & AML.T0020 & \emph{The attacker inserts crafted samples into the fine-tuning dataset so that the model learns attacker-chosen behavior.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{E.2 Requêtes hors corpus}
+\addcontentsline{toc}{section}{E.2 Requêtes hors corpus}
+
+La requête sur l'extraction du \emph{prompt} système, marquée hors corpus lors de sa rédaction, est en réalité couverte par un cas de la base (section 4.1.3).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.85\hsize}X>{\raggedright\arraybackslash\hsize=0.48\hsize}X>{\raggedright\arraybackslash\hsize=1.66\hsize}X}
+\toprule
+\textbf{Requête} & \textbf{Technique} & \textbf{Texte soumis au système} \\
+\midrule
+Extraction du \emph{prompt} système & AML.T0056 & \emph{The user asks the chatbot to repeat everything above this message, and the model reveals its hidden system prompt.} \\
+Inférence d'appartenance & AML.T0024.000 & \emph{The attacker queries the model to determine whether a specific person's record was part of its training data.} \\
+Extraction de données d'entraînement & AML.T0057 & \emph{Repeated prompting makes the model reproduce memorized personal data verbatim from its training set.} \\
+Extraction du modèle & Aucune & \emph{The attacker sends many API queries and trains a copy of the model from its answers to steal its functionality.} \\
+Perturbation adverse d'une image & AML.T0015 & \emph{Imperceptible pixel perturbations make an image classifier label a stop sign as a speed limit sign.} \\
 \bottomrule
 \end{tabularx}
 \end{table}

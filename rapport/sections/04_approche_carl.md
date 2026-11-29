@@ -318,7 +318,7 @@ L'étape *proposer* demande au modèle une ou plusieurs mesures, fondées unique
 - adapter la défense de ce cas à la nouvelle attaque, au lieu de la recopier ;
 - indiquer le maillon de la chaîne causale qu'elle casse.
 
-Citer un cas est obligatoire. Lorsque le modèle omet la citation alors qu'il a vu les cas, CARL attribue la mesure au cas de R_q dont la défense est la plus proche, c* = argmax cos(e(r), e(μ_c)) parmi les cas dont la défense n'est pas « null », et la signale comme *citation inférée*. Elle est alors soumise aux mêmes contrôles qu'une mesure citée par le modèle. Les deux types de citation sont distingués dans la sortie et dans l'évaluation : une citation inférée montre d'où la mesure pourrait provenir, mais pas que le modèle s'est réellement appuyé sur ce cas.
+Citer un cas est obligatoire. Lorsque le modèle omet la citation alors qu'il a vu les cas, CARL attribue la mesure au cas de R_q dont la défense est la plus proche, c' = argmax cos(e(r), e(μ_c)) parmi les cas dont la défense n'est pas « null », et la signale comme *citation inférée*. Elle est alors soumise aux mêmes contrôles qu'une mesure citée par le modèle. Les deux types de citation sont distingués dans la sortie et dans l'évaluation : une citation inférée montre d'où la mesure pourrait provenir, mais pas que le modèle s'est réellement appuyé sur ce cas.
 
 Deux propriétés supplémentaires sont relevées pour chaque mesure r citant le cas c. Elles servent à l'évaluation et n'interviennent pas dans la décision :
 

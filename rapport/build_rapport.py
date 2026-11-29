@@ -291,7 +291,38 @@ def set_cell_shading(cell, hex_color):
     tcpr.append(shd)
 
 
-def add_table(doc, block):
+def column_widths(cells, ncol, total=16.0):
+    """Largeurs des colonnes, sur 16 cm au total.
+
+    Chaque colonne reçoit au moins la place de son mot le plus long (pour qu'aucun mot,
+    ni aucun identifiant ATLAS, ne soit coupé), puis la place restante est répartie
+    selon la longueur moyenne du contenu : les colonnes de texte long sont plus larges."""
+    import math
+    mins, weights = [], []
+    for j in range(ncol):
+        col = [r[j].replace("*", "") for r in cells if j < len(r)]
+        longest = max((len(w) for c in col for w in re.split(r"[\s/]+", c) if w), default=4)
+        mins.append(min(4.0, 0.45 + 0.23 * longest))
+        body = [len(r[j].replace("*", "")) for r in cells[1:] if j < len(r)] or [1]
+        weights.append(math.sqrt(max(sum(body) / len(body), 1)))
+    if sum(mins) >= total:  # trop de colonnes : on réduit tous les minimums
+        return [Cm(m * total / sum(mins)) for m in mins]
+    widths = [total * w / sum(weights) for w in weights]
+    for _ in range(ncol):
+        fixed = [j for j in range(ncol) if widths[j] <= mins[j]]
+        free = [j for j in range(ncol) if j not in fixed]
+        if not free:
+            break
+        rest = total - sum(mins[j] for j in fixed)
+        wsum = sum(weights[j] for j in free)
+        new = [mins[j] if j in fixed else rest * weights[j] / wsum for j in range(ncol)]
+        if new == widths:
+            break
+        widths = new
+    return [Cm(w) for w in widths]
+
+
+def add_table(doc, block, annex=False):
     rows = [r.strip() for r in block.splitlines() if r.strip().startswith("|")]
     rows = [r for r in rows if not re.match(r"^\|[\s:|-]+\|$", r)]
     cells = [[c.strip() for c in r.strip("|").split("|")] for r in rows]
@@ -300,17 +331,27 @@ def add_table(doc, block):
     table = doc.add_table(rows=0, cols=ncol)
     table.style = doc.styles["Table Grid"]
     table.alignment = 1
+    long_table = annex
+    widths = column_widths(cells, ncol)
+    table.autofit = False
+    for j, col in enumerate(table.columns):
+        col.width = widths[j]  # grille du tableau (lue par Word et LibreOffice)
     for i, row in enumerate(cells):
         new_row = table.add_row()
         new_row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))  # une ligne ne se coupe pas
+        if i == 0:
+            new_row._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))  # en-tête répété
         tr = new_row.cells
         for j in range(ncol):
+            tr[j].width = widths[j]
             text = row[j] if j < len(row) else ""
             para = tr[j].paragraphs[0]
             para.paragraph_format.space_after = Pt(0)
             para.paragraph_format.first_line_indent = Cm(0)
             para.paragraph_format.keep_together = True
-            para.paragraph_format.keep_with_next = i < len(cells) - 1  # le tableau reste sur une page
+            # le tableau reste sur une page, sauf les longs tableaux d'annexe (sans légende),
+            # qui peuvent se poursuivre sur la page suivante avec l'en-tête répété
+            para.paragraph_format.keep_with_next = (i < len(cells) - 1) and (i == 0 or not long_table)
             if i == 0:
                 run = para.add_run(text.replace("**", ""))
                 run.bold = True
@@ -336,11 +377,19 @@ def add_markdown(doc, path, body, first):
     base = os.path.dirname(path)
     for block in blocks:
         if re.fullmatch(r"@@CODE\d+@@", block):
+            box = doc.add_table(rows=1, cols=1)
+            box.style = doc.styles["Table Grid"]
+            cell = box.rows[0].cells[0]
+            cell.width = Cm(16)
+            set_cell_shading(cell, "F2F2F2")
+            first_line = True
             for line in codes[int(block[6:-2])].splitlines():
-                p = doc.add_paragraph(style=body)
+                p = cell.paragraphs[0] if first_line else cell.add_paragraph()
+                first_line = False
+                p.style = doc.styles[body] if isinstance(body, str) else body
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT
                 p.paragraph_format.first_line_indent = Cm(0)
-                p.paragraph_format.left_indent = Cm(0.5 + 0.2 * (len(line) - len(line.lstrip())))
+                p.paragraph_format.left_indent = Cm(0.1 + 0.2 * (len(line) - len(line.lstrip())))
                 p.paragraph_format.space_after = Pt(0)
                 p.paragraph_format.space_before = Pt(0)
                 p.paragraph_format.line_spacing = 1.0
@@ -374,7 +423,7 @@ def add_markdown(doc, path, body, first):
             add_inline(p, caption)
             add_tc(p, caption, "t" if style == "Legende tableau" else "f")
         elif block.startswith("|"):
-            add_table(doc, block)
+            add_table(doc, block, annex=os.path.basename(path).startswith("95_"))
         elif block.startswith("> ") and re.search(r"\s\(\d+\.\d+\)$", block.strip()):
             # équation numérotée : formule en retrait, numéro aligné à droite
             formula, num = re.match(r"^(.*?)\s+(\(\d+\.\d+\))$", block[2:].strip(), re.S).groups()
