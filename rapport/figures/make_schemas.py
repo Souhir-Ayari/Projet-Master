@@ -247,11 +247,113 @@ def fig_confusion(csv_path):
     save(fig, "fig5_2_matrice_confusion.png")
 
 
+
+def fig_ch4_pipeline():
+    """Figure 4.1 — De chaque limite de l'état de l'art à l'étape de CARL qui y répond."""
+    fig, ax = plt.subplots(figsize=(13.5, 6.6))
+    ax.set_xlim(0, 16.0)
+    ax.set_ylim(-0.2, 7.4)
+    ax.axis("off")
+    cols = [
+        ("Source CTI", "OS1", "Extraction", ["Articles PDF", "Entités\n(GLiNER)", "Attaque + défense\n(Mistral-7B)"]),
+        ("ATT&CK limité", "OS2", "Ancrage", ["Technique\nMITRE ATLAS validée", "« null » si\naucune défense", "Base de 119 cas"]),
+        ("Granularité", "OS3", "Chaîne causale", ["Nouvelle attaque", "Vecteur d'entrée\n→ contournement\n→ impact"]),
+        ("Aucune défense", "OS4", "Cas similaires", ["Recherche\nk = 3 · θ = 0,6", "Mesure adaptée\nau maillon cassé"]),
+        ("Auto-validation", "OS5", "Vérification", ["Règle déterministe\nhors du LLM", "Mesure + cas cité\n(sinon : révision)"]),
+    ]
+    w, gap, x0 = 2.75, 0.4, 0.3
+    for k, (lim, os_, step, items) in enumerate(cols):
+        x = x0 + k * (w + gap)
+        box(ax, x, 6.6, w, 0.6, "Limite : " + lim, fc=ORANGE_L, ec=ORANGE, fs=10)
+        arrow(ax, x + w / 2, 6.55, x + w / 2, 6.15, color=INK2)
+        ax.text(x + w / 2 + 0.12, 6.33, os_, fontsize=10, fontweight="bold", color=BLUE_D, va="center")
+        ax.add_patch(FancyBboxPatch((x, 1.25), w, 4.85, boxstyle="round,pad=0.02,rounding_size=0.1",
+                                    fc="white", ec=BLUE, lw=1.3))
+        ax.text(x + w / 2, 5.75, step, ha="center", va="center", fontsize=12, fontweight="bold", color=BLUE_D)
+        n = len(items)
+        hb = 0.95 if n == 3 else 1.25
+        ys = [5.1 - (i + 1) * (hb + 0.35) + 0.35 for i in range(n)]
+        for i, (it, y) in enumerate(zip(items, ys)):
+            last = i == n - 1
+            box(ax, x + 0.2, y, w - 0.4, hb, it, fc=ORANGE_L if last else BLUE_L,
+                ec=ORANGE if last else BLUE, fs=10, bold=last)
+            if not last:
+                arrow(ax, x + w / 2, y - 0.02, x + w / 2, ys[i + 1] + hb + 0.02)
+        if k < len(cols) - 1:
+            arrow(ax, x + w + 0.03, 3.7, x + w + gap - 0.03, 3.7, color=INK2)
+    xa, xb = x0, x0 + 2 * w + gap
+    box(ax, xa, 0.3, xb - xa, 0.6, "Hors ligne : construire la base", fc=BLUE_L, ec=BLUE, fs=11, bold=True, color=BLUE_D)
+    xc = x0 + 2 * (w + gap)
+    box(ax, xc, 0.3, x0 + 5 * w + 4 * gap - xc, 0.6, "En ligne : répondre à une nouvelle attaque",
+        fc=ORANGE_L, ec=ORANGE, fs=11, bold=True, color=INK)
+    save(fig, "fig4_1_pipeline.png")
+
+
+def fig_ch4_architecture():
+    """Figure 4.2 — Architecture de CARL : construction hors ligne, recommandation en ligne, services partagés."""
+    fig, ax = plt.subplots(figsize=(13, 6.8))
+    ax.set_xlim(0, 15.5)
+    ax.set_ylim(-0.45, 8.0)
+    ax.axis("off")
+    # bloc hors ligne
+    ax.add_patch(FancyBboxPatch((0.1, 4.6), 10.6, 3.1, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                fc="#f5f9fe", ec=BLUE, lw=1.2))
+    ax.text(0.35, 7.35, "1 · Hors ligne : construction de la base (OS1, OS2)", fontsize=11.5, fontweight="bold", color=BLUE_D)
+    xs = [0.4, 3.0, 5.6, 8.2]
+    labels = ["Sources\n14 articles PDF", "Couche 1 : entités\nGLiNER (OS1)", "Couche 2 : résumés\nMistral-7B (OS1)",
+              "Validation ATLAS\n« null » (OS2)"]
+    for i, (x, l) in enumerate(zip(xs, labels)):
+        box(ax, x, 5.3, 2.2, 1.3, l, fc="white" if i == 0 else BLUE_L, ec=INK2 if i == 0 else BLUE, fs=10)
+        if i < 3:
+            arrow(ax, x + 2.23, 5.95, xs[i + 1] - 0.03, 5.95)
+    # bloc en ligne
+    ax.add_patch(FancyBboxPatch((0.1, -0.3), 10.6, 4.5, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                fc="#fffaf7", ec=ORANGE, lw=1.2))
+    ax.text(0.35, 3.85, "2 · En ligne : recommandation (OS3 à OS5)", fontsize=11.5, fontweight="bold", color=INK)
+    top = [(0.4, "Nouvelle attaque\ndescription en texte"), (3.0, "Chaîne causale\n3 maillons (OS3)"),
+           (5.6, "Recherche\nk = 3 · θ = 0,6 (OS4)")]
+    for i, (x, l) in enumerate(top):
+        box(ax, x, 2.35, 2.2, 1.2, l, fc="white" if i == 0 else BLUE_L, ec=INK2 if i == 0 else BLUE, fs=10)
+        if i < 2:
+            arrow(ax, x + 2.23, 2.95, top[i + 1][0] - 0.03, 2.95)
+    box(ax, 5.6, 0.6, 2.2, 1.2, "Proposer\nMistral-7B (OS4)", fs=10)
+    box(ax, 3.0, 0.6, 2.2, 1.2, "Vérifier\nrègle hors du LLM\n(OS5)", fs=10)
+    box(ax, 0.4, 0.6, 2.2, 1.2, "Réponse\nmesure + cas cité", fc=ORANGE_L, ec=ORANGE, fs=10, bold=True)
+    arrow(ax, 6.7, 2.32, 6.7, 1.83)
+    arrow(ax, 5.57, 1.35, 5.23, 1.35)
+    arrow(ax, 2.97, 1.2, 2.63, 1.2)
+    ax.add_patch(FancyArrowPatch((4.1, 0.57), (6.7, 0.57), connectionstyle="arc3,rad=0.35", arrowstyle="-|>",
+                                 mutation_scale=14, color=ORANGE, lw=1.4, ls="--"))
+    ax.text(5.4, -0.05, "révision si rejet", ha="center", fontsize=9.5, color=ORANGE)
+    # services partagés
+    ax.add_patch(FancyBboxPatch((11.1, -0.3), 4.2, 8.0, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                fc=GREY_L, ec="#999999", lw=1.2))
+    ax.text(11.35, 7.35, "Services partagés", fontsize=11.5, fontweight="bold", color=INK)
+    serv = [(6.2, "MITRE ATLAS\ntaxonomie"), (4.9, "Cas extraits\nfichier JSONL"), (3.0, "Base de cas indexée\n119 cas + vecteurs"),
+            (1.85, "Plongements\nnomic-embed-text"), (0.6, "LLM local\nOllama · Mistral-7B")]
+    for y, l in serv:
+        strong = l.startswith("Base")
+        box(ax, 11.4, y, 3.6, 0.95, l, fc=BLUE if strong else "white", ec=BLUE if strong else "#999999",
+            fs=10, bold=strong, color="white" if strong else INK)
+    arrow(ax, 10.43, 6.3, 11.37, 6.6, color=INK2)
+    arrow(ax, 10.43, 5.6, 11.37, 5.35, color=INK2)
+    ax.text(10.9, 6.15, "écrit", fontsize=9, color=INK2, ha="center")
+    ax.add_patch(FancyArrowPatch((15.05, 5.3), (15.05, 3.5), connectionstyle="arc3,rad=-0.3", arrowstyle="-|>",
+                                 mutation_scale=14, color=BLUE, lw=1.3, ls="--"))
+    ax.text(15.3, 4.4, "indexation", fontsize=9, color=BLUE, rotation=90, va="center")
+    arrow(ax, 7.83, 2.95, 11.37, 3.45, color=BLUE)
+    ax.text(9.6, 3.35, "recherche", fontsize=9, color=BLUE, ha="center")
+    arrow(ax, 7.83, 1.2, 11.37, 1.05, color=INK2)
+    ax.text(9.6, 1.25, "génère", fontsize=9, color=INK2, ha="center")
+    save(fig, "fig4_2_architecture.png")
+
 if __name__ == "__main__":
     fig_ch1_fosse()
     fig_ch2_cti()
     fig_ch2_etapes()
     # fig_ch3_positionnement()  (non retenue)
     fig_exemple_base64()
+    fig_ch4_pipeline()
+    fig_ch4_architecture()
     if len(sys.argv) > 1:
         fig_confusion(sys.argv[1])
