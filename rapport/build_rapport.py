@@ -91,6 +91,22 @@ def set_fonts(rpr_owner):
             del fonts.attrib[qn(attr)]
 
 
+TITRE_SANS_NUMERO = "Titre sans numero"            # niveau 4 de plan : dans la table, sans n° de page
+SOUS_TITRE_SANS_NUMERO = "Sous-titre sans numero"  # niveau 5 de plan
+TOC_CHAMP = 'TOC \\o "1-5" \\h \\z \\u \\n "4-5"'
+
+
+def toc_styles(doc):
+    """Les entrées sans numéro de page (niveaux 4 et 5) prennent l'aspect des niveaux 1 et 2."""
+    for lvl, ref in ((4, 1), (5, 2)):
+        try:
+            st, model = doc.styles["toc %d" % lvl], doc.styles["toc %d" % ref]
+        except KeyError:
+            continue
+        st.paragraph_format.left_indent = model.paragraph_format.left_indent or Cm(0)
+        st.font.bold = model.font.bold
+
+
 def heading_style(doc, name, size, level, before, after, color=NAVY):
     styles = doc.styles
     try:
@@ -375,6 +391,7 @@ def add_markdown(doc, path, body, first):
     text = re.sub(r"```\n(.*?)\n```", keep_code, text, flags=re.S)
     blocks = [b.strip() for b in text.split("\n\n") if b.strip()]
     base = os.path.dirname(path)
+    hors_numerotation = os.path.basename(path)[:2] in ("00", "90", "95")
     for block in blocks:
         if re.fullmatch(r"@@CODE\d+@@", block):
             box = doc.add_table(rows=1, cols=1)
@@ -400,16 +417,21 @@ def add_markdown(doc, path, body, first):
             continue
         if block.startswith("# "):
             title = block[2:].strip()
-            if title.startswith("Introduction générale"):
-                start_section(doc, numbered=True, restart=True)   # pages 1, 2… jusqu'à la conclusion
+            if title == "Résumé":
+                start_section(doc, numbered=False)   # résumé et abstract : sans numéro de page
+            elif title.startswith("Introduction générale"):
+                start_section(doc, numbered=True, restart=True)   # pages 1, 2… de l'introduction à la conclusion
+            elif title.startswith("Références bibliographiques"):
+                start_section(doc, numbered=False)   # références et annexes : sans numéro de page
             elif not first:
                 doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
             first = False
-            doc.add_paragraph(block[2:].strip(), style="Heading 1")
+            # pages non numérotées : titre repris dans la table des matières, mais sans numéro de page
+            doc.add_paragraph(title, style=TITRE_SANS_NUMERO if hors_numerotation else "Heading 1")
         elif block.startswith("### "):
             doc.add_paragraph(block[4:].strip(), style="Heading 3")
         elif block.startswith("## "):
-            doc.add_paragraph(block[3:].strip(), style="Heading 2")
+            doc.add_paragraph(block[3:].strip(), style=SOUS_TITRE_SANS_NUMERO if hors_numerotation else "Heading 2")
         elif block.startswith("!["):
             m = re.match(r"!\[[^\]]*\]\(([^)]+)\)", block)
             img = os.path.normpath(os.path.join(base, m.group(1)))
@@ -530,6 +552,9 @@ def main(garde, out, remplir=False):
     heading_style(doc, "Heading 1", 16, 0, 0, 18)
     heading_style(doc, "Heading 2", 14, 1, 14, 8)
     heading_style(doc, "Heading 3", 12, 2, 10, 6)
+    heading_style(doc, TITRE_SANS_NUMERO, 16, 3, 0, 18)
+    heading_style(doc, SOUS_TITRE_SANS_NUMERO, 14, 4, 14, 8)
+    toc_styles(doc)
     unnumbered = heading_style(doc, "Unnumbered heading", 16, 9, 0, 18)
     unnumbered.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
     caption_style(doc, "Legende tableau")
@@ -537,7 +562,7 @@ def main(garde, out, remplir=False):
     body = body_style(doc)
 
     new_report_section(doc)
-    liminaire(doc, body, "Table des matières", 'TOC \\o "1-3" \\h \\z \\u')
+    liminaire(doc, body, "Table des matières", TOC_CHAMP)
     liminaire(doc, body, "Liste des figures", 'TOC \\h \\z \\f f')
     liminaire(doc, body, "Liste des tableaux", 'TOC \\h \\z \\f t')
     acronymes(doc, body)

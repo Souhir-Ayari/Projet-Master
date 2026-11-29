@@ -50,6 +50,7 @@
 \begin{document}
 
 \frontmatter
+\pagenumbering{gobble}   % pas de numéro avant l'introduction
 \input{page_de_garde}
 
 \tableofcontents
@@ -60,9 +61,12 @@
 \addcontentsline{toc}{chapter}{Liste des acronymes}
 {\singlespacing\input{acronymes}}
 
+% résumé et abstract : sans numéro de page
 \input{chapitres/00_resume_abstract}
 
 \mainmatter
+% numérotation des pages : de l'introduction (page 1) à la conclusion générale
+
 \input{chapitres/01_introduction_generale}
 \input{chapitres/02_problematique}
 \input{chapitres/03_etat_de_l_art}
@@ -72,6 +76,11 @@
 \input{chapitres/07_conclusion_generale}
 
 \backmatter
+\pagenumbering{gobble}   % pas de numéro après la conclusion générale
+% références et annexes : sans numéro de page
+\clearpage
+\pagestyle{empty}
+\makeatletter\let\ps@plain\ps@empty\makeatother
 \addcontentsline{toc}{chapter}{Références bibliographiques}
 \renewcommand{\bibname}{Références bibliographiques}
 {\singlespacing\input{bibliographie}}
