@@ -391,7 +391,8 @@ def add_markdown(doc, path, body, first):
     text = re.sub(r"```\n(.*?)\n```", keep_code, text, flags=re.S)
     blocks = [b.strip() for b in text.split("\n\n") if b.strip()]
     base = os.path.dirname(path)
-    hors_numerotation = os.path.basename(path)[:2] in ("00", "90", "95")
+    # résumé et abstract : pages numérotées, mais titres sans numéro de page dans la table des matières
+    hors_numerotation = os.path.basename(path)[:2] == "00"
     for block in blocks:
         if re.fullmatch(r"@@CODE\d+@@", block):
             box = doc.add_table(rows=1, cols=1)
@@ -418,11 +419,7 @@ def add_markdown(doc, path, body, first):
         if block.startswith("# "):
             title = block[2:].strip()
             if title == "Résumé":
-                start_section(doc, numbered=False)   # résumé et abstract : sans numéro de page
-            elif title.startswith("Introduction générale"):
-                start_section(doc, numbered=True, restart=True)   # pages 1, 2… de l'introduction à la conclusion
-            elif title.startswith("Références bibliographiques"):
-                start_section(doc, numbered=False)   # références et annexes : sans numéro de page
+                start_section(doc, numbered=True, restart=True)   # pages 1, 2… du résumé à la dernière annexe
             elif not first:
                 doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
             first = False
