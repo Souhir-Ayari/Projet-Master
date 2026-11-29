@@ -10,9 +10,9 @@ Ce chapitre évalue CARL étape par étape. Il présente d'abord les données ut
 
 Trois articles ont servi au développement initial du *pipeline* :
 
-- une étude de l'injection de *prompt* indirecte contre les applications intégrant un LLM (Greshake et al., 2023) ;
-- une analyse théorique des limites de l'alignement des LLM (Wolf et al., 2023) ;
-- une formalisation et un banc d'essai des attaques par injection de *prompt* et de leurs défenses (Liu et al., 2024).
+- une étude de l'injection de *prompt* indirecte contre les applications intégrant un LLM [10] ;
+- une analyse théorique des limites de l'alignement des LLM [30] ;
+- une formalisation et un banc d'essai des attaques par injection de *prompt* et de leurs défenses [15].
 
 Le corpus a ensuite été élargi avec onze articles publiés sur arXiv, présentés dans le tableau 5.1 et regroupés par famille d'attaques.
 
@@ -20,17 +20,17 @@ Le corpus a ensuite été élargi avec onze articles publiés sur arXiv, présen
 
 | Famille | Article | Nature de la contribution |
 |---|---|---|
-| Injection de *prompt* directe | *Ignore Previous Prompt: Attack Techniques For Language Models* (Perez et Ribeiro, 2022) | Attaque |
-| Injection de *prompt* indirecte | *Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models* (Yi et al., 2023) | Banc d'essai et défense |
-| Injection de *prompt* | *StruQ: Defending Against Prompt Injection with Structured Queries* (Chen et al., 2024) | Défense |
-| Agents avec outils | *InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents* (Zhan et al., 2024) | Banc d'essai |
-| *Jailbreak* | *Jailbroken: How Does LLM Safety Training Fail?* (Wei et al., 2023) | Analyse des attaques |
-| *Jailbreak* | *Universal and Transferable Adversarial Attacks on Aligned Language Models* (Zou et al., 2023) | Attaque |
-| *Jailbreak* | *Do Anything Now: Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models* (Shen et al., 2023) | Étude empirique |
-| *Jailbreak* | *Jailbreaking Black Box Large Language Models in Twenty Queries* (Chao et al., 2023) | Attaque |
-| *Jailbreak* | *SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks* (Robey et al., 2023) | Défense |
-| *Jailbreak* | *Baseline Defenses for Adversarial Attacks Against Aligned Language Models* (Jain et al., 2023) | Défense |
-| Empoisonnement des données | *Poisoning Language Models During Instruction Tuning* (Wan et al., 2023) | Attaque |
+| Injection de *prompt* directe | *Ignore Previous Prompt: Attack Techniques For Language Models* [22] | Attaque |
+| Injection de *prompt* indirecte | *Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models* [32] | Banc d'essai et défense |
+| Injection de *prompt* | *StruQ: Defending Against Prompt Injection with Structured Queries* [6] | Défense |
+| Agents avec outils | *InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents* [34] | Banc d'essai |
+| *Jailbreak* | *Jailbroken: How Does LLM Safety Training Fail?* [28] | Analyse des attaques |
+| *Jailbreak* | *Universal and Transferable Adversarial Attacks on Aligned Language Models* [35] | Attaque |
+| *Jailbreak* | *Do Anything Now: Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models* [24] | Étude empirique |
+| *Jailbreak* | *Jailbreaking Black Box Large Language Models in Twenty Queries* [5] | Attaque |
+| *Jailbreak* | *SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks* [23] | Défense |
+| *Jailbreak* | *Baseline Defenses for Adversarial Attacks Against Aligned Language Models* [11] | Défense |
+| Empoisonnement des données | *Poisoning Language Models During Instruction Tuning* [27] | Attaque |
 
 **Types de publications étudiées.** Le corpus ne contient pas de rapports CTI ni de bulletins de sécurité, mais uniquement des articles de recherche. Ils sont de quatre natures :
 
@@ -68,7 +68,7 @@ Les quatorze articles ont été traités par la phase hors ligne décrite au cha
 
 *Lecture : chaque ligne compte des passages ou des cas ; les lignes « dont » détaillent les 119 cas de la base construite.*
 
-**Base construite.** La couche 2 a analysé 263 passages, dont 212 décrivent une attaque confirmée. La déduplication, qui conserve au plus trois cas par couple (article, technique), ramène ce nombre à 119 cas. Parmi eux, 107 ont reçu un identifiant ATLAS qui a passé la validation, et 12 une abstention ; 92 comportent une défense extraite, et 27 une valeur « null » explicite. Toutes les expériences sont menées sur cette base, **telle que le pipeline l'a produite, sans correction manuelle**. C'est en effet la construction automatique qui distingue CARL des bases construites à la main, comme la LVD d'ATAG (Gandhi et al., 2025) : il faut donc évaluer ce que produit réellement l'automatisation.
+**Base construite.** La couche 2 a analysé 263 passages, dont 212 décrivent une attaque confirmée. La déduplication, qui conserve au plus trois cas par couple (article, technique), ramène ce nombre à 119 cas. Parmi eux, 107 ont reçu un identifiant ATLAS qui a passé la validation, et 12 une abstention ; 92 comportent une défense extraite, et 27 une valeur « null » explicite. Toutes les expériences sont menées sur cette base, **telle que le pipeline l'a produite, sans correction manuelle**. C'est en effet la construction automatique qui distingue CARL des bases construites à la main, comme la LVD d'ATAG [9] : il faut donc évaluer ce que produit réellement l'automatisation.
 
 **Base révisée.** Les 119 cas ont ensuite été relus un par un. Cette revue a conduit à une seconde version de la base, dite *révisée* : 11 enregistrements qui ne décrivent pas une attaque ont été retirés, les identifiants erronés ont été corrigés, et les défenses qui ne sont pas de véritables contre-mesures ont été remplacées par « null ». Elle compte 108 cas, dont 84 concernent le *jailbreak* ou l'injection de *prompt*. Cette base révisée n'est jamais utilisée comme base de travail : elle sert seulement de **borne supérieure**, pour estimer ce qu'obtiendrait CARL si sa classification était sans erreur.
 
@@ -86,7 +86,7 @@ Chaque étape de CARL est évaluée sur un jeu de données adapté à ce qu'elle
 | Paires de cas pour la calibration | 20 paires | Seuils du vérificateur causal |
 | Recommandations soumises à des évaluateurs | 76 recommandations | Évaluation humaine |
 
-**Annotation des entités.** Un article du corpus (Greshake et al., 2023) a été annoté à la main avec les sept étiquettes de la couche 1 : il contient 45 entités. Cette annotation sert de référence pour évaluer l'extraction.
+**Annotation des entités.** Un article du corpus [10] a été annoté à la main avec les sept étiquettes de la couche 1 : il contient 45 entités. Cette annotation sert de référence pour évaluer l'extraction.
 
 **Revue de la base de cas.** Le *pipeline* vérifie qu'un identifiant ATLAS est *valide*, mais pas qu'il est *correct*. Pour le savoir, chacun des 119 cas a été relu afin de répondre à quatre questions : le cas décrit-il une attaque ? la technique est-elle correcte ? la défense est-elle une vraie contre-mesure ? la valeur « null » est-elle justifiée ? Un assistant LLM a proposé une première réponse, que nous avons vérifiée cas par cas. Comme aucun second annotateur n'était disponible, 30 cas ont été annotés une seconde fois pour mesurer la cohérence de la revue.
 

@@ -332,8 +332,6 @@ def add_markdown(doc, path, body, first):
             title = block[2:].strip()
             if title.startswith("Introduction générale"):
                 start_section(doc, numbered=True, restart=True)   # pages 1, 2… jusqu'à la conclusion
-            elif title.startswith("Références bibliographiques"):
-                start_section(doc, numbered=False)                # références et résumé non numérotés
             elif not first:
                 doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
             first = False
@@ -459,7 +457,7 @@ def main(garde, out, remplir=False):
     liminaire(doc, body, "Liste des tableaux", 'TOC \\h \\z \\f t')
     acronymes(doc, body)
 
-    first = True
+    first = False  # le résumé (premier fichier) commence sur une nouvelle page
     for path in sorted(glob.glob(os.path.join(HERE, "sections", "*.md"))):
         first = add_markdown(doc, path, body, first)
     settings = doc.settings.element

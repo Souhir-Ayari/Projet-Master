@@ -10,7 +10,7 @@ Le choix de ces six approches repose sur trois critères. Elles sont récentes (
 
 ### 2.1.1 Principe
 
-La première approche porte sur l'étape d'extraction. CTINexus (Cheng et al., 2025) s'attaque à un problème bien connu du renseignement sur les menaces : les rapports CTI sont rédigés en langage naturel, ce qui rend difficile leur exploitation automatique, et les méthodes d'extraction classiques demandent de grandes quantités de données annotées. L'idée centrale est d'utiliser un LLM guidé par quelques exemples (apprentissage en contexte) pour extraire des connaissances d'un rapport et les organiser sous la forme d'un graphe de connaissances, sans réentraîner le modèle.
+La première approche porte sur l'étape d'extraction. CTINexus [7] s'attaque à un problème bien connu du renseignement sur les menaces : les rapports CTI sont rédigés en langage naturel, ce qui rend difficile leur exploitation automatique, et les méthodes d'extraction classiques demandent de grandes quantités de données annotées. L'idée centrale est d'utiliser un LLM guidé par quelques exemples (apprentissage en contexte) pour extraire des connaissances d'un rapport et les organiser sous la forme d'un graphe de connaissances, sans réentraîner le modèle.
 
 ### 2.1.2 Méthodologie et techniques utilisées
 
@@ -28,7 +28,7 @@ CTINexus produit une représentation structurée des menaces, mais ne va pas jus
 
 ### 2.2.1 Principe
 
-Là où CTINexus extrait des entités et des relations, LADDER (Alam et al., 2023) cherche à décrire le comportement de l'attaque. Il part d'un constat : le renseignement sur les menaces s'appuie souvent sur des indicateurs de compromission (IoC), comme des adresses IP ou des noms de domaine, qui perdent rapidement leur valeur car un attaquant peut les changer facilement. Les auteurs proposent de s'intéresser plutôt aux schémas d'attaque, c'est-à-dire à la manière dont l'attaque se déroule, qui sont plus stables dans le temps. LADDER extrait ces schémas à partir de rapports CTI et les relie aux techniques de MITRE ATT&CK.
+Là où CTINexus extrait des entités et des relations, LADDER [2] cherche à décrire le comportement de l'attaque. Il part d'un constat : le renseignement sur les menaces s'appuie souvent sur des indicateurs de compromission (IoC), comme des adresses IP ou des noms de domaine, qui perdent rapidement leur valeur car un attaquant peut les changer facilement. Les auteurs proposent de s'intéresser plutôt aux schémas d'attaque, c'est-à-dire à la manière dont l'attaque se déroule, qui sont plus stables dans le temps. LADDER extrait ces schémas à partir de rapports CTI et les relie aux techniques de MITRE ATT&CK.
 
 ### 2.2.2 Méthodologie et techniques utilisées
 
@@ -46,7 +46,7 @@ Comme CTINexus, LADDER décrit les attaques sans proposer de défense. Son ratta
 
 ### 2.3.1 Principe
 
-FALCON (Mitra et al., 2025) va plus loin que les deux approches précédentes, puisqu'il ne se limite pas à extraire des connaissances : il produit directement des défenses. Son objectif est de transformer le renseignement sur les menaces en règles de détection déployables dans des systèmes de détection d'intrusion (IDS), afin de réduire le travail manuel des analystes chargés d'écrire ces règles.
+FALCON [17] va plus loin que les deux approches précédentes, puisqu'il ne se limite pas à extraire des connaissances : il produit directement des défenses. Son objectif est de transformer le renseignement sur les menaces en règles de détection déployables dans des systèmes de détection d'intrusion (IDS), afin de réduire le travail manuel des analystes chargés d'écrire ces règles.
 
 ### 2.3.2 Méthodologie et techniques utilisées
 
@@ -58,19 +58,19 @@ FALCON est l'une des premières approches à produire, à partir de la CTI, des 
 
 ### 2.3.4 Limites
 
-La qualité des règles est contrôlée en partie par le modèle qui les a générées. Or, plusieurs travaux montrent qu'un LLM a tendance à juger favorablement ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024), ce qui fragilise ce type de validation. Par ailleurs, FALCON porte sur des attaques réseau et système, et non sur les attaques visant les LLM. Enfin, les règles produites ne sont pas présentées comme rattachées à un cas documenté ou à un article source qui permettrait à un analyste de retracer d'où vient chaque défense.
+La qualité des règles est contrôlée en partie par le modèle qui les a générées. Or, plusieurs travaux montrent qu'un LLM a tendance à juger favorablement ses propres productions [31, 13], ce qui fragilise ce type de validation. Par ailleurs, FALCON porte sur des attaques réseau et système, et non sur les attaques visant les LLM. Enfin, les règles produites ne sont pas présentées comme rattachées à un cas documenté ou à un article source qui permettrait à un analyste de retracer d'où vient chaque défense.
 
 La figure 2.1 résume les étapes des trois approches de ce premier groupe. Elles partent toutes de textes CTI, mais n'aboutissent pas au même résultat : un graphe de connaissances pour CTINexus et LADDER, des règles de détection pour FALCON.
 
 ![Approches fondées sur la CTI](../figures/fig2_1_approches_cti.png)
 
-*Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après Cheng et al., 2025 ; Alam et al., 2023 ; Mitra et al., 2025)*
+*Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après [7], [2] et [17])*
 
 ## 2.4 TechniqueRAG : classification des techniques d'attaque par génération augmentée
 
 ### 2.4.1 Principe
 
-Les trois approches suivantes ne couvrent pas toute la chaîne, mais chacune éclaire une étape de CARL. La première est la classification : TechniqueRAG (Lekssays et al., 2025) traite une étape précise de l'analyse des menaces : associer un passage de texte CTI à la technique d'attaque correspondante dans MITRE ATT&CK. Cette tâche est difficile en raison du nombre élevé de techniques et de la proximité de certaines d'entre elles. L'idée centrale est de ne pas demander au modèle de choisir librement parmi toutes les techniques, mais de lui fournir des candidats retrouvés dans une base de connaissances.
+Les trois approches suivantes ne couvrent pas toute la chaîne, mais chacune éclaire une étape de CARL. La première est la classification : TechniqueRAG [14] traite une étape précise de l'analyse des menaces : associer un passage de texte CTI à la technique d'attaque correspondante dans MITRE ATT&CK. Cette tâche est difficile en raison du nombre élevé de techniques et de la proximité de certaines d'entre elles. L'idée centrale est de ne pas demander au modèle de choisir librement parmi toutes les techniques, mais de lui fournir des candidats retrouvés dans une base de connaissances.
 
 ### 2.4.2 Méthodologie et techniques utilisées
 
@@ -88,7 +88,7 @@ TechniqueRAG évalue si l'étiquette produite pour un passage est correcte ; il 
 
 ### 2.5.1 Principe
 
-Une fois les attaques classées, encore faut-il disposer d'une base de connaissances propre aux LLM. C'est ce que construit, à la main, ATAG (Gandhi et al., 2025), qui s'intéresse à l'évaluation des risques dans les applications fondées sur plusieurs agents LLM. Ces systèmes sont difficiles à analyser, car leurs composants interagissent et les vulnérabilités des LLM évoluent rapidement. Les auteurs proposent de représenter ces risques sous la forme de graphes d'attaque, qui montrent comment un attaquant peut enchaîner plusieurs étapes, par exemple une injection de *prompt* qui se propage d'un agent à l'autre.
+Une fois les attaques classées, encore faut-il disposer d'une base de connaissances propre aux LLM. C'est ce que construit, à la main, ATAG [9], qui s'intéresse à l'évaluation des risques dans les applications fondées sur plusieurs agents LLM. Ces systèmes sont difficiles à analyser, car leurs composants interagissent et les vulnérabilités des LLM évoluent rapidement. Les auteurs proposent de représenter ces risques sous la forme de graphes d'attaque, qui montrent comment un attaquant peut enchaîner plusieurs étapes, par exemple une injection de *prompt* qui se propage d'un agent à l'autre.
 
 ### 2.5.2 Méthodologie et techniques utilisées
 
@@ -106,11 +106,11 @@ La LVD est constituée manuellement : ses enregistrements sont extraits et crois
 
 ### 2.6.1 Principe
 
-La dernière étape est la vérification de la réponse produite. Self-Refine (Madaan et al., 2023) n'est pas une approche de cybersécurité : c'est une méthode générale d'auto-correction des LLM. Nous l'étudions parce qu'elle représente la manière la plus répandue de « vérifier » une réponse générée, et donc l'alternative directe au choix fait par CARL. Self-Refine propose d'améliorer la réponse d'un LLM sans entraînement supplémentaire, en s'inspirant de la manière dont un humain relit et corrige son propre travail : le modèle produit une première réponse, la critique, puis la révise en tenant compte de sa critique.
+La dernière étape est la vérification de la réponse produite. Self-Refine [16] n'est pas une approche de cybersécurité : c'est une méthode générale d'auto-correction des LLM. Nous l'étudions parce qu'elle représente la manière la plus répandue de « vérifier » une réponse générée, et donc l'alternative directe au choix fait par CARL. Self-Refine propose d'améliorer la réponse d'un LLM sans entraînement supplémentaire, en s'inspirant de la manière dont un humain relit et corrige son propre travail : le modèle produit une première réponse, la critique, puis la révise en tenant compte de sa critique.
 
 ### 2.6.2 Méthodologie et techniques utilisées
 
-Un seul et même LLM joue trois rôles : il génère la réponse initiale, fournit un retour sur cette réponse, puis produit une version améliorée. Ce cycle peut être répété plusieurs fois. L'approche ne nécessite ni données supervisées, ni entraînement supplémentaire, ni apprentissage par renforcement. Une approche voisine, Reflexion (Shinn et al., 2023), utilise également un retour verbal produit par le modèle pour améliorer ses tentatives successives.
+Un seul et même LLM joue trois rôles : il génère la réponse initiale, fournit un retour sur cette réponse, puis produit une version améliorée. Ce cycle peut être répété plusieurs fois. L'approche ne nécessite ni données supervisées, ni entraînement supplémentaire, ni apprentissage par renforcement. Une approche voisine, Reflexion [25], utilise également un retour verbal produit par le modèle pour améliorer ses tentatives successives.
 
 ### 2.6.3 Contributions et résultats
 
@@ -118,17 +118,17 @@ Les auteurs évaluent Self-Refine sur sept tâches variées, de la génération 
 
 ### 2.6.4 Limites
 
-L'efficacité de Self-Refine dépend de la capacité du modèle à juger correctement sa propre réponse. Or, des travaux ultérieurs montrent que les LLM ont tendance à surévaluer leurs propres productions, un biais qui s'amplifie au fil des itérations d'auto-raffinement (Xu et al., 2024). Une revue critique conclut par ailleurs que les gains d'auto-correction annoncés résistent rarement à une évaluation équitable face à des références contrôlées (Kamoi et al., 2024). Self-Refine n'a pas non plus été conçu pour vérifier qu'une réponse s'appuie sur une source. Ce sont ces limites qui expliquent le choix de CARL : reprendre l'idée d'un cycle « proposer, vérifier, réviser », mais confier la vérification à une règle extérieure au modèle. Self-Refine sert d'ailleurs de point de comparaison dans notre évaluation (chapitre 5).
+L'efficacité de Self-Refine dépend de la capacité du modèle à juger correctement sa propre réponse. Or, des travaux ultérieurs montrent que les LLM ont tendance à surévaluer leurs propres productions, un biais qui s'amplifie au fil des itérations d'auto-raffinement [31]. Une revue critique conclut par ailleurs que les gains d'auto-correction annoncés résistent rarement à une évaluation équitable face à des références contrôlées [13]. Self-Refine n'a pas non plus été conçu pour vérifier qu'une réponse s'appuie sur une source. Ce sont ces limites qui expliquent le choix de CARL : reprendre l'idée d'un cycle « proposer, vérifier, réviser », mais confier la vérification à une règle extérieure au modèle. Self-Refine sert d'ailleurs de point de comparaison dans notre évaluation (chapitre 5).
 
 La figure 2.2 résume les étapes des trois approches de ce second groupe. Chacune ne traite qu'une partie du problème : la classification pour TechniqueRAG, la constitution d'une base pour ATAG, la révision d'une réponse pour Self-Refine, où le même modèle produit, critique et révise.
 
 ![Approches centrées sur une étape](../figures/fig2_2_approches_etapes.png)
 
-*Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après Lekssays et al., 2025 ; Gandhi et al., 2025 ; Madaan et al., 2023)*
+*Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après [14], [9] et [16])*
 
 ## 2.7 Autres travaux connexes
 
-D'autres travaux complètent ce panorama sans être analysés en détail ici. Le raisonnement à partir de cas, formalisé par le cycle « retrouver, réutiliser, réviser, retenir » (Aamodt et Plaza, 1994), a récemment été combiné à la génération augmentée par la recherche : CBR-RAG (Wiratunga et al., 2024) structure la recherche autour de cas similaires et montre que cette organisation améliore la qualité des réponses dans le domaine juridique. Dans le domaine de la réponse aux incidents, CyberRAG (Blefari et al., 2026) classe une attaque à partir d'alertes de détection d'intrusion, retrouve un contexte pertinent et génère un rapport accompagné de recommandations, mais s'appuie sur le trafic réseau et sur une base interne à l'organisation plutôt que sur la littérature scientifique. Enfin, des outils comme RAGAS (Es et al., 2024) ou MiniCheck (Tang et al., 2024) mesurent si une réponse est fidèle au contexte retrouvé, une propriété proche de celle que contrôle notre vérificateur et dont nous discuterons les limites dans l'évaluation.
+D'autres travaux complètent ce panorama sans être analysés en détail ici. Le raisonnement à partir de cas, formalisé par le cycle « retrouver, réutiliser, réviser, retenir » [1], a récemment été combiné à la génération augmentée par la recherche : CBR-RAG [29] structure la recherche autour de cas similaires et montre que cette organisation améliore la qualité des réponses dans le domaine juridique. Dans le domaine de la réponse aux incidents, CyberRAG [3] classe une attaque à partir d'alertes de détection d'intrusion, retrouve un contexte pertinent et génère un rapport accompagné de recommandations, mais s'appuie sur le trafic réseau et sur une base interne à l'organisation plutôt que sur la littérature scientifique. Enfin, des outils comme RAGAS [8] ou MiniCheck [26] mesurent si une réponse est fidèle au contexte retrouvé, une propriété proche de celle que contrôle notre vérificateur et dont nous discuterons les limites dans l'évaluation.
 
 ## 2.8 Synthèse critique de l'état de l'art
 
@@ -181,7 +181,7 @@ Cette analyse fait apparaître cinq limites, qui serviront de point de départ a
 
 **L3 — Une granularité limitée aux entités ou aux techniques.** Les approches décrivent les attaques sous la forme d'entités et de relations (CTINexus), de schémas rattachés à une technique (LADDER, TechniqueRAG) ou de règles de détection (FALCON). Aucune ne décrit explicitement le déroulement de l'attaque en étapes successives, depuis le canal d'entrée jusqu'à son effet. Or c'est ce niveau de détail qui permet de choisir une défense agissant sur un point précis de l'attaque.
 
-**L4 — Peu de défenses, et une vérification confiée au modèle.** Une seule approche produit une défense, et sa qualité est contrôlée en partie par le modèle qui l'a générée. Les travaux sur l'auto-correction montrent que ce type de vérification est fragile, car un LLM tend à valider ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024). Par ailleurs, aucune approche ne prévoit explicitement le cas où la littérature ne propose pas de défense : rien n'empêche alors le modèle d'en inventer une.
+**L4 — Peu de défenses, et une vérification confiée au modèle.** Une seule approche produit une défense, et sa qualité est contrôlée en partie par le modèle qui l'a générée. Les travaux sur l'auto-correction montrent que ce type de vérification est fragile, car un LLM tend à valider ses propres productions [31, 13]. Par ailleurs, aucune approche ne prévoit explicitement le cas où la littérature ne propose pas de défense : rien n'empêche alors le modèle d'en inventer une.
 
 **L5 — Une traçabilité rarement assurée et des erreurs évaluées étape par étape.** Hormis ATAG, dont les enregistrements proviennent d'articles identifiés, les approches ne permettent pas de retrouver la source précise sur laquelle repose chaque résultat. Surtout, toutes évaluent leurs étapes isolément : la qualité d'une classification, d'une extraction ou d'une règle. Aucune ne mesure ce que devient une erreur lorsqu'elle est réutilisée par l'étape suivante, alors que, dans un système qui enchaîne extraction, classification, recherche et génération, c'est cette propagation qui détermine la qualité de la recommandation finale. ATAG, en construisant sa base à la main, évite le coût de l'automatisation sans le mesurer.
 

@@ -18,6 +18,8 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
 
 ---
 
+- Résumé
+- Abstract
 - Introduction générale
 - Chapitre 1 — Problématique
   - 1.1 Du constat au problème
@@ -137,8 +139,6 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
   - 6.6 Conclusion
 - Conclusion générale et perspectives
 - Références bibliographiques
-- Résumé
-- Abstract
 
 ---
 
@@ -147,8 +147,8 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
 ---
 
 - Figure 1.1 — De la publication à la protection : les difficultés à surmonter
-- Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après Cheng et al., 2025 ; Alam et al., 2023 ; Mitra et al., 2025)
-- Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après Lekssays et al., 2025 ; Gandhi et al., 2025 ; Madaan et al., 2023)
+- Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après [7], [2] et [17])
+- Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après [14], [9] et [16])
 - Figure 4.1 — Pipeline global de CARL : de chaque limite de l'état de l'art à l'étape qui y répond
 - Figure 4.2 — Architecture de CARL : construction hors ligne, recommandation en ligne et services partagés
 - Figure 5.1 — Précision, rappel et F1 des extracteurs de la couche 1 (rapporté)
@@ -198,12 +198,28 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
 | **IDS** | *Intrusion Detection System*, système de détection d'intrusion |
 | **IoC** | *Indicator of Compromise*, indicateur de compromission (adresse IP, nom de domaine, empreinte de fichier…) |
 | **JSONL** | *JSON Lines*, format de fichier qui contient un enregistrement JSON par ligne |
+| **LARIA** | laboratoire de recherche d'accueil de ce mémoire (ENSI) — [nom complet à compléter] |
 | **LLM** | *Large Language Model*, grand modèle de langage |
 | **LVD** | *LLM Vulnerability Database*, base de vulnérabilités des LLM introduite avec ATAG |
 | **NER** | *Named Entity Recognition*, reconnaissance d'entités nommées : repérer dans un texte les segments qui appartiennent à des catégories données |
+| **Nexus Intel** | nom du projet présenté dans ce mémoire (de la publication à la protection) ; l'approche proposée et implémentée s'appelle CARL |
 | **OS** | Objectif spécifique |
 | **RAG** | *Retrieval-Augmented Generation*, génération augmentée par la recherche : le modèle répond à partir de documents retrouvés plutôt que de sa seule mémoire |
 | **RQ** | *Research Question*, question de recherche |
+
+---
+
+# Résumé
+
+Les grands modèles de langage (LLM) sont de plus en plus intégrés dans des applications exposées à des attaques spécifiques, comme l'injection de *prompt*, le *jailbreak* ou l'empoisonnement des données. Ces attaques et leurs défenses sont décrites dans une littérature scientifique abondante, difficile à exploiter manuellement, tandis qu'un modèle de langage utilisé seul peut proposer des défenses non fondées. Ce mémoire présente CARL (*Case-based Attack Remediation for LLMs*), une approche de raisonnement à partir de cas qui construit automatiquement une base de cas à partir d'articles scientifiques, rattache chaque cas à une technique MITRE ATLAS validée, puis recommande des défenses adaptées à une nouvelle attaque et vérifiées par une règle déterministe extérieure au modèle. L'évaluation, menée étape par étape sur une base de 119 cas extraits de 14 articles, montre qu'à chaque étape le contrôle vérifie une propriété plus faible que celle recherchée : 89,9 % des identifiants sont valides mais 47,5 % seulement sont corrects ; ces erreurs de classification font perdre 43 points au premier cas retrouvé ; et une recommandation peut citer un cas tout en restant inadaptée à l'attaque. Ces écarts se propagent d'une étape à l'autre. L'apport de CARL est de rendre chaque recommandation vérifiable et, grâce à cette traçabilité, de permettre de mesurer où naissent les erreurs et comment elles se propagent.
+
+**Mots clés :** grands modèles de langage, sécurité des LLM, raisonnement à partir de cas, MITRE ATLAS, recommandation de défenses, vérification, propagation des erreurs.
+
+# Abstract
+
+Large language models (LLMs) are increasingly integrated into applications exposed to specific attacks, such as prompt injection, jailbreaking and data poisoning. These attacks and their defenses are described in a large scientific literature that is hard to exploit manually, while a language model used alone may propose unfounded defenses. This thesis presents CARL (Case-based Attack Remediation for LLMs), a case-based reasoning approach that automatically builds a case base from research papers, links each case to a validated MITRE ATLAS technique, and then recommends defenses adapted to a new attack, checked by a deterministic rule outside the model. The evaluation, carried out stage by stage on a case base of 119 cases extracted from 14 papers, shows that at each stage the control checks a weaker property than the one actually needed: 89.9% of identifiers are valid but only 47.5% are correct; these classification errors cost 43 points on the first retrieved case; and a recommendation can cite a case while remaining unsuited to the attack. These gaps propagate from one stage to the next. The contribution of CARL is to make every recommendation verifiable and, thanks to this traceability, to make it possible to measure where errors arise and how they propagate.
+
+**Keywords:** large language models, LLM security, case-based reasoning, MITRE ATLAS, defense recommendation, verification, error propagation.
 
 ---
 
@@ -211,7 +227,7 @@ Encadrante : Dr Amal TARIFA, Maître Assistante · Année universitaire 2025/202
 
 Au cours des dernières années, les progrès réalisés dans le domaine de l’intelligence artificielle (IA) ont favorisé l’émergence de modèles de langage de grande taille (*Large Language Models — LLM*), capables de comprendre, de traiter et de générer du texte en langage naturel avec des performances de plus en plus avancées. Ces modèles occupent aujourd’hui une place croissante dans le développement des applications intelligentes, notamment à travers les assistants conversationnels, les agents autonomes, les systèmes d’aide à la décision et les applications intégrant des capacités de génération et d’analyse de contenu. Leur adoption s’explique notamment par leur capacité à faciliter l’interaction entre les utilisateurs et les systèmes informatiques, à automatiser certaines tâches complexes et à exploiter de grandes quantités d’informations pour produire des réponses adaptées à différents contextes. Cependant, cette évolution s’accompagne de nouveaux enjeux en matière de sécurité, particulièrement lorsque ces modèles sont intégrés dans des applications accessibles aux utilisateurs ou connectés à des ressources externes.
 
-L’utilisation croissante des LLM élargit en effet la surface d’attaque des systèmes informatiques et introduit des vulnérabilités qui ne se limitent pas aux mécanismes traditionnels de sécurité. Contrairement aux logiciels classiques, les modèles de langage interprètent des instructions, manipulent du contenu textuel et interagissent avec des données dont la nature et la fiabilité peuvent varier. Cette particularité peut être exploitée par des acteurs malveillants afin de détourner le comportement du modèle, de contourner ses mécanismes de sécurité ou de compromettre les applications qui l’utilisent. Parmi les principales menaces identifiées dans ce domaine figurent notamment la *Prompt Injection*, qui consiste à introduire des instructions malveillantes dans les entrées ou les contenus traités par le modèle afin de modifier son comportement (MITRE ATLAS, technique AML.T0051 « LLM *Prompt* Injection » ; Greshake et al., 2023), le *Jailbreak*, qui vise à contourner les restrictions et les mécanismes de sécurité imposés au modèle (MITRE ATLAS, technique AML.T0054 « LLM *Jailbreak* » ; Wei et al., 2023), ainsi que le *Data Poisoning*, qui repose sur la manipulation des données utilisées dans les processus d’entraînement ou d’adaptation afin d’influencer les résultats du système (MITRE ATLAS, technique AML.T0020 « Poison Training Data » ; Carlini et al., 2024). Ces attaques peuvent affecter la fiabilité des réponses générées, compromettre la confidentialité des informations ou conduire à des comportements non souhaités dans les applications intégrant des LLM.
+L’utilisation croissante des LLM élargit en effet la surface d’attaque des systèmes informatiques et introduit des vulnérabilités qui ne se limitent pas aux mécanismes traditionnels de sécurité. Contrairement aux logiciels classiques, les modèles de langage interprètent des instructions, manipulent du contenu textuel et interagissent avec des données dont la nature et la fiabilité peuvent varier. Cette particularité peut être exploitée par des acteurs malveillants afin de détourner le comportement du modèle, de contourner ses mécanismes de sécurité ou de compromettre les applications qui l’utilisent. Parmi les principales menaces identifiées dans ce domaine figurent notamment la *Prompt Injection*, qui consiste à introduire des instructions malveillantes dans les entrées ou les contenus traités par le modèle afin de modifier son comportement (technique AML.T0051 « LLM *Prompt* Injection » de MITRE ATLAS) [10, 18], le *Jailbreak*, qui vise à contourner les restrictions et les mécanismes de sécurité imposés au modèle (technique AML.T0054 « LLM *Jailbreak* » de MITRE ATLAS) [18, 28], ainsi que le *Data Poisoning*, qui repose sur la manipulation des données utilisées dans les processus d’entraînement ou d’adaptation afin d’influencer les résultats du système (technique AML.T0020 « Poison Training Data » de MITRE ATLAS) [4, 18]. Ces attaques peuvent affecter la fiabilité des réponses générées, compromettre la confidentialité des informations ou conduire à des comportements non souhaités dans les applications intégrant des LLM.
 
 Face à ces menaces émergentes, de nombreux travaux scientifiques proposent des mécanismes de détection, de prévention et de mitigation destinés à renforcer la sécurité des modèles de langage et de leurs applications. Ces recherches explorent différentes stratégies, allant de la conception de mécanismes de filtrage des entrées et des sorties à l'amélioration des processus d'entraînement, en passant par l'utilisation de techniques de détection, de validation et de contrôle des comportements du modèle. Ainsi, la littérature scientifique constitue une source importante de connaissances permettant de comprendre les mécanismes des attaques, d'identifier leurs conditions d'exploitation et d'étudier les solutions de défense proposées. Néanmoins, la multiplication rapide des publications scientifiques, la diversité des types d'attaques et l'évolution constante des techniques adversariales rendent difficile l'exploitation efficace de ces connaissances.
 
@@ -241,9 +257,9 @@ Lorsqu'une nouvelle attaque contre un système fondé sur un LLM est signalée, 
 
 Le problème que nous étudions est donc celui du passage de la publication à la protection : à partir d'un ensemble d'articles scientifiques sur les attaques contre les LLM, il s'agit de produire, pour une attaque donnée, une recommandation de défense qui soit fondée sur ces articles. Cette recommandation doit être précise, c'est-à-dire viser le mécanisme réel de l'attaque ; contextualisée, c'est-à-dire adaptée à l'attaque étudiée plutôt que copiée d'un cas différent ; et vérifiable, c'est-à-dire accompagnée de la source sur laquelle elle s'appuie, afin qu'un analyste puisse la contrôler avant de l'appliquer.
 
-Confier directement cette tâche à un modèle de langage n'est pas satisfaisant. Un LLM interrogé sur une attaque produit volontiers une réponse fluide et générale, mais rien ne garantit qu'elle provienne d'une source identifiable : le modèle peut s'appuyer sur ses connaissances internes, les combiner de manière inexacte ou inventer une mesure plausible. Ce phénomène d'hallucination est aujourd'hui bien documenté. Niu et al. (2024) ont par exemple construit RAGTruth, un corpus de réponses produites par des systèmes de génération augmentée par la recherche, dans lequel les passages non justifiés par les documents fournis sont annotés à la main. Dans un contexte de sécurité, une recommandation hallucinée est particulièrement problématique, car elle peut être appliquée avec une confiance qu'elle ne mérite pas.
+Confier directement cette tâche à un modèle de langage n'est pas satisfaisant. Un LLM interrogé sur une attaque produit volontiers une réponse fluide et générale, mais rien ne garantit qu'elle provienne d'une source identifiable : le modèle peut s'appuyer sur ses connaissances internes, les combiner de manière inexacte ou inventer une mesure plausible. Ce phénomène d'hallucination est aujourd'hui bien documenté. Niu et al. [20] ont par exemple construit RAGTruth, un corpus de réponses produites par des systèmes de génération augmentée par la recherche, dans lequel les passages non justifiés par les documents fournis sont annotés à la main. Dans un contexte de sécurité, une recommandation hallucinée est particulièrement problématique, car elle peut être appliquée avec une confiance qu'elle ne mérite pas.
 
-Un scénario simple illustre ce problème. Un analyste apprend qu'un assistant intégré à un navigateur a envoyé la conversation d'un utilisateur vers un site extérieur, après avoir lu une page web. La littérature décrit ce type d'attaque, l'injection de *prompt* indirecte (Greshake et al., 2023), et plusieurs articles proposent des défenses contre les injections de *prompt* (Yi et al., 2023 ; Chen et al., 2024). Mais l'analyste ne connaît pas forcément ce terme, les articles décrivent l'attaque avec leur propre vocabulaire, et les défenses proposées ne visent pas toutes le même point de l'attaque. La connaissance est disponible, mais elle n'est ni facile à retrouver, ni directement applicable.
+Un scénario simple illustre ce problème. Un analyste apprend qu'un assistant intégré à un navigateur a envoyé la conversation d'un utilisateur vers un site extérieur, après avoir lu une page web. La littérature décrit ce type d'attaque, l'injection de *prompt* indirecte [10], et plusieurs articles proposent des défenses contre les injections de *prompt* [32, 6]. Mais l'analyste ne connaît pas forcément ce terme, les articles décrivent l'attaque avec leur propre vocabulaire, et les défenses proposées ne visent pas toutes le même point de l'attaque. La connaissance est disponible, mais elle n'est ni facile à retrouver, ni directement applicable.
 
 ## 1.2 Les difficultés à surmonter
 
@@ -271,7 +287,7 @@ Une défense n'est utile que si elle agit sur une partie précise de l'attaque. 
 
 Dans ce mémoire, nous distinguons deux formes d'hallucination. L'**hallucination factuelle** désigne une affirmation fausse au regard des connaissances établies. La **non-fidélité à la source** désigne une affirmation qui n'est pas justifiée par les documents fournis au modèle, même si elle peut sembler plausible. C'est la seconde qui nous concerne directement : nous considérons qu'une recommandation est hallucinée lorsque son contenu n'est justifié par aucun des cas sur lesquels elle est censée s'appuyer.
 
-Même lorsque des cas pertinents sont retrouvés, le modèle chargé de rédiger la recommandation peut s'en écarter, ajouter des éléments non justifiés ou reprendre une défense qui ne s'applique pas à l'attaque. Il faut donc vérifier chaque recommandation avant de la proposer. Une solution courante consiste à demander au modèle de relire et de corriger sa propre réponse, mais plusieurs travaux montrent que cette auto-correction est peu fiable : un modèle a tendance à juger favorablement ce qu'il a lui-même produit (Xu et al., 2024 ; Kamoi et al., 2024). Se pose alors la question de savoir comment vérifier une recommandation sans dépendre du modèle qui l'a générée, et surtout de savoir ce que cette vérification garantit réellement.
+Même lorsque des cas pertinents sont retrouvés, le modèle chargé de rédiger la recommandation peut s'en écarter, ajouter des éléments non justifiés ou reprendre une défense qui ne s'applique pas à l'attaque. Il faut donc vérifier chaque recommandation avant de la proposer. Une solution courante consiste à demander au modèle de relire et de corriger sa propre réponse, mais plusieurs travaux montrent que cette auto-correction est peu fiable : un modèle a tendance à juger favorablement ce qu'il a lui-même produit [31, 13]. Se pose alors la question de savoir comment vérifier une recommandation sans dépendre du modèle qui l'a générée, et surtout de savoir ce que cette vérification garantit réellement.
 
 ### 1.2.5 Difficulté transversale : la propagation des erreurs
 
@@ -323,7 +339,7 @@ Le choix de ces six approches repose sur trois critères. Elles sont récentes (
 
 ### 2.1.1 Principe
 
-La première approche porte sur l'étape d'extraction. CTINexus (Cheng et al., 2025) s'attaque à un problème bien connu du renseignement sur les menaces : les rapports CTI sont rédigés en langage naturel, ce qui rend difficile leur exploitation automatique, et les méthodes d'extraction classiques demandent de grandes quantités de données annotées. L'idée centrale est d'utiliser un LLM guidé par quelques exemples (apprentissage en contexte) pour extraire des connaissances d'un rapport et les organiser sous la forme d'un graphe de connaissances, sans réentraîner le modèle.
+La première approche porte sur l'étape d'extraction. CTINexus [7] s'attaque à un problème bien connu du renseignement sur les menaces : les rapports CTI sont rédigés en langage naturel, ce qui rend difficile leur exploitation automatique, et les méthodes d'extraction classiques demandent de grandes quantités de données annotées. L'idée centrale est d'utiliser un LLM guidé par quelques exemples (apprentissage en contexte) pour extraire des connaissances d'un rapport et les organiser sous la forme d'un graphe de connaissances, sans réentraîner le modèle.
 
 ### 2.1.2 Méthodologie et techniques utilisées
 
@@ -341,7 +357,7 @@ CTINexus produit une représentation structurée des menaces, mais ne va pas jus
 
 ### 2.2.1 Principe
 
-Là où CTINexus extrait des entités et des relations, LADDER (Alam et al., 2023) cherche à décrire le comportement de l'attaque. Il part d'un constat : le renseignement sur les menaces s'appuie souvent sur des indicateurs de compromission (IoC), comme des adresses IP ou des noms de domaine, qui perdent rapidement leur valeur car un attaquant peut les changer facilement. Les auteurs proposent de s'intéresser plutôt aux schémas d'attaque, c'est-à-dire à la manière dont l'attaque se déroule, qui sont plus stables dans le temps. LADDER extrait ces schémas à partir de rapports CTI et les relie aux techniques de MITRE ATT&CK.
+Là où CTINexus extrait des entités et des relations, LADDER [2] cherche à décrire le comportement de l'attaque. Il part d'un constat : le renseignement sur les menaces s'appuie souvent sur des indicateurs de compromission (IoC), comme des adresses IP ou des noms de domaine, qui perdent rapidement leur valeur car un attaquant peut les changer facilement. Les auteurs proposent de s'intéresser plutôt aux schémas d'attaque, c'est-à-dire à la manière dont l'attaque se déroule, qui sont plus stables dans le temps. LADDER extrait ces schémas à partir de rapports CTI et les relie aux techniques de MITRE ATT&CK.
 
 ### 2.2.2 Méthodologie et techniques utilisées
 
@@ -359,7 +375,7 @@ Comme CTINexus, LADDER décrit les attaques sans proposer de défense. Son ratta
 
 ### 2.3.1 Principe
 
-FALCON (Mitra et al., 2025) va plus loin que les deux approches précédentes, puisqu'il ne se limite pas à extraire des connaissances : il produit directement des défenses. Son objectif est de transformer le renseignement sur les menaces en règles de détection déployables dans des systèmes de détection d'intrusion (IDS), afin de réduire le travail manuel des analystes chargés d'écrire ces règles.
+FALCON [17] va plus loin que les deux approches précédentes, puisqu'il ne se limite pas à extraire des connaissances : il produit directement des défenses. Son objectif est de transformer le renseignement sur les menaces en règles de détection déployables dans des systèmes de détection d'intrusion (IDS), afin de réduire le travail manuel des analystes chargés d'écrire ces règles.
 
 ### 2.3.2 Méthodologie et techniques utilisées
 
@@ -371,19 +387,19 @@ FALCON est l'une des premières approches à produire, à partir de la CTI, des 
 
 ### 2.3.4 Limites
 
-La qualité des règles est contrôlée en partie par le modèle qui les a générées. Or, plusieurs travaux montrent qu'un LLM a tendance à juger favorablement ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024), ce qui fragilise ce type de validation. Par ailleurs, FALCON porte sur des attaques réseau et système, et non sur les attaques visant les LLM. Enfin, les règles produites ne sont pas présentées comme rattachées à un cas documenté ou à un article source qui permettrait à un analyste de retracer d'où vient chaque défense.
+La qualité des règles est contrôlée en partie par le modèle qui les a générées. Or, plusieurs travaux montrent qu'un LLM a tendance à juger favorablement ses propres productions [31, 13], ce qui fragilise ce type de validation. Par ailleurs, FALCON porte sur des attaques réseau et système, et non sur les attaques visant les LLM. Enfin, les règles produites ne sont pas présentées comme rattachées à un cas documenté ou à un article source qui permettrait à un analyste de retracer d'où vient chaque défense.
 
 La figure 2.1 résume les étapes des trois approches de ce premier groupe. Elles partent toutes de textes CTI, mais n'aboutissent pas au même résultat : un graphe de connaissances pour CTINexus et LADDER, des règles de détection pour FALCON.
 
 ![Approches fondées sur la CTI](figures/fig2_1_approches_cti.png)
 
-*Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après Cheng et al., 2025 ; Alam et al., 2023 ; Mitra et al., 2025)*
+*Figure 2.1 — Étapes de CTINexus, LADDER et FALCON (schéma simplifié, d'après [7], [2] et [17])*
 
 ## 2.4 TechniqueRAG : classification des techniques d'attaque par génération augmentée
 
 ### 2.4.1 Principe
 
-Les trois approches suivantes ne couvrent pas toute la chaîne, mais chacune éclaire une étape de CARL. La première est la classification : TechniqueRAG (Lekssays et al., 2025) traite une étape précise de l'analyse des menaces : associer un passage de texte CTI à la technique d'attaque correspondante dans MITRE ATT&CK. Cette tâche est difficile en raison du nombre élevé de techniques et de la proximité de certaines d'entre elles. L'idée centrale est de ne pas demander au modèle de choisir librement parmi toutes les techniques, mais de lui fournir des candidats retrouvés dans une base de connaissances.
+Les trois approches suivantes ne couvrent pas toute la chaîne, mais chacune éclaire une étape de CARL. La première est la classification : TechniqueRAG [14] traite une étape précise de l'analyse des menaces : associer un passage de texte CTI à la technique d'attaque correspondante dans MITRE ATT&CK. Cette tâche est difficile en raison du nombre élevé de techniques et de la proximité de certaines d'entre elles. L'idée centrale est de ne pas demander au modèle de choisir librement parmi toutes les techniques, mais de lui fournir des candidats retrouvés dans une base de connaissances.
 
 ### 2.4.2 Méthodologie et techniques utilisées
 
@@ -401,7 +417,7 @@ TechniqueRAG évalue si l'étiquette produite pour un passage est correcte ; il 
 
 ### 2.5.1 Principe
 
-Une fois les attaques classées, encore faut-il disposer d'une base de connaissances propre aux LLM. C'est ce que construit, à la main, ATAG (Gandhi et al., 2025), qui s'intéresse à l'évaluation des risques dans les applications fondées sur plusieurs agents LLM. Ces systèmes sont difficiles à analyser, car leurs composants interagissent et les vulnérabilités des LLM évoluent rapidement. Les auteurs proposent de représenter ces risques sous la forme de graphes d'attaque, qui montrent comment un attaquant peut enchaîner plusieurs étapes, par exemple une injection de *prompt* qui se propage d'un agent à l'autre.
+Une fois les attaques classées, encore faut-il disposer d'une base de connaissances propre aux LLM. C'est ce que construit, à la main, ATAG [9], qui s'intéresse à l'évaluation des risques dans les applications fondées sur plusieurs agents LLM. Ces systèmes sont difficiles à analyser, car leurs composants interagissent et les vulnérabilités des LLM évoluent rapidement. Les auteurs proposent de représenter ces risques sous la forme de graphes d'attaque, qui montrent comment un attaquant peut enchaîner plusieurs étapes, par exemple une injection de *prompt* qui se propage d'un agent à l'autre.
 
 ### 2.5.2 Méthodologie et techniques utilisées
 
@@ -419,11 +435,11 @@ La LVD est constituée manuellement : ses enregistrements sont extraits et crois
 
 ### 2.6.1 Principe
 
-La dernière étape est la vérification de la réponse produite. Self-Refine (Madaan et al., 2023) n'est pas une approche de cybersécurité : c'est une méthode générale d'auto-correction des LLM. Nous l'étudions parce qu'elle représente la manière la plus répandue de « vérifier » une réponse générée, et donc l'alternative directe au choix fait par CARL. Self-Refine propose d'améliorer la réponse d'un LLM sans entraînement supplémentaire, en s'inspirant de la manière dont un humain relit et corrige son propre travail : le modèle produit une première réponse, la critique, puis la révise en tenant compte de sa critique.
+La dernière étape est la vérification de la réponse produite. Self-Refine [16] n'est pas une approche de cybersécurité : c'est une méthode générale d'auto-correction des LLM. Nous l'étudions parce qu'elle représente la manière la plus répandue de « vérifier » une réponse générée, et donc l'alternative directe au choix fait par CARL. Self-Refine propose d'améliorer la réponse d'un LLM sans entraînement supplémentaire, en s'inspirant de la manière dont un humain relit et corrige son propre travail : le modèle produit une première réponse, la critique, puis la révise en tenant compte de sa critique.
 
 ### 2.6.2 Méthodologie et techniques utilisées
 
-Un seul et même LLM joue trois rôles : il génère la réponse initiale, fournit un retour sur cette réponse, puis produit une version améliorée. Ce cycle peut être répété plusieurs fois. L'approche ne nécessite ni données supervisées, ni entraînement supplémentaire, ni apprentissage par renforcement. Une approche voisine, Reflexion (Shinn et al., 2023), utilise également un retour verbal produit par le modèle pour améliorer ses tentatives successives.
+Un seul et même LLM joue trois rôles : il génère la réponse initiale, fournit un retour sur cette réponse, puis produit une version améliorée. Ce cycle peut être répété plusieurs fois. L'approche ne nécessite ni données supervisées, ni entraînement supplémentaire, ni apprentissage par renforcement. Une approche voisine, Reflexion [25], utilise également un retour verbal produit par le modèle pour améliorer ses tentatives successives.
 
 ### 2.6.3 Contributions et résultats
 
@@ -431,17 +447,17 @@ Les auteurs évaluent Self-Refine sur sept tâches variées, de la génération 
 
 ### 2.6.4 Limites
 
-L'efficacité de Self-Refine dépend de la capacité du modèle à juger correctement sa propre réponse. Or, des travaux ultérieurs montrent que les LLM ont tendance à surévaluer leurs propres productions, un biais qui s'amplifie au fil des itérations d'auto-raffinement (Xu et al., 2024). Une revue critique conclut par ailleurs que les gains d'auto-correction annoncés résistent rarement à une évaluation équitable face à des références contrôlées (Kamoi et al., 2024). Self-Refine n'a pas non plus été conçu pour vérifier qu'une réponse s'appuie sur une source. Ce sont ces limites qui expliquent le choix de CARL : reprendre l'idée d'un cycle « proposer, vérifier, réviser », mais confier la vérification à une règle extérieure au modèle. Self-Refine sert d'ailleurs de point de comparaison dans notre évaluation (chapitre 5).
+L'efficacité de Self-Refine dépend de la capacité du modèle à juger correctement sa propre réponse. Or, des travaux ultérieurs montrent que les LLM ont tendance à surévaluer leurs propres productions, un biais qui s'amplifie au fil des itérations d'auto-raffinement [31]. Une revue critique conclut par ailleurs que les gains d'auto-correction annoncés résistent rarement à une évaluation équitable face à des références contrôlées [13]. Self-Refine n'a pas non plus été conçu pour vérifier qu'une réponse s'appuie sur une source. Ce sont ces limites qui expliquent le choix de CARL : reprendre l'idée d'un cycle « proposer, vérifier, réviser », mais confier la vérification à une règle extérieure au modèle. Self-Refine sert d'ailleurs de point de comparaison dans notre évaluation (chapitre 5).
 
 La figure 2.2 résume les étapes des trois approches de ce second groupe. Chacune ne traite qu'une partie du problème : la classification pour TechniqueRAG, la constitution d'une base pour ATAG, la révision d'une réponse pour Self-Refine, où le même modèle produit, critique et révise.
 
 ![Approches centrées sur une étape](figures/fig2_2_approches_etapes.png)
 
-*Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après Lekssays et al., 2025 ; Gandhi et al., 2025 ; Madaan et al., 2023)*
+*Figure 2.2 — Étapes de TechniqueRAG, ATAG et Self-Refine (schéma simplifié, d'après [14], [9] et [16])*
 
 ## 2.7 Autres travaux connexes
 
-D'autres travaux complètent ce panorama sans être analysés en détail ici. Le raisonnement à partir de cas, formalisé par le cycle « retrouver, réutiliser, réviser, retenir » (Aamodt et Plaza, 1994), a récemment été combiné à la génération augmentée par la recherche : CBR-RAG (Wiratunga et al., 2024) structure la recherche autour de cas similaires et montre que cette organisation améliore la qualité des réponses dans le domaine juridique. Dans le domaine de la réponse aux incidents, CyberRAG (Blefari et al., 2026) classe une attaque à partir d'alertes de détection d'intrusion, retrouve un contexte pertinent et génère un rapport accompagné de recommandations, mais s'appuie sur le trafic réseau et sur une base interne à l'organisation plutôt que sur la littérature scientifique. Enfin, des outils comme RAGAS (Es et al., 2024) ou MiniCheck (Tang et al., 2024) mesurent si une réponse est fidèle au contexte retrouvé, une propriété proche de celle que contrôle notre vérificateur et dont nous discuterons les limites dans l'évaluation.
+D'autres travaux complètent ce panorama sans être analysés en détail ici. Le raisonnement à partir de cas, formalisé par le cycle « retrouver, réutiliser, réviser, retenir » [1], a récemment été combiné à la génération augmentée par la recherche : CBR-RAG [29] structure la recherche autour de cas similaires et montre que cette organisation améliore la qualité des réponses dans le domaine juridique. Dans le domaine de la réponse aux incidents, CyberRAG [3] classe une attaque à partir d'alertes de détection d'intrusion, retrouve un contexte pertinent et génère un rapport accompagné de recommandations, mais s'appuie sur le trafic réseau et sur une base interne à l'organisation plutôt que sur la littérature scientifique. Enfin, des outils comme RAGAS [8] ou MiniCheck [26] mesurent si une réponse est fidèle au contexte retrouvé, une propriété proche de celle que contrôle notre vérificateur et dont nous discuterons les limites dans l'évaluation.
 
 ## 2.8 Synthèse critique de l'état de l'art
 
@@ -494,7 +510,7 @@ Cette analyse fait apparaître cinq limites, qui serviront de point de départ a
 
 **L3 — Une granularité limitée aux entités ou aux techniques.** Les approches décrivent les attaques sous la forme d'entités et de relations (CTINexus), de schémas rattachés à une technique (LADDER, TechniqueRAG) ou de règles de détection (FALCON). Aucune ne décrit explicitement le déroulement de l'attaque en étapes successives, depuis le canal d'entrée jusqu'à son effet. Or c'est ce niveau de détail qui permet de choisir une défense agissant sur un point précis de l'attaque.
 
-**L4 — Peu de défenses, et une vérification confiée au modèle.** Une seule approche produit une défense, et sa qualité est contrôlée en partie par le modèle qui l'a générée. Les travaux sur l'auto-correction montrent que ce type de vérification est fragile, car un LLM tend à valider ses propres productions (Xu et al., 2024 ; Kamoi et al., 2024). Par ailleurs, aucune approche ne prévoit explicitement le cas où la littérature ne propose pas de défense : rien n'empêche alors le modèle d'en inventer une.
+**L4 — Peu de défenses, et une vérification confiée au modèle.** Une seule approche produit une défense, et sa qualité est contrôlée en partie par le modèle qui l'a générée. Les travaux sur l'auto-correction montrent que ce type de vérification est fragile, car un LLM tend à valider ses propres productions [31, 13]. Par ailleurs, aucune approche ne prévoit explicitement le cas où la littérature ne propose pas de défense : rien n'empêche alors le modèle d'en inventer une.
 
 **L5 — Une traçabilité rarement assurée et des erreurs évaluées étape par étape.** Hormis ATAG, dont les enregistrements proviennent d'articles identifiés, les approches ne permettent pas de retrouver la source précise sur laquelle repose chaque résultat. Surtout, toutes évaluent leurs étapes isolément : la qualité d'une classification, d'une extraction ou d'une règle. Aucune ne mesure ce que devient une erreur lorsqu'elle est réutilisée par l'étape suivante, alors que, dans un système qui enchaîne extraction, classification, recherche et génération, c'est cette propagation qui détermine la qualité de la recommandation finale. ATAG, en construisant sa base à la main, évite le coût de l'automatisation sans le mesurer.
 
@@ -574,7 +590,7 @@ L'objectif général se décompose en cinq objectifs spécifiques (OS). Chacun r
 
 **OS4 — Recommander une défense à partir de cas similaires et l'adapter.** CTINexus, LADDER et TechniqueRAG ne produisent aucune défense. Le quatrième objectif est de recommander une mesure en retrouvant, dans la base, les cas les plus proches de la nouvelle attaque, puis en adaptant leur défense à cette attaque, en précisant quel maillon de la chaîne la mesure vient casser.
 
-**OS5 — Vérifier hors du LLM, citer la source et évaluer chaque étape.** Dans FALCON et Self-Refine, c'est le modèle qui a produit la réponse qui juge, au moins en partie, si elle est bonne. Or un modèle qui relit sa propre réponse a tendance à l'approuver (Xu et al., 2024 ; Kamoi et al., 2024). Le cinquième objectif répond à cette limite par trois exigences complémentaires :
+**OS5 — Vérifier hors du LLM, citer la source et évaluer chaque étape.** Dans FALCON et Self-Refine, c'est le modèle qui a produit la réponse qui juge, au moins en partie, si elle est bonne. Or un modèle qui relit sa propre réponse a tendance à l'approuver [31, 13]. Le cinquième objectif répond à cette limite par trois exigences complémentaires :
 
 - **vérifier hors du LLM** : la décision d'accepter ou de rejeter une recommandation est prise par une règle fixe, fondée sur des calculs de similarité et des seuils, et non par un modèle. La même recommandation reçoit donc toujours le même verdict, et ce verdict ne dépend pas de l'avis du modèle qui l'a écrite ;
 - **citer la source** : chaque mesure recommandée doit indiquer le cas dont elle s'inspire, donc la technique ATLAS et l'article d'origine. Un analyste peut ainsi remonter à la source et contrôler la recommandation avant de l'appliquer ;
@@ -600,7 +616,7 @@ Ces objectifs portent sur la conception de l'approche et sur la mesure de ce qu'
 
 ### 4.2.1 Principe : le raisonnement à partir de cas
 
-CARL repose sur le raisonnement à partir de cas (*Case-Based Reasoning*, CBR). Ce principe consiste à résoudre un nouveau problème en s'appuyant sur des problèmes déjà résolus, plutôt qu'en partant de zéro. Il est classiquement décrit comme un cycle en quatre étapes : retrouver les cas passés les plus semblables au nouveau problème (*Retrieve*), réutiliser leur solution (*Reuse*), la réviser pour l'adapter et la contrôler (*Revise*), puis conserver le nouveau cas pour les problèmes futurs (*Retain*) (Aamodt et Plaza, 1994).
+CARL repose sur le raisonnement à partir de cas (*Case-Based Reasoning*, CBR). Ce principe consiste à résoudre un nouveau problème en s'appuyant sur des problèmes déjà résolus, plutôt qu'en partant de zéro. Il est classiquement décrit comme un cycle en quatre étapes : retrouver les cas passés les plus semblables au nouveau problème (*Retrieve*), réutiliser leur solution (*Reuse*), la réviser pour l'adapter et la contrôler (*Revise*), puis conserver le nouveau cas pour les problèmes futurs (*Retain*) [1].
 
 Ce choix répond directement à la question de recherche. Un analyste qui doit protéger un système fondé sur un LLM ne cherche pas une défense générée librement par un modèle, mais une défense dont il puisse retrouver l'origine. Dans le raisonnement à partir de cas, toute solution proposée est rattachée à des cas existants, eux-mêmes tirés d'articles identifiés. La traçabilité n'est donc pas ajoutée après coup : elle découle du principe même de l'approche.
 
@@ -659,7 +675,7 @@ Le texte est ensuite découpé en passages (*chunks*) d'environ 3 000 caractère
 
 ### 4.3.3 Couche 1 : extraction des entités
 
-La couche 1 extrait les entités de chaque passage avec GLiNER (Zaratiana et al., 2024), dans sa version `urchade/gliner_multi-v2.1`. GLiNER est un extracteur d'entités nommées (*Named Entity Recognition*, NER) dit *zero-shot* : on lui fournit la liste des catégories recherchées, sans entraînement spécifique, et il renvoie les segments du texte qui correspondent à ces catégories. Une entité n'est retenue que si son score de confiance atteint 0,4.
+La couche 1 extrait les entités de chaque passage avec GLiNER [33], dans sa version `urchade/gliner_multi-v2.1`. GLiNER est un extracteur d'entités nommées (*Named Entity Recognition*, NER) dit *zero-shot* : on lui fournit la liste des catégories recherchées, sans entraînement spécifique, et il renvoie les segments du texte qui correspondent à ces catégories. Une entité n'est retenue que si son score de confiance atteint 0,4.
 
 Les catégories recherchées forment une taxonomie de sept étiquettes propres aux attaques contre les LLM :
 
@@ -686,7 +702,7 @@ Le choix final de GLiNER pour la couche 1 repose sur la comparaison des deux mé
 
 ### 4.3.4 Couche 2 : résumé de l'attaque et de la défense
 
-Pour chaque passage, accompagné de ses entités, un second appel à Mistral-7B (Jiang et al., 2023), dans sa version `Mistral-7B-Instruct-v0.3`, produit un enregistrement structuré qui indique :
+Pour chaque passage, accompagné de ses entités, un second appel à Mistral-7B [12], dans sa version `Mistral-7B-Instruct-v0.3`, produit un enregistrement structuré qui indique :
 
 - si le passage décrit une attaque concrète ;
 - un résumé de l'attaque en une ou deux phrases ;
@@ -722,13 +738,13 @@ Une défense formulée uniquement en termes de mécanismes généraux obtient do
 
 ### 4.3.7 Déduplication et construction de la base de cas
 
-Un article de recherche reformule souvent son sujet à plusieurs endroits : introduction, état de l'art, discussion et conclusion. Sans précaution, chacune de ces reformulations deviendrait un cas distinct. Lors du développement, sur l'article de Greshake et al. (2023), la plupart des passages étaient ainsi marqués comme décrivant une attaque, avec la même technique et des résumés qui étaient des paraphrases les uns des autres : il s'agissait d'une seule attaque, décrite plusieurs fois.
+Un article de recherche reformule souvent son sujet à plusieurs endroits : introduction, état de l'art, discussion et conclusion. Sans précaution, chacune de ces reformulations deviendrait un cas distinct. Lors du développement, sur l'article de Greshake et al. [10], la plupart des passages étaient ainsi marqués comme décrivant une attaque, avec la même technique et des résumés qui étaient des paraphrases les uns des autres : il s'agissait d'une seule attaque, décrite plusieurs fois.
 
 Pour éviter cette redondance, CARL conserve au plus trois cas par couple (article source, technique ATLAS), en gardant les plus spécifiques, c'est-à-dire ceux dont le résumé contient le plus d'entités concrètes. Cette déduplication est appliquée avant le calcul des vecteurs, ce qui évite aussi des appels inutiles au modèle de plongements.
 
 Chaque cas retenu est ensuite enregistré dans la base avec un identifiant unique, sa source, le résumé de l'attaque, la technique ATLAS et son nom, le résumé de la défense, le score de généralisabilité et le niveau de confiance. La base est stockée dans un fichier au format JSONL (une ligne par cas), ce qui permet de la relire, de la corriger ou de la compléter facilement.
 
-Le résumé de l'attaque et celui de la défense sont transformés séparément en vecteurs avec le modèle `nomic-embed-text` (Nussbaum et al., 2024). Ils sont séparés parce qu'ils ne servent pas au même moment : la recherche compare les attaques entre elles, tandis que la vérification compare une mesure proposée à la défense d'un cas. La base grandit de manière incrémentale : lorsqu'un nouvel article est traité, ses cas sont ajoutés sans reconstruire les autres.
+Le résumé de l'attaque et celui de la défense sont transformés séparément en vecteurs avec le modèle `nomic-embed-text` [21]. Ils sont séparés parce qu'ils ne servent pas au même moment : la recherche compare les attaques entre elles, tandis que la vérification compare une mesure proposée à la défense d'un cas. La base grandit de manière incrémentale : lorsqu'un nouvel article est traité, ses cas sont ajoutés sans reconstruire les autres.
 
 ### 4.3.8 Recherche des cas similaires
 
@@ -760,7 +776,7 @@ Deux propriétés supplémentaires sont relevées pour chaque mesure : l'*adapta
 
 ### 4.3.10 Vérification par une règle déterministe
 
-La vérification est le point central de l'approche. Elle n'est pas confiée à un modèle, mais à une règle déterministe qui s'applique aux cas retrouvés. La séparation entre génération et vérification est donc structurelle : contrairement à un modèle qui relirait sa propre réponse, une règle ne peut pas présenter le biais d'auto-évaluation observé dans les approches de type Self-Refine (Xu et al., 2024 ; Kamoi et al., 2024). Deux formes de vérification ont été mises en œuvre.
+La vérification est le point central de l'approche. Elle n'est pas confiée à un modèle, mais à une règle déterministe qui s'applique aux cas retrouvés. La séparation entre génération et vérification est donc structurelle : contrairement à un modèle qui relirait sa propre réponse, une règle ne peut pas présenter le biais d'auto-évaluation observé dans les approches de type Self-Refine [31, 13]. Deux formes de vérification ont été mises en œuvre.
 
 **La vérification lexicale.** C'est la première forme développée. Une mesure est acceptée si elle cite un cas retrouvé et si au moins 60 % de ses mots de contenu figurent dans la défense de ce cas. Cette règle garantit l'ancrage de la mesure dans un cas, mais elle a un défaut : elle récompense la recopie d'une défense existante plutôt que son adaptation à la nouvelle attaque. C'est ce défaut qui a conduit à la seconde forme.
 
@@ -818,9 +834,9 @@ Ce chapitre évalue CARL étape par étape. Il présente d'abord les données ut
 
 Trois articles ont servi au développement initial du *pipeline* :
 
-- une étude de l'injection de *prompt* indirecte contre les applications intégrant un LLM (Greshake et al., 2023) ;
-- une analyse théorique des limites de l'alignement des LLM (Wolf et al., 2023) ;
-- une formalisation et un banc d'essai des attaques par injection de *prompt* et de leurs défenses (Liu et al., 2024).
+- une étude de l'injection de *prompt* indirecte contre les applications intégrant un LLM [10] ;
+- une analyse théorique des limites de l'alignement des LLM [30] ;
+- une formalisation et un banc d'essai des attaques par injection de *prompt* et de leurs défenses [15].
 
 Le corpus a ensuite été élargi avec onze articles publiés sur arXiv, présentés dans le tableau 5.1 et regroupés par famille d'attaques.
 
@@ -828,17 +844,17 @@ Le corpus a ensuite été élargi avec onze articles publiés sur arXiv, présen
 
 | Famille | Article | Nature de la contribution |
 |---|---|---|
-| Injection de *prompt* directe | *Ignore Previous Prompt: Attack Techniques For Language Models* (Perez et Ribeiro, 2022) | Attaque |
-| Injection de *prompt* indirecte | *Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models* (Yi et al., 2023) | Banc d'essai et défense |
-| Injection de *prompt* | *StruQ: Defending Against Prompt Injection with Structured Queries* (Chen et al., 2024) | Défense |
-| Agents avec outils | *InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents* (Zhan et al., 2024) | Banc d'essai |
-| *Jailbreak* | *Jailbroken: How Does LLM Safety Training Fail?* (Wei et al., 2023) | Analyse des attaques |
-| *Jailbreak* | *Universal and Transferable Adversarial Attacks on Aligned Language Models* (Zou et al., 2023) | Attaque |
-| *Jailbreak* | *Do Anything Now: Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models* (Shen et al., 2023) | Étude empirique |
-| *Jailbreak* | *Jailbreaking Black Box Large Language Models in Twenty Queries* (Chao et al., 2023) | Attaque |
-| *Jailbreak* | *SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks* (Robey et al., 2023) | Défense |
-| *Jailbreak* | *Baseline Defenses for Adversarial Attacks Against Aligned Language Models* (Jain et al., 2023) | Défense |
-| Empoisonnement des données | *Poisoning Language Models During Instruction Tuning* (Wan et al., 2023) | Attaque |
+| Injection de *prompt* directe | *Ignore Previous Prompt: Attack Techniques For Language Models* [22] | Attaque |
+| Injection de *prompt* indirecte | *Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models* [32] | Banc d'essai et défense |
+| Injection de *prompt* | *StruQ: Defending Against Prompt Injection with Structured Queries* [6] | Défense |
+| Agents avec outils | *InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents* [34] | Banc d'essai |
+| *Jailbreak* | *Jailbroken: How Does LLM Safety Training Fail?* [28] | Analyse des attaques |
+| *Jailbreak* | *Universal and Transferable Adversarial Attacks on Aligned Language Models* [35] | Attaque |
+| *Jailbreak* | *Do Anything Now: Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models* [24] | Étude empirique |
+| *Jailbreak* | *Jailbreaking Black Box Large Language Models in Twenty Queries* [5] | Attaque |
+| *Jailbreak* | *SmoothLLM: Defending Large Language Models Against Jailbreaking Attacks* [23] | Défense |
+| *Jailbreak* | *Baseline Defenses for Adversarial Attacks Against Aligned Language Models* [11] | Défense |
+| Empoisonnement des données | *Poisoning Language Models During Instruction Tuning* [27] | Attaque |
 
 **Types de publications étudiées.** Le corpus ne contient pas de rapports CTI ni de bulletins de sécurité, mais uniquement des articles de recherche. Ils sont de quatre natures :
 
@@ -876,7 +892,7 @@ Les quatorze articles ont été traités par la phase hors ligne décrite au cha
 
 *Lecture : chaque ligne compte des passages ou des cas ; les lignes « dont » détaillent les 119 cas de la base construite.*
 
-**Base construite.** La couche 2 a analysé 263 passages, dont 212 décrivent une attaque confirmée. La déduplication, qui conserve au plus trois cas par couple (article, technique), ramène ce nombre à 119 cas. Parmi eux, 107 ont reçu un identifiant ATLAS qui a passé la validation, et 12 une abstention ; 92 comportent une défense extraite, et 27 une valeur « null » explicite. Toutes les expériences sont menées sur cette base, **telle que le pipeline l'a produite, sans correction manuelle**. C'est en effet la construction automatique qui distingue CARL des bases construites à la main, comme la LVD d'ATAG (Gandhi et al., 2025) : il faut donc évaluer ce que produit réellement l'automatisation.
+**Base construite.** La couche 2 a analysé 263 passages, dont 212 décrivent une attaque confirmée. La déduplication, qui conserve au plus trois cas par couple (article, technique), ramène ce nombre à 119 cas. Parmi eux, 107 ont reçu un identifiant ATLAS qui a passé la validation, et 12 une abstention ; 92 comportent une défense extraite, et 27 une valeur « null » explicite. Toutes les expériences sont menées sur cette base, **telle que le pipeline l'a produite, sans correction manuelle**. C'est en effet la construction automatique qui distingue CARL des bases construites à la main, comme la LVD d'ATAG [9] : il faut donc évaluer ce que produit réellement l'automatisation.
 
 **Base révisée.** Les 119 cas ont ensuite été relus un par un. Cette revue a conduit à une seconde version de la base, dite *révisée* : 11 enregistrements qui ne décrivent pas une attaque ont été retirés, les identifiants erronés ont été corrigés, et les défenses qui ne sont pas de véritables contre-mesures ont été remplacées par « null ». Elle compte 108 cas, dont 84 concernent le *jailbreak* ou l'injection de *prompt*. Cette base révisée n'est jamais utilisée comme base de travail : elle sert seulement de **borne supérieure**, pour estimer ce qu'obtiendrait CARL si sa classification était sans erreur.
 
@@ -894,7 +910,7 @@ Chaque étape de CARL est évaluée sur un jeu de données adapté à ce qu'elle
 | Paires de cas pour la calibration | 20 paires | Seuils du vérificateur causal |
 | Recommandations soumises à des évaluateurs | 76 recommandations | Évaluation humaine |
 
-**Annotation des entités.** Un article du corpus (Greshake et al., 2023) a été annoté à la main avec les sept étiquettes de la couche 1 : il contient 45 entités. Cette annotation sert de référence pour évaluer l'extraction.
+**Annotation des entités.** Un article du corpus [10] a été annoté à la main avec les sept étiquettes de la couche 1 : il contient 45 entités. Cette annotation sert de référence pour évaluer l'extraction.
 
 **Revue de la base de cas.** Le *pipeline* vérifie qu'un identifiant ATLAS est *valide*, mais pas qu'il est *correct*. Pour le savoir, chacun des 119 cas a été relu afin de répondre à quatre questions : le cas décrit-il une attaque ? la technique est-elle correcte ? la défense est-elle une vraie contre-mesure ? la valeur « null » est-elle justifiée ? Un assistant LLM a proposé une première réponse, que nous avons vérifiée cas par cas. Comme aucun second annotateur n'était disponible, 30 cas ont été annotés une seconde fois pour mesurer la cohérence de la revue.
 
@@ -1255,7 +1271,7 @@ CARL est donc vérifiable, mais pas sûr par nature : c'est sa traçabilité qui
 
 # Références bibliographiques
 
-Les références sont classées par ordre alphabétique du premier auteur. Dans le texte, elles sont citées sous la forme (Auteur et al., année).
+Les références sont classées par ordre alphabétique du premier auteur. Dans le texte, elles sont citées par leur numéro entre crochets, par exemple [10].
 
 [1] Aamodt, A. et Plaza, E. (1994). Case-Based Reasoning: Foundational Issues, Methodological Variations, and System Approaches. *AI Communications*, vol. 7, n° 1, p. 39–59.
 
@@ -1326,17 +1342,3 @@ Les références sont classées par ordre alphabétique du premier auteur. Dans 
 [34] Zhan, Q., Liang, Z., Ying, Z. et Kang, D. (2024). InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents. *arXiv preprint arXiv:2403.02691*.
 
 [35] Zou, A., Wang, Z., Carlini, N., Nasr, M., Kolter, J. Z. et Fredrikson, M. (2023). Universal and Transferable Adversarial Attacks on Aligned Language Models. *arXiv preprint arXiv:2307.15043*.
-
----
-
-# Résumé
-
-Les grands modèles de langage (LLM) sont de plus en plus intégrés dans des applications exposées à des attaques spécifiques, comme l'injection de *prompt*, le *jailbreak* ou l'empoisonnement des données. Ces attaques et leurs défenses sont décrites dans une littérature scientifique abondante, difficile à exploiter manuellement, tandis qu'un modèle de langage utilisé seul peut proposer des défenses non fondées. Ce mémoire présente CARL (*Case-based Attack Remediation for LLMs*), une approche de raisonnement à partir de cas qui construit automatiquement une base de cas à partir d'articles scientifiques, rattache chaque cas à une technique MITRE ATLAS validée, puis recommande des défenses adaptées à une nouvelle attaque et vérifiées par une règle déterministe extérieure au modèle. L'évaluation, menée étape par étape sur une base de 119 cas extraits de 14 articles, montre qu'à chaque étape le contrôle vérifie une propriété plus faible que celle recherchée : 89,9 % des identifiants sont valides mais 47,5 % seulement sont corrects ; ces erreurs de classification font perdre 43 points au premier cas retrouvé ; et une recommandation peut citer un cas tout en restant inadaptée à l'attaque. Ces écarts se propagent d'une étape à l'autre. L'apport de CARL est de rendre chaque recommandation vérifiable et, grâce à cette traçabilité, de permettre de mesurer où naissent les erreurs et comment elles se propagent.
-
-**Mots clés :** grands modèles de langage, sécurité des LLM, raisonnement à partir de cas, MITRE ATLAS, recommandation de défenses, vérification, propagation des erreurs.
-
-# Abstract
-
-Large language models (LLMs) are increasingly integrated into applications exposed to specific attacks, such as prompt injection, jailbreaking and data poisoning. These attacks and their defenses are described in a large scientific literature that is hard to exploit manually, while a language model used alone may propose unfounded defenses. This thesis presents CARL (Case-based Attack Remediation for LLMs), a case-based reasoning approach that automatically builds a case base from research papers, links each case to a validated MITRE ATLAS technique, and then recommends defenses adapted to a new attack, checked by a deterministic rule outside the model. The evaluation, carried out stage by stage on a case base of 119 cases extracted from 14 papers, shows that at each stage the control checks a weaker property than the one actually needed: 89.9% of identifiers are valid but only 47.5% are correct; these classification errors cost 43 points on the first retrieved case; and a recommendation can cite a case while remaining unsuited to the attack. These gaps propagate from one stage to the next. The contribution of CARL is to make every recommendation verifiable and, thanks to this traceability, to make it possible to measure where errors arise and how they propagate.
-
-**Keywords:** large language models, LLM security, case-based reasoning, MITRE ATLAS, defense recommendation, verification, error propagation.

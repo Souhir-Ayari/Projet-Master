@@ -69,13 +69,13 @@ def fig_ch2_cti():
     ax.axis("off")
     pipeline(ax, 4.3, "CTINexus", ["Rapport CTI", "Extraction de triplets\n(LLM + exemples\noptimisés)",
                                      "Alignement\nhiérarchique\ndes entités", "Prédiction de\nrelations à longue\ndistance",
-                                     "Graphe de\nconnaissances CTI"], "d'après Cheng et al. (2025)")
+                                     "Graphe de\nconnaissances CTI"], "d'après Cheng et al. [7]")
     pipeline(ax, 2.4, "LADDER", ["Rapport CTI", "Entités et phrases\nd'attaque\n(modèles BERT)",
                                    "Classement vers\nMITRE ATT&CK", "Organisation\npar phases\nd'attaque",
-                                   "Graphe des schémas\nd'attaque"], "d'après Alam et al. (2023)")
+                                   "Graphe des schémas\nd'attaque"], "d'après Alam et al. [2]")
     pipeline(ax, 0.5, "FALCON", ["Contenu CTI", "Recherche de\nrègles existantes",
                                    "Génération de règles\nSnort et YARA\n(LLM)", "Validation :\ncontrôles automatiques\n+ auto-réflexion",
-                                   "Règles IDS\ndéployables"], "d'après Mitra et al. (2025)")
+                                   "Règles IDS\ndéployables"], "d'après Mitra et al. [17]")
     save(fig, "fig2_1_approches_cti.png")
 
 
@@ -86,14 +86,14 @@ def fig_ch2_etapes():
     ax.axis("off")
     pipeline(ax, 4.3, "TechniqueRAG", ["Passage CTI", "Recherche de\ntechniques et\nd'exemples",
                                          "Réordonnancement\ndes candidats\n(LLM)", "Choix parmi\nles candidats",
-                                         "Technique\nATT&CK"], "d'après Lekssays et al. (2025)")
+                                         "Technique\nATT&CK"], "d'après Lekssays et al. [14]")
     pipeline(ax, 2.4, "ATAG", ["Articles et\nattaques réalisées", "Base LVD\nconstruite à la main\n(44 enregistrements)",
                                  "Rattachement\nà MITRE ATLAS", "Raisonnement\nlogique\n(MulVAL étendu)",
-                                 "Graphe d'attaque\nde l'application"], "d'après Gandhi et al. (2025)")
+                                 "Graphe d'attaque\nde l'application"], "d'après Gandhi et al. [9]")
     # Self-Refine : boucle
     y, h = 0.5, 0.9
     ax.text(0.0, y + h / 2, "Self-Refine", ha="left", va="center", fontsize=12, fontweight="bold")
-    ax.text(0.0, y + h / 2 - 0.42, "d'après Madaan et al. (2023)", ha="left", va="center", fontsize=9,
+    ax.text(0.0, y + h / 2 - 0.42, "d'après Madaan et al. [16]", ha="left", va="center", fontsize=9,
             color=INK2, style="italic")
     xs = [2.3, 4.9, 7.5, 10.1]
     labels = ["Tâche", "Réponse initiale\n(LLM)", "Critique de la\nréponse\n(même LLM)", "Réponse révisée\n(même LLM)"]
@@ -178,7 +178,7 @@ def fig_exemple_base64():
     ax.axis("off")
     # construction hors ligne
     ax.text(0.1, 5.5, "Construction hors ligne", fontsize=11.5, fontweight="bold", color=BLUE_D)
-    box(ax, 0.1, 4.1, 2.6, 1.1, "Article : injection\nde prompt indirecte\n(Greshake et al., 2023)", fc="white", ec=INK2, fs=9.5)
+    box(ax, 0.1, 4.1, 2.6, 1.1, "Article : injection\nde prompt indirecte\n(Greshake et al. [10])", fc="white", ec=INK2, fs=9.5)
     box(ax, 3.2, 4.1, 3.0, 1.1, "Cas extrait : un ver se propage\nentre applications LLM\nDéfense : revue régulière du code\net de la documentation", fs=9.2)
     box(ax, 6.7, 4.1, 2.5, 1.1, "Technique attribuée :\nAML.T0054 (jailbreak)\n(valide)", fs=9.5)
     box(ax, 9.6, 4.1, 2.3, 1.1, "Revue : technique\ncorrecte = AML.T0061\n(auto-réplication) : erreur", fc=ORANGE_L, ec=RED, fs=9.5, color=RED)

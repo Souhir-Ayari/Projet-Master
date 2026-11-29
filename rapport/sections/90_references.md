@@ -1,6 +1,6 @@
 # Références bibliographiques
 
-Les références sont classées par ordre alphabétique du premier auteur. Dans le texte, elles sont citées sous la forme (Auteur et al., année).
+Les références sont classées par ordre alphabétique du premier auteur. Dans le texte, elles sont citées par leur numéro entre crochets, par exemple [10].
 
 [1] Aamodt, A. et Plaza, E. (1994). Case-Based Reasoning: Foundational Issues, Methodological Variations, and System Approaches. *AI Communications*, vol. 7, n° 1, p. 39–59.
 

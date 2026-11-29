@@ -43,7 +43,7 @@ L'encadrante écrit « LaTeX est beaucoup meilleur ! ». À trancher avant tout 
 - Raccourcir le titre de §5.6 (problème d'affichage dans la table des matières).
 - Renvois RQ1–RQ3 cohérents avec le nouveau §1.3.
 
-## Étape 6 — Figures (de 2 à 13) ◐ (insérées, en attente de validation)
+## Étape 6 — Figures (de 2 à 13) ☑
 Priorité 1 :
 1. Propagation des erreurs (diagramme en cascade ou Sankey) — chapitre 5 ou 6.
 2. Résultats de classification (matrice de confusion si les données le permettent, sinon barres validité/exactitude).
@@ -56,12 +56,12 @@ Priorité 2 :
 8. Architectures de LADDER et FALCON.
 Priorité 3 : comparaison des extracteurs (barres).
 
-## Étape 7 — Pages liminaires et références ☐
+## Étape 7 — Pages liminaires et références ◐ (faite, en attente de validation)
 - Résumé et Abstract **au début**, avant l'introduction.
 - Références : format de citation cohérent entre le texte et la liste (numéros [n] dans le texte si la liste est numérotée).
 - Acronymes : ajouter RQ, LARIA, Nexus Intel ; vérifier OS.
 
-## Étape 8 — Mise en page finale ☐
+## Étape 8 — Mise en page finale ◐ (faite, en attente de validation)
 - Numérotation des pages des références et du résumé (continue ou en chiffres romains).
 - Table des matières : vérifier les titres longs.
 - Page de garde : noms et rôles du jury (à compléter par l'étudiante).
