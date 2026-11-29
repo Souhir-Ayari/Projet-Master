@@ -100,26 +100,39 @@ def figure_propagation():
 
 
 def figure_recuperation():
-    """Figure 5.3 — Hit@1, Hit@3 et MRR : base automatique et base de référence."""
-    labels = ["Similarité seule\n(α = 0)", "Bonus de technique\n(α = 0,05)", "Filtre par technique\n(retenu)"]
+    """Figure 4.3 — Hit@1 : configurations (A vs D) et expérience contrôlée A/B/C/D (filtre)."""
+    labels = ["Similarité seule\n(α = 0)", "Bonus de\ntechnique\n(α = 0,05)", "Filtre par\ntechnique\n(retenu)"]
     auto = [0.571, 0.571, 0.571]
     ref = [0.571, 0.786, 1.000]
-    fig, ax = plt.subplots(figsize=(8.5, 4.2))
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(12, 4.4), gridspec_kw={"width_ratios": [1.1, 1]})
+    fig.subplots_adjust(wspace=0.28)
     x = range(3)
     w = 0.34
     for i in x:
         ax.bar(i - w / 2 - 0.01, auto[i], w, color=BLUE, edgecolor="white", linewidth=2, zorder=3)
         ax.bar(i + w / 2 + 0.01, ref[i], w, color=GREY, edgecolor="white", linewidth=2, zorder=3)
-        ax.text(i - w / 2 - 0.01, auto[i] + 0.02, f"{auto[i]:.3f}".replace(".", ","), ha="center", fontsize=10)
-        ax.text(i + w / 2 + 0.01, ref[i] + 0.02, f"{ref[i]:.3f}".replace(".", ","), ha="center", fontsize=10)
+        ax.text(i - w / 2 - 0.01, auto[i] + 0.02, f"{auto[i]:.3f}".replace(".", ","), ha="center", fontsize=9.5)
+        ax.text(i + w / 2 + 0.01, ref[i] + 0.02, f"{ref[i]:.3f}".replace(".", ","), ha="center", fontsize=9.5)
     ax.set_xticks(list(x))
-    ax.set_xticklabels(labels)
-    ax.set_ylim(0, 1.12)
+    ax.set_xticklabels(labels, fontsize=9.5)
+    ax.set_ylim(0, 1.25)
     ax.set_ylabel("Hit@1")
+    ax.set_title("(a) Selon la configuration", fontsize=11)
     ax.yaxis.grid(True, color=GRID, zorder=0)
     ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=GREY)],
-              labels=["Base automatique (119 cas)", "Base de référence (108 cas)"],
-              frameon=False, loc="upper left", fontsize=10)
+              labels=["A — base automatique (119 cas)", "D — base de référence (108 cas)"],
+              frameon=False, loc="upper left", fontsize=9.5)
+    bases = ["A\nautomatique", "B\nidentifiants\ncorrigés", "C\ncas non exploitables\nretirés", "D\nles deux\ncorrections"]
+    vals = [0.571, 0.929, 0.571, 1.000]
+    cols = [BLUE, BLUE_D, BLUE, GREY]
+    bx.bar(range(4), vals, 0.55, color=cols, edgecolor="white", linewidth=2, zorder=3)
+    for i, v in enumerate(vals):
+        bx.text(i, v + 0.02, f"{v:.3f}".replace(".", ","), ha="center", fontsize=9.5)
+    bx.set_xticks(range(4))
+    bx.set_xticklabels(bases, fontsize=9.5)
+    bx.set_ylim(0, 1.25)
+    bx.set_title("(b) Expérience contrôlée (filtre par technique)", fontsize=11)
+    bx.yaxis.grid(True, color=GRID, zorder=0)
     save(fig, "fig5_3_recuperation.png")
 
 

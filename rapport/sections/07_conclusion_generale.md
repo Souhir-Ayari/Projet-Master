@@ -7,7 +7,7 @@ Pour répondre à ce problème, nous avons proposé CARL (*Case-based Attack Rem
 **Bilan des résultats.** L'évaluation a porté sur chaque étape séparément, sur les mêmes cas, à partir d'une base de 119 cas extraits de 14 articles et de 18 requêtes de test. Elle montre qu'à chaque étape, le contrôle de CARL vérifie une propriété plus faible que celle recherchée :
 
 - **classer** : 89,9 % des identifiants ATLAS sont valides, mais seulement 47,5 % sont corrects ; le modèle confond surtout le *jailbreak* et l'injection de *prompt* ;
-- **chercher** : le premier cas retrouvé n'est pertinent que pour 57,1 % des requêtes, contre 100 % lorsque les techniques sont corrigées ; les erreurs de classification coûtent 43 points, et le seuil de similarité ne signale pas de manière fiable les attaques non couvertes ;
+- **chercher** : le premier cas retrouvé n'est pertinent que pour 57,1 % des requêtes, contre 100 % sur la base révisée ; la correction des seuls identifiants explique 36 de ces 43 points, et le seuil de similarité ne signale pas de manière fiable les attaques non couvertes ;
 - **vérifier** : toutes les recommandations retenues sont ancrées (1,00), mais une recommandation peut citer un cas et rester inadaptée à l'attaque.
 
 Ces écarts ne restent pas isolés : l'erreur d'une étape devient l'entrée de la suivante. C'est ce que nous avons appelé la substitution de *proxies*.

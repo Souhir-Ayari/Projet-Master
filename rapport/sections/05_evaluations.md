@@ -224,32 +224,51 @@ La validation ATLAS apporte une garantie réelle mais limitée : elle empêche l
 
 ### 4.5.1 Objectif de l'expérience
 
-CARL retrouve les trois cas les plus similaires (k = 3) si le meilleur dépasse le seuil θ = 0,6. L'expérience vérifie, sur les 18 requêtes, si le premier cas retrouvé est pertinent (Hit@1) et si le seuil signale les attaques non couvertes. La recherche est lancée sur la base automatique (119 cas) puis sur la base de référence (108 cas) : comme seules les techniques diffèrent, cette comparaison mesure l'effet des erreurs de classification.
+CARL retrouve les trois cas les plus similaires (k = 3) si le meilleur dépasse le seuil θ = 0,6. L'expérience vérifie, sur les 18 requêtes, si le premier cas retrouvé est pertinent (Hit@1) et si le seuil signale les attaques non couvertes.
+
+La revue manuelle a modifié la base de deux façons : elle a corrigé les identifiants ATLAS erronés et retiré les 11 cas jugés non exploitables. Pour séparer l'effet de ces deux corrections, la recherche est lancée sur quatre bases :
+
+- **A — base automatique** : les 119 cas, avec les techniques attribuées par le *pipeline* ;
+- **B — identifiants corrigés seulement** : les 119 cas, avec les techniques corrigées par la revue (les 11 cas retirés en D gardent leur technique d'origine, faute de technique correcte) ;
+- **C — cas non exploitables retirés seulement** : 108 cas, avec les techniques du *pipeline* ;
+- **D — base de référence corrigée manuellement** : 108 cas, avec les techniques corrigées.
+
+Tout le reste est identique entre les quatre bases : mêmes vecteurs (la revue ne modifie pas les résumés d'attaque), mêmes requêtes et même règle de pertinence. Un cas retrouvé est jugé pertinent si sa technique correcte, selon la revue, figure parmi les techniques attendues pour la requête ; un cas retiré n'est jamais pertinent. Les 14 requêtes couvertes sont donc les mêmes pour les quatre bases.
 
 ### 4.5.2 Résultats de la récupération
 
-*Tableau 4.8 — Récupération sur les 14 requêtes couvertes (rapporté)*
+*Tableau 4.8 — Récupération sur les 14 requêtes couvertes, selon la base et la configuration*
 
 | Configuration | Base | Hit@1 | Hit@3 | MRR |
 |---|---|---|---|---|
-| Similarité seule (α = 0) | Automatique | 0,571 | 0,714 | 0,695 |
-| Bonus de technique (α = 0,05) | Automatique | 0,571 | 0,857 | 0,707 |
-| Filtre par technique (retenu) | Automatique | 0,571 | 0,786 | 0,716 |
-| Filtre par technique (retenu) | Référence (108 cas) | 1,000 | 1,000 | 1,000 |
+| Similarité seule (α = 0) | A, B, C ou D | 0,571 | 0,714 | 0,695 |
+| Bonus de technique (α = 0,05) | A — automatique | 0,571 | 0,857 | 0,707 |
+| Bonus de technique (α = 0,05) | D — référence | 0,786 | 0,857 | 0,843 |
+| Filtre par technique (retenu) | A — automatique | 0,571 | 0,786 | 0,716 |
+| Filtre par technique (retenu) | B — identifiants corrigés | 0,929 | 1,000 | 0,964 |
+| Filtre par technique (retenu) | C — cas retirés | 0,571 | 0,929 | 0,728 |
+| Filtre par technique (retenu) | D — référence | 1,000 | 1,000 | 1,000 |
 
 *Définitions — **Hit@1** : part des requêtes pour lesquelles le premier cas retrouvé est pertinent. **Hit@3** : part des requêtes pour lesquelles au moins un des trois cas retrouvés est pertinent. **MRR** (*Mean Reciprocal Rank*) : moyenne, sur les requêtes, de 1 divisé par le rang du premier cas pertinent (1 s'il est en première position, 0,5 en deuxième, 0,33 en troisième, 0 s'il n'y en a aucun). Les trois mesures vont de 0 à 1 ; plus la valeur est élevée, meilleure est la récupération.*
 
 ![Récupération selon la base](../figures/fig5_3_recuperation.png)
 
-*Figure 4.3 — Hit@1 sur la base automatique et sur la base de référence, selon la configuration (rapporté)*
+*Figure 4.3 — Hit@1 selon la configuration (a) et selon la correction appliquée à la base (b)*
 
-La figure 4.3 montre que, sur la base automatique, aucune configuration ne dépasse 0,571, alors que la base de référence atteint 1,000 avec le filtre par technique.
+La figure 4.3 (a) montre que, sur la base automatique, aucune configuration ne dépasse 0,571, alors que la base de référence atteint 1,000 avec le filtre par technique. La partie (b) montre que cet écart vient presque entièrement de la correction des identifiants (base B).
 
 Sur la base automatique, le premier cas retrouvé est pertinent pour 8 requêtes sur 14 (Hit@1 = 0,571), quelle que soit la configuration. Les intervalles de confiance sont larges (environ 0,29 à 0,86), donc les configurations ne se distinguent pas entre elles.
 
 ### 4.5.3 Impact des erreurs de classification sur la récupération
 
-Sur la base de référence, le Hit@1 atteint 1,000, soit 43 points de plus. C'est le seul écart confirmé par les intervalles de confiance. Le filtre par technique favorise en effet les cas mal classés autant que les cas pertinents : la faiblesse vient donc de la classification, et non du mécanisme de recherche. Cette borne de 1,000 reste optimiste, car les techniques des requêtes et de la base de référence ont été attribuées par la même personne.
+Avec le filtre par technique, le Hit@1 passe de 0,571 sur la base automatique (A) à 1,000 sur la base de référence (D), soit 6 requêtes de plus sur 14 (43 points). La comparaison des quatre bases permet d'attribuer cet écart :
+
+- **la correction des identifiants** explique l'essentiel de l'écart : seule, elle fait passer le Hit@1 à 0,929 (B), soit 5 requêtes de plus (36 points) ;
+- **le retrait des cas non exploitables** ne change pas le Hit@1 lorsqu'il est appliqué seul (C : 0,571), mais améliore le Hit@3 (de 0,786 à 0,929) ; combiné à la correction des identifiants, il apporte la sixième requête.
+
+Deux autres résultats confirment que l'écart vient des techniques attribuées aux cas. Sans information de technique (α = 0), les quatre bases obtiennent exactement le même résultat (0,571) : la similarité seule ne dépend pas des erreurs de classification. À l'inverse, plus la technique pèse dans la recherche, plus ces erreurs comptent : sur la base de référence, le Hit@1 vaut 0,786 avec le bonus et 1,000 avec le filtre. Le filtre amplifie donc la qualité de la classification, dans un sens comme dans l'autre.
+
+Ces résultats restent exploratoires : ils portent sur 14 requêtes, et la base de référence ainsi que les techniques attendues pour les requêtes ont été établies par la même personne. La base D est une référence corrigée manuellement, et non une borne supérieure du système.
 
 ### 4.5.4 Détection des attaques hors corpus
 
@@ -259,7 +278,7 @@ Trois des quatre requêtes hors corpus obtiennent une similarité de 0,689 à 0,
 
 Un cas proche n'est pas forcément pertinent, et une similarité élevée ne prouve pas que la base couvre l'attaque. Le seuil écarte les requêtes clairement hors domaine, mais pas les attaques plausibles absentes de la base, qui sont pourtant celles qu'il devrait signaler.
 
-**Réponse à RQ2.** Non : le premier cas est pertinent pour 57,1 % des requêtes seulement, et les erreurs de classification coûtent 43 points de Hit@1. Le seuil ne signale pas de manière fiable les attaques non couvertes.
+**Réponse à RQ2.** Non : le premier cas est pertinent pour 57,1 % des requêtes seulement. Les corrections de la revue font gagner 43 points de Hit@1, dont 36 sont dus à la seule correction des identifiants : les erreurs de classification sont la principale cause de l'échec de la récupération. Le seuil ne signale pas de manière fiable les attaques non couvertes.
 
 ## 4.6 RQ3 — Qualité et vérification des recommandations
 
@@ -330,14 +349,14 @@ Chaque question de recherche comparait ce qu'un mécanisme de CARL vérifie à c
 | Question | Ce que CARL vérifie | Ce que l'on veut réellement | Résultat principal |
 |---|---|---|---|
 | RQ1 — Classification | L'identifiant est valide | L'identifiant est correct | 89,9 % valides, mais 47,5 % corrects |
-| RQ2 — Récupération | Le cas est proche (similarité ≥ θ) | Le cas est pertinent et la base couvre l'attaque | Hit@1 de 0,571 contre 1,000 sans erreur de classification ; attaques hors corpus au-dessus du seuil |
+| RQ2 — Récupération | Le cas est proche (similarité ≥ θ) | Le cas est pertinent et la base couvre l'attaque | Hit@1 de 0,571, contre 0,929 avec les seuls identifiants corrigés et 1,000 sur la base révisée ; attaques hors corpus au-dessus du seuil |
 | RQ3 — Recommandation | La mesure cite un cas | La mesure est une bonne défense | Ancrage de 1,00 par construction ; recommandations traçables mais parfois inadaptées |
 
 Dans les trois cas, la propriété vérifiée est plus faible que la propriété recherchée. Chaque mécanisme apporte une garantie réelle (pas d'identifiant inventé, pas de recommandation sans source), mais cette garantie ne suffit pas à assurer la qualité du résultat.
 
 ### 4.7.2 Analyse de la propagation des erreurs
 
-Les erreurs ne restent pas dans l'étape où elles apparaissent. L'erreur de classification de RQ1 se retrouve d'abord dans la récupération : corriger seulement les techniques fait passer le Hit@1 de 0,571 à 1,000. Elle se retrouve ensuite dans les recommandations, car le vérificateur accepte une mesure dès qu'elle cite un cas, même mal classé. L'exemple du *jailbreak* en Base64 le montre : tous les contrôles sont satisfaits, mais la mesure ne répond pas à l'attaque.
+Les erreurs ne restent pas dans l'étape où elles apparaissent. L'erreur de classification de RQ1 se retrouve d'abord dans la récupération : corriger seulement les identifiants fait passer le Hit@1 de 0,571 à 0,929, et la base entièrement révisée atteint 1,000. Elle se retrouve ensuite dans les recommandations, car le vérificateur accepte une mesure dès qu'elle cite un cas, même mal classé. L'exemple du *jailbreak* en Base64 le montre : tous les contrôles sont satisfaits, mais la mesure ne répond pas à l'attaque.
 
 ![Propagation des erreurs](../figures/fig5_6_propagation.png)
 
