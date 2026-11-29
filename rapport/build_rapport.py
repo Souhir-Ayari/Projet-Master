@@ -420,16 +420,20 @@ def acronymes(doc, body):
     with open(path, encoding="utf-8") as f:
         rows = [line.split(":", 1) for line in f if ":" in line and not line.startswith("#")]
     rows.sort(key=lambda r: r[0].strip().lower())
-    table = doc.add_table(rows=0, cols=2)
     for sigle, definition in rows:
-        cells = table.add_row().cells
-        cells[0].width, cells[1].width = Cm(3.5), Cm(12.5)
-        r = cells[0].paragraphs[0].add_run(sigle.strip())
+        # une ligne de texte par sigle : « SIGLE : définition », avec retrait suspendu
+        p = doc.add_paragraph(style=body)
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        p.paragraph_format.first_line_indent = Cm(-1.5)
+        p.paragraph_format.left_indent = Cm(1.5)
+        p.paragraph_format.space_after = Pt(6)
+        p.paragraph_format.line_spacing = 1.15
+        r = p.add_run(sigle.strip())
         r.bold = True
-        add_inline(cells[1].paragraphs[0], definition.strip())
-        for c in cells:
-            for run in c.paragraphs[0].runs:
-                run.font.name, run.font.size = FONT, Pt(12)
+        p.add_run(" : ")
+        add_inline(p, definition.strip())
+        for run in p.runs:
+            run.font.name, run.font.size = FONT, Pt(12)
 
 
 def main(garde, out, remplir=False):
