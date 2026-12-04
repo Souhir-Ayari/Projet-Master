@@ -115,13 +115,13 @@ def fig_ch1_fosse():
     ax.axis("off")
     box(ax, 0.1, 1.2, 2.8, 2.4, "Littérature\nscientifique\n\nattaques contre les LLM\ndéfenses proposées\net évaluées",
         fc=BLUE_L, ec=BLUE, fs=11)
-    box(ax, 9.1, 1.2, 2.8, 2.4, "Analyste face à\nune nouvelle attaque\n\nbesoin d'une défense\nprécise, contextualisée\net vérifiable",
+    box(ax, 9.1, 1.2, 2.8, 2.4, "Analyste face à\nune nouvelle attaque\n\nbesoin d'une défense\nprécise, contextualisée\net traçable",
         fc=ORANGE_L, ec=ORANGE, fs=11)
     ax.text(6.0, 4.45, "De la publication à la protection : les difficultés à surmonter", ha="center", fontsize=13, fontweight="bold")
-    obstacles = ["D1 — Extraire des connaissances fiables d'articles hétérogènes",
-                 "D2 — Ancrer chaque attaque dans une taxonomie adaptée",
-                 "D3 — Décrire l'attaque avec une granularité suffisante",
-                 "D4 — Maîtriser les hallucinations et vérifier"]
+    obstacles = ["D1 — Extraire des informations fiables des articles",
+                 "D2 — Classer correctement dans une taxonomie spécialisée",
+                 "D3 — Retrouver des cas pertinents, pas seulement proches",
+                 "D4 — Générer des recommandations adaptées et traçables"]
     for i, o in enumerate(obstacles):
         box(ax, 3.35, 3.35 - i * 0.68, 5.3, 0.52, o, fc=GREY_L, ec="#999999", fs=10)
     ax.add_patch(FancyBboxPatch((3.35, 0.12), 5.3, 0.55, boxstyle="round,pad=0.02,rounding_size=0.08",
