@@ -36,7 +36,7 @@ Le corpus a ensuite été élargi avec onze articles publiés sur arXiv. Le tabl
 | Wan et al. [27] | 2023 | Empoisonnement des données | Attaque | 6 |
 | **Total** | | | | **119** |
 
-*Les trois premiers articles ont servi au développement initial du* pipeline *; les onze suivants proviennent d'arXiv.*
+*Les trois premiers articles ont servi au développement initial de la chaîne de traitement ; les onze suivants proviennent d'arXiv.*
 
 Le nombre de cas varie fortement d'un article à l'autre, de 4 à 18. Plusieurs cas proviennent donc du même article : les observations ne sont pas indépendantes, ce qui est pris en compte dans l'interprétation des résultats (section 4.1.2).
 
@@ -513,13 +513,13 @@ Chaque question de recherche comparait ce qu'un mécanisme de CARL vérifie à c
 
 *Tableau 4.13 — Synthèse des résultats par étape et conséquence sur le pipeline*
 
-| Étape | Question | Ce que l'étape garantit | Ce qu'elle ne garantit pas | Résultat principal | Conséquence pour l'étape suivante |
-|---|---|---|---|---|---|
-| Extraction | Évaluation préliminaire | Les entités extraites figurent dans le texte | Que les informations soient complètes et correctes | F1 de 0,292 sur un article | Des cas incomplets ou imprécis entrent dans la base |
-| Classification | RQ1 | L'identifiant existe dans ATLAS | Que l'identifiant soit correct | 89,9 % valides, 47,5 % corrects | Des cas mal classés faussent le filtre par technique |
-| Récupération | RQ2 | Le cas retrouvé est proche (score ≥ θ) | Que le cas soit pertinent | Hit@1 de 0,571 ; 36 des 43 points perdus dus à la classification | Des défenses inadaptées sont proposées au modèle |
-| Recommandation | RQ3 | La mesure cite un cas | Que la mesure soit adaptée | Recommandations citées mais parfois inadaptées (exemple Base64) | Une mesure inadaptée peut atteindre la vérification |
-| Vérification | RQ3 | La mesure respecte les critères internes | Que la mesure soit efficace | Ancrage de 1,00 ; 7 requêtes servies sur 13 | Une mesure acceptée n'est pas une défense démontrée |
+| Étape | Ce que l'étape garantit | Ce qu'elle ne garantit pas | Résultat principal | Conséquence pour l'étape suivante |
+|---|---|---|---|---|
+| Extraction (préliminaire) | Les entités extraites figurent dans le texte | Que les informations soient complètes et correctes | F1 de 0,292 sur un article | Des cas incomplets ou imprécis entrent dans la base |
+| Classification (RQ1) | L'identifiant existe dans ATLAS | Que l'identifiant soit correct | 89,9 % valides, 47,5 % corrects | Des cas mal classés faussent le filtre par technique |
+| Récupération (RQ2) | Le cas retrouvé est proche (score ≥ θ) | Que le cas soit pertinent | Hit@1 de 0,571 ; 36 des 43 points perdus dus à la classification | Des défenses inadaptées sont proposées au modèle |
+| Recommandation (RQ3) | La mesure cite un cas | Que la mesure soit adaptée | Recommandations citées mais parfois inadaptées (exemple Base64) | Une mesure inadaptée peut atteindre la vérification |
+| Vérification (RQ3) | La mesure respecte les critères internes | Que la mesure soit efficace | Ancrage de 1,00 ; 7 requêtes servies sur 13 | Une mesure acceptée n'est pas une défense démontrée |
 
 Ce tableau montre une progression : à chaque étape, la propriété vérifiée est plus faible que la propriété recherchée, et l'écart d'une étape devient l'entrée de la suivante. Chaque mécanisme apporte une garantie réelle (pas d'identifiant inventé, pas de recommandation sans source), mais cette garantie ne suffit pas à assurer la qualité du résultat final. Ce constat conduit à la discussion du chapitre 5.
 

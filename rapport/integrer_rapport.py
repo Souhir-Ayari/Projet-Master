@@ -19,6 +19,8 @@ sys.path.insert(0, HERE)
 import build_rapport  # noqa: E402
 
 TITRE = build_rapport.GARDE["sujet"]
+SOUTENANCE = "10 décembre 2026"
+JURY = {"Président": "Mme Narjes Bellamine Ben Saoud", "Rapporteur": "Mme Fadoua Ouamani"}
 
 
 def page_de_garde(source, cible):
@@ -33,15 +35,32 @@ def page_de_garde(source, cible):
     for k in kids[fin + 1:]:
         body.remove(k)
     body.append(copy.deepcopy(sect))
-    # titre définitif, en gardant la mise en forme du premier segment
+    # titre définitif : on remplace seulement le segment qui contient le titre
     for p in doc.paragraphs:
-        if p.text.strip().startswith("Nexus Intel") or p.text.strip().startswith("CARL :"):
-            p.runs[0].text = TITRE
-            for r in p.runs[1:]:
-                r.text = ""
+        runs = [r for r in p.runs if r.text.strip().startswith(("Nexus Intel", "CARL :"))]
+        if runs:
+            runs[0].text = TITRE
             break
     else:
         raise SystemExit("[✗] Titre introuvable sur la page de garde.")
+    # date de soutenance et jury
+    for p in doc.paragraphs:
+        if p.text.startswith("Soutenu le"):
+            for r in p.runs:
+                if "……" in r.text:
+                    r.text = r.text.replace("……", SOUTENANCE + " ")
+            break
+    if doc.tables:
+        for row in doc.tables[0].rows:
+            label = row.cells[0].text.strip().replace("\xa0", " ").strip()
+            name = JURY.get(label.split()[0] if label else "")
+            cell = row.cells[-1]
+            if name and not cell.text.strip():
+                modele = doc.tables[0].rows[-1].cells[-1].paragraphs[0].runs
+                run = cell.paragraphs[0].add_run(name)
+                if modele:
+                    run.font.size = modele[0].font.size
+                    run.font.name = modele[0].font.name
     doc.save(cible)
 
 

@@ -74,8 +74,16 @@ def inline(t):
             nums = [int(x) for x in piece[1:-1].split(",")]
             out.append(r"\cite{" + ",".join(KEY[n] for n in nums) + "}")
         else:
-            out.append(escape(piece))
+            out.append(subscripts(escape(piece)))
     return "".join(out)
+
+
+SUB = re.compile(r"(?<=[A-Za-z)}])\\_([A-Za-zÀ-ÿ0-9]+|\\ensuremath\{\\ell\})")
+
+
+def subscripts(t):
+    """Notations « x_y » : y en indice (après échappement, « _ » est devenu « \\_ »)."""
+    return SUB.sub(lambda m: r"\textsubscript{" + m.group(1) + "}", t)
 
 
 def strip_num(title):

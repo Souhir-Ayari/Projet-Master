@@ -128,8 +128,8 @@ Texte du \emph{prompt} :
 \hspace*{2.5em}d'ENTRAÎNEMENT ou de fine-tuning, pas l'entrée au moment de l'inférence.
 \end{shaded}
 
-\section*{A.3 Chaîne causale de la nouvelle attaque}
-\addcontentsline{toc}{section}{A.3 Chaîne causale de la nouvelle attaque}
+\section*{A.3 Chaîne mécanistique de la nouvelle attaque}
+\addcontentsline{toc}{section}{A.3 Chaîne mécanistique de la nouvelle attaque}
 
 \begin{table}[htbp]
 \centering
@@ -175,7 +175,7 @@ JSON :
 \textbf{Élément} & \textbf{Description} \\
 \midrule
 Rôle & Proposer des mesures adaptées à la nouvelle attaque, chacune issue de la défense d'un cas retrouvé \\
-Entrées & La nouvelle attaque, sa chaîne causale (A.3) et les cas retrouvés, notés C1 à C3 \\
+Entrées & La nouvelle attaque, sa chaîne mécanistique (A.3) et les cas retrouvés, notés C1 à C3 \\
 Sortie attendue & Une liste JSON de mesures ; pour chacune : texte, maillon cassé, type de défense, cas cité \\
 Utilisé dans & Section 3.6.2 (étape proposer de l'algorithme 3.1) \\
 \bottomrule
@@ -311,7 +311,7 @@ StruQ \cite{chen2024} & \emph{Injection of SQL, XSS, and command queries due to 
 
 \markboth{Annexe C — Exemples de recommandations acceptées et rejetées}{Annexe C — Exemples de recommandations acceptées et rejetées}
 
-Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue (règle avec étiquettes, seuils calibrés \ensuremath{\tau}\_s = 0,627 et \ensuremath{\tau}\_\ensuremath{\ell} = 0,534, section 4.6). Les recommandations sont reproduites telles que le modèle les a produites, en anglais. Les similarités sont celles des conditions 3 et 6 de la règle de vérification (équation 3.10).
+Les exemples ci-dessous sont tirés de l'exécution de la configuration retenue (règle avec étiquettes, seuils calibrés \ensuremath{\tau}\textsubscript{s} = 0,627 et \ensuremath{\tau}\textsubscript{\ensuremath{\ell}} = 0,534, section 4.6). Les recommandations sont reproduites telles que le modèle les a produites, en anglais. Les similarités sont celles des conditions 3 et 6 de la règle de vérification (équation 3.10).
 
 \section*{C.1 Recommandations acceptées}
 \addcontentsline{toc}{section}{C.1 Recommandations acceptées}

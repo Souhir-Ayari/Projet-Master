@@ -266,26 +266,51 @@ def start_section(doc, numbered, restart=False):
 INLINE = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)")
 
 
+SUBSCRIPT = re.compile(r"(?<=[A-Za-zα-ωℓ)])_([A-Za-zÀ-ÿ0-9ℓ]+)")
+
+
+def _runs(paragraph, text, sub_ok=True):
+    """Ajoute le texte ; dans les notations, « x_y » est rendu avec y en indice (τ_s, R_q…)."""
+    if not sub_ok:
+        return [paragraph.add_run(text)]
+    runs, pos = [], 0
+    for m in SUBSCRIPT.finditer(text):
+        if m.start() > pos:
+            runs.append(paragraph.add_run(text[pos:m.start()]))
+        r = paragraph.add_run(m.group(1))
+        r.font.subscript = True
+        runs.append(r)
+        pos = m.end()
+    if pos < len(text):
+        runs.append(paragraph.add_run(text[pos:]))
+    return runs
+
+
 def add_inline(paragraph, text, italic=False, size=None):
     for piece in INLINE.split(text):
         if not piece:
             continue
         if piece.startswith("**") and piece.endswith("**") and len(piece) > 4:
-            run = paragraph.add_run(piece[2:-2])
-            run.bold = True
-            run.italic = italic or None
+            runs = _runs(paragraph, piece[2:-2])
+            for run in runs:
+                run.bold = True
+                run.italic = italic or None
         elif piece.startswith("*") and piece.endswith("*") and len(piece) > 2:
-            run = paragraph.add_run(piece[1:-1])
-            run.italic = not italic
+            runs = _runs(paragraph, piece[1:-1])
+            for run in runs:
+                run.italic = not italic
         elif piece.startswith("`") and piece.endswith("`"):
-            run = paragraph.add_run(piece[1:-1])
-            run.italic = italic or None
+            runs = _runs(paragraph, piece[1:-1], sub_ok=False)   # code : pas d'indice
+            for run in runs:
+                run.italic = italic or None
         else:
-            run = paragraph.add_run(piece)
-            run.italic = italic or None
-        if size:
-            run.font.size = Pt(size)
-        run.font.name = FONT
+            runs = _runs(paragraph, piece)
+            for run in runs:
+                run.italic = italic or None
+        for run in runs:
+            if size:
+                run.font.size = Pt(size)
+            run.font.name = FONT
 
 
 def strip_outer_italic(text):
@@ -420,11 +445,12 @@ def add_markdown(doc, path, body, first):
             title = block[2:].strip()
             if title == "Résumé":
                 start_section(doc, numbered=True, restart=True)   # pages 1, 2… du résumé à la dernière annexe
-            elif not first:
-                doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+            saut = not first and title != "Résumé"
             first = False
             # pages non numérotées : titre repris dans la table des matières, mais sans numéro de page
-            doc.add_paragraph(title, style=TITRE_SANS_NUMERO if hors_numerotation else "Heading 1")
+            h = doc.add_paragraph(title, style=TITRE_SANS_NUMERO if hors_numerotation else "Heading 1")
+            # nouvelle page portée par le titre lui-même : jamais de page blanche entre deux chapitres
+            h.paragraph_format.page_break_before = saut
         elif block.startswith("### "):
             doc.add_paragraph(block[4:].strip(), style="Heading 3")
         elif block.startswith("## "):

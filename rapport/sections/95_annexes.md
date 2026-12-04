@@ -106,7 +106,7 @@ Texte du *prompt* :
      d'ENTRAÎNEMENT ou de fine-tuning, pas l'entrée au moment de l'inférence.
 ```
 
-## A.3 Chaîne causale de la nouvelle attaque
+## A.3 Chaîne mécanistique de la nouvelle attaque
 
 | Élément | Description |
 |---|---|
@@ -138,7 +138,7 @@ JSON :
 | Élément | Description |
 |---|---|
 | Rôle | Proposer des mesures adaptées à la nouvelle attaque, chacune issue de la défense d'un cas retrouvé |
-| Entrées | La nouvelle attaque, sa chaîne causale (A.3) et les cas retrouvés, notés C1 à C3 |
+| Entrées | La nouvelle attaque, sa chaîne mécanistique (A.3) et les cas retrouvés, notés C1 à C3 |
 | Sortie attendue | Une liste JSON de mesures ; pour chacune : texte, maillon cassé, type de défense, cas cité |
 | Utilisé dans | Section 3.6.2 (étape proposer de l'algorithme 3.1) |
 

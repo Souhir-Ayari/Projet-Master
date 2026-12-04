@@ -42,6 +42,8 @@ Par rapport à une combinaison classique de raisonnement à partir de cas, de g�
 \item \textbf{P4 — L'évaluation de chaque contrôle sur les mêmes cas.} Chaque mécanisme de contrôle est évalué séparément, en comparant ce qu'il vérifie à ce qu'il est censé garantir, ce qui permet de suivre une erreur d'une étape à l'autre.
 \end{itemize}
 
+Il importe de distinguer clairement quatre niveaux dans cette approche. Les \textbf{composants réutilisés} existent déjà et ne sont pas revendiqués comme des innovations : l'extracteur GLiNER, le modèle Mistral-7B, le modèle de plongements \texttt{nomic-embed-text}, la taxonomie MITRE ATLAS et le cycle du raisonnement à partir de cas. Les \textbf{adaptations au domaine} consistent à appliquer ces composants aux attaques contre les LLM : extraction à partir d'articles scientifiques, liste restreinte de techniques ATLAS, valeur « null » explicite pour les défenses absentes. Les \textbf{mécanismes propres à CARL} tiennent à l'articulation de ces composants : chaîne mécanistique de l'attaque, adaptation guidée par le maillon visé, citation obligatoire et vérification par une règle extérieure au modèle. Enfin, les \textbf{contributions empiriques} proviennent de l'évaluation : la mesure, à chaque étape, de l'écart entre ce que vérifie un contrôle et ce qu'il est censé garantir, et la mesure de la propagation des erreurs. La nouveauté du travail se situe donc dans cette articulation méthodologique, dans la traçabilité qu'elle permet et surtout dans l'analyse de la propagation des erreurs.
+
 \section{Objectifs et contributions}
 
 \subsection{Objectif général}
@@ -58,7 +60,7 @@ L'objectif général se décompose en cinq objectifs spécifiques (OS). Chacun r
 
 \textbf{OS2 — Ancrer chaque cas dans MITRE ATLAS, et enregistrer un « null » si aucune défense n'est documentée.} MITRE ATT\&CK, utilisé par LADDER et TechniqueRAG, ne couvre pas les attaques propres aux LLM comme l'injection de \emph{prompt} ou le \emph{jailbreak}. Le deuxième objectif est de rattacher chaque attaque extraite à une technique de MITRE ATLAS dont l'identifiant a été vérifié. Il s'agit aussi de ne pas combler artificiellement une absence d'information : si un article ne propose aucune défense, le cas l'indique explicitement par une valeur « null » plutôt que par une défense inventée par le modèle.
 
-\textbf{OS3 — Représenter le mécanisme de l'attaque de façon structurée.} Les approches étudiées décrivent les attaques par des entités isolées ou par une technique. Ce niveau de détail ne permet pas de dire où une défense doit agir. Le troisième objectif est de décrire chaque nouvelle attaque par une chaîne de trois maillons : le \textbf{vecteur d'entrée} (par où le contenu malveillant atteint le modèle), le \textbf{contournement} (comment il franchit les protections) et l'\textbf{impact} (ce que l'attaquant obtient). Nous appelons cette représentation, par commodité, la \emph{chaîne causale} de l'attaque. Il s'agit d'une description structurée produite par le modèle, et non d'une inférence causale : aucune relation de cause à effet n'est démontrée ou testée.
+\textbf{OS3 — Représenter le mécanisme de l'attaque de façon structurée.} Les approches étudiées décrivent les attaques par des entités isolées ou par une technique. Ce niveau de détail ne permet pas de dire où une défense doit agir. Le troisième objectif est de décrire chaque nouvelle attaque par une chaîne de trois maillons : le \textbf{vecteur d'entrée} (par où le contenu malveillant atteint le modèle), le \textbf{contournement} (comment il franchit les protections) et l'\textbf{impact} (ce que l'attaquant obtient). Nous appelons cette représentation la \emph{chaîne mécanistique} de l'attaque. Il s'agit d'une description structurée du mécanisme de l'attaque, produite par le modèle, et non d'une inférence causale au sens statistique : aucune relation de cause à effet n'est démontrée ni testée.
 
 \textbf{OS4 — Recommander une défense à partir de cas similaires et l'adapter.} CTINexus, LADDER et TechniqueRAG ne produisent aucune défense. Le quatrième objectif est de recommander une mesure en retrouvant, dans la base, les cas les plus proches de la nouvelle attaque, puis en adaptant leur défense à cette attaque, en précisant quel maillon de la chaîne la mesure vient casser.
 
@@ -70,21 +72,21 @@ L'objectif général se décompose en cinq objectifs spécifiques (OS). Chacun r
 \item \textbf{évaluer chaque étape} : au lieu de juger seulement la recommandation finale, on mesure séparément, sur les mêmes cas, la qualité de l'extraction, de la classification, de la recherche et de la recommandation. On peut alors savoir à quelle étape une erreur est apparue et comment elle s'est transmise aux étapes suivantes.
 \end{itemize}
 
-Le tableau 3.2 récapitule le lien entre chaque limite, l'objectif qui y répond, le choix de conception retenu et l'étape du \emph{pipeline} qui le réalise.
+Le tableau 3.2 relie chaque objectif spécifique à l'étape du \emph{pipeline} qui le réalise, au mécanisme de contrôle associé, à l'expérience qui l'évalue et au résultat obtenu. Le lien entre les limites de l'état de l'art et les choix de CARL est donné au tableau 2.2.
 
 \begin{table}[htbp]
 \centering
-\small
-\caption{Des limites de l'état de l'art aux étapes de CARL}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.18\hsize}X>{\raggedright\arraybackslash\hsize=0.35\hsize}X>{\raggedright\arraybackslash\hsize=1.46\hsize}X>{\raggedright\arraybackslash\hsize=1.00\hsize}X}
+\footnotesize
+\caption{Des objectifs spécifiques aux expériences}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.08\hsize}X>{\raggedright\arraybackslash\hsize=0.99\hsize}X>{\raggedright\arraybackslash\hsize=1.10\hsize}X>{\raggedright\arraybackslash\hsize=0.65\hsize}X>{\raggedright\arraybackslash\hsize=1.18\hsize}X}
 \toprule
-\textbf{Limite de l'état de l'art} & \textbf{Objectif} & \textbf{Choix de conception de CARL} & \textbf{Étape et phase} \\
+\textbf{Objectif} & \textbf{Étape du \emph{pipeline}} & \textbf{Mécanisme de contrôle} & \textbf{Expérience} & \textbf{Résultat qui permet de l'évaluer} \\
 \midrule
-L1 — Connaissances tirées de rapports CTI, pas de la littérature & OS1 & Base de cas extraite automatiquement d'articles scientifiques & Extraction (GLiNER, puis Mistral-7B) ; hors ligne \\
-L2 — Taxonomie inadaptée aux attaques contre les LLM & OS2 & Ancrage dans MITRE ATLAS avec contrôle de l'identifiant ; « null » explicite & Validation ATLAS ; hors ligne \\
-L3 — Granularité limitée aux entités ou aux techniques & OS3 & Description de l'attaque en trois maillons : vecteur d'entrée, contournement, impact & Représentation structurée (chaîne causale) ; en ligne \\
-L4 — Peu de défenses, vérification confiée au modèle & OS4, OS5 & Recommandation à partir de cas similaires, adaptée au maillon visé ; vérification par une règle hors du LLM & Recherche, adaptation, vérification ; en ligne \\
-L5 — Traçabilité rare, erreurs évaluées étape par étape & OS5 & Citation du cas, de la technique et de l'article ; évaluation de chaque étape sur les mêmes cas & Ensemble du \emph{pipeline} \\
+OS1 — Extraire l'attaque, son mécanisme et sa défense & Extraction (GLiNER, puis Mistral-7B) ; hors ligne & Sélection de segments du texte (GLiNER) ; « null » explicite & Évaluation préliminaire de l'extraction (4.3) & F1 de 0,292 sur un article ; fiabilité des « null » (21 sur 22) \\
+OS2 — Ancrer chaque cas dans MITRE ATLAS & Validation de la technique ; hors ligne & Identifiant existant et lié aux LLM ; abstention sinon & RQ1 (4.4) & 89,9 \% d'identifiants valides, 47,5 \% de corrects \\
+OS3 — Représenter le mécanisme de l'attaque & Chaîne mécanistique ; en ligne & Maillon visé présent dans la chaîne (condition 5) & RQ3 (4.6) & Adéquation mécanistique (mesure interne) \\
+OS4 — Recommander à partir de cas similaires & Recherche et adaptation ; en ligne & Filtre par technique et seuil \ensuremath{\theta} & RQ2 (4.5) & Hit@1 de 0,571 ; 36 des 43 points perdus dus aux erreurs de classification \\
+OS5 — Contrôler hors du LLM et citer la source & Vérification et révision ; en ligne & Règle de vérification (équation 3.10) & RQ3 (4.6) & Ancrage de 1,00 ; 7 requêtes servies sur 13 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -103,14 +105,14 @@ Le tableau 3.3 distingue, pour chaque contribution, ce qui est repris de travaux
 \centering
 \small
 \caption{Nature des deux contributions}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.47\hsize}X>{\raggedright\arraybackslash\hsize=1.26\hsize}X>{\raggedright\arraybackslash\hsize=1.26\hsize}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.47\hsize}X>{\raggedright\arraybackslash\hsize=1.27\hsize}X>{\raggedright\arraybackslash\hsize=1.26\hsize}X}
 \toprule
 \textbf{} & \textbf{C1 — Approche CARL} & \textbf{C2 — Mesure de la propagation des erreurs} \\
 \midrule
 Méthode réutilisée & Cycle du raisonnement à partir de cas \cite{aamodt1994} ; génération augmentée par la recherche ; restriction des techniques candidates (TechniqueRAG \cite{lekssays2025}) ; boucle proposer–réviser (Self-Refine \cite{madaan2023}) & Évaluation séparée des composants d'un système de génération augmentée (RAGAS \cite{es2024}) ; intervalles de confiance et accord inter-annotateurs \\
 Adaptation au domaine & Cas extraits d'articles scientifiques sur les attaques contre les LLM ; ancrage dans MITRE ATLAS ; « null » explicite pour les défenses absentes & Critères propres aux attaques contre les LLM : exactitude de la technique ATLAS, pertinence d'un cas pour une attaque, adéquation au mécanisme de l'attaque \\
 Choix original & Vérification par une règle déterministe extérieure au modèle ; adaptation guidée par le maillon que la mesure doit casser ; citation obligatoire, inférée et signalée si le modèle l'omet & Comparaison systématique de la propriété vérifiée et de la propriété visée à chaque étape, sur les mêmes cas ; expérience contrôlée isolant l'effet des erreurs de classification sur la récupération \\
-Résultat expérimental (chapitre 4) & Ancrage de 1,00 et adéquation causale de 1,00 pour la configuration retenue, mais 7 requêtes servies sur 13 & 89,9 \% d'identifiants valides mais 47,5 \% de corrects ; 36 des 43 points de Hit@1 perdus sont dus aux seules erreurs de classification \\
+Résultat expérimental (chapitre 4) & Ancrage de 1,00 et adéquation mécanistique de 1,00 pour la configuration retenue, mais 7 requêtes servies sur 13 & 89,9 \% d'identifiants valides mais 47,5 \% de corrects ; 36 des 43 points de Hit@1 perdus sont dus aux seules erreurs de classification \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -149,19 +151,19 @@ Dans CARL, un problème est une attaque contre un LLM, et sa solution est la dé
 
 \textbf{Corpus et base de cas.} Le corpus est un ensemble de n articles scientifiques :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{D = \{d\_1, d\_2, \dots{}, d\_n\}}\hfill(3.1)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{D = \{d\textsubscript{1}, d\textsubscript{2}, \dots{}, d\textsubscript{n}\}}\hfill(3.1)\par\medskip
 
-où d\_i désigne le i-ème article. La phase hors ligne transforme D en une base de m cas :
+où d\textsubscript{i} désigne le i-ème article. La phase hors ligne transforme D en une base de m cas :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{B = \{c\_1, c\_2, \dots{}, c\_m\}}\hfill(3.2)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{B = \{c\textsubscript{1}, c\textsubscript{2}, \dots{}, c\textsubscript{m}\}}\hfill(3.2)\par\medskip
 
-où c\_j désigne le j-ème cas extrait des articles. Dans nos expériences, n = 14 et m = 119. Chaque cas est un enregistrement :
+où c\textsubscript{j} désigne le j-ème cas extrait des articles. Dans nos expériences, n = 14 et m = 119. Chaque cas est un enregistrement :
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{c = (id, a, t, \ensuremath{\mu}, y, g, src, \ensuremath{\kappa})}\hfill(3.3)\par\medskip
 
 où id est un identifiant unique, a le résumé de l'attaque, t la technique ATLAS, \ensuremath{\mu} le résumé de la défense, y le type de défense, g l'indicateur de dépendance à des produits nommés (section 3.5.5), src l'article source et \ensuremath{\kappa} le niveau de confiance donné par le modèle. La technique t appartient à la liste des techniques ATLAS liées aux LLM, ou vaut \ensuremath{\bot} (abstention) si aucun identifiant n'a été confirmé. La défense \ensuremath{\mu} vaut « null » si l'article n'en propose aucune ; y et g ne sont alors pas renseignés. Chaque cas est associé à deux vecteurs, e(a) et e(\ensuremath{\mu}), calculés par le modèle de plongements.
 
-\textbf{Entrée.} Une requête est une nouvelle attaque q = (a\_q, t\_q), où a\_q est une description en texte libre et t\_q la technique ATLAS de l'attaque, si elle est connue. Dans nos expériences, t\_q est fournie avec la requête : elle a été attribuée à la main lors de la rédaction des requêtes (section 4.1.3).
+\textbf{Entrée.} Une requête est une nouvelle attaque q = (a\textsubscript{q}, t\textsubscript{q}), où a\textsubscript{q} est une description en texte libre et t\textsubscript{q} la technique ATLAS de l'attaque, si elle est connue. Dans nos expériences, t\textsubscript{q} est fournie avec la requête : elle a été attribuée à la main lors de la rédaction des requêtes (section 4.1.3).
 
 \textbf{Sortie.} CARL renvoie soit un plan P(q) = \{r1, \dots{}, rp\} de mesures, soit une abstention. Chaque mesure r comprend le texte de l'action, le cas cité c(r), le maillon \ensuremath{\ell}(r) qu'elle prétend casser, le verdict du vérificateur et l'indication que la citation a été produite par le modèle ou inférée par le système (section 3.6.2).
 
@@ -209,7 +211,7 @@ Le \emph{pipeline} de CARL se déroule en deux phases, présentées à la figure
 \textbf{La phase en ligne répond à une nouvelle attaque.} Elle est exécutée pour chaque attaque soumise par un analyste, sous la forme d'une description en texte libre. Elle réalise OS3, OS4 et OS5.
 
 \begin{itemize}
-\item \emph{Chaîne causale (OS3).} La nouvelle attaque est décrite par ses trois maillons : vecteur d'entrée, contournement et impact.
+\item \emph{Chaîne mécanistique (OS3).} La nouvelle attaque est décrite par ses trois maillons : vecteur d'entrée, contournement et impact.
 \item \emph{Recherche de cas similaires (OS4).} CARL retrouve dans la base les trois cas les plus proches de la nouvelle attaque, à condition que le plus proche dépasse un seuil de similarité. Le modèle propose alors une ou plusieurs mesures, chacune adaptée de la défense d'un cas retrouvé et associée au maillon qu'elle casse.
 \item \emph{Vérification (OS5).} Une règle déterministe, qui ne fait appel à aucun modèle génératif, vérifie chaque mesure. Si elle est acceptée, elle est renvoyée avec le cas cité. Si elle est rejetée, le modèle reçoit les raisons du rejet et propose une version révisée, elle-même vérifiée par la même règle.
 \end{itemize}
@@ -226,7 +228,7 @@ La figure 3.2 présente l'architecture de CARL. Elle reprend les deux phases du 
 
 Le premier bloc, en haut, est la \textbf{construction hors ligne} (OS1 et OS2). Les articles au format PDF passent par la couche 1 (GLiNER), qui extrait les entités, puis par la couche 2 (Mistral-7B), qui résume l'attaque et la défense. L'étape de validation vérifie la technique dans MITRE ATLAS et enregistre un « null » lorsqu'aucune défense n'est proposée. Les cas extraits sont écrits dans un fichier, puis indexés avec leurs vecteurs dans la base de cas.
 
-Le second bloc, en bas, est la \textbf{recommandation en ligne} (OS3 à OS5). Une nouvelle attaque, décrite en texte libre, est représentée par sa chaîne causale. La recherche interroge la base de cas et retrouve les cas les plus proches. Le LLM local propose une mesure qui nomme le maillon qu'elle casse. La règle de vérification l'accepte ou la renvoie en révision. La réponse finale comprend la mesure et le cas cité.
+Le second bloc, en bas, est la \textbf{recommandation en ligne} (OS3 à OS5). Une nouvelle attaque, décrite en texte libre, est représentée par sa chaîne mécanistique. La recherche interroge la base de cas et retrouve les cas les plus proches. Le LLM local propose une mesure qui nomme le maillon qu'elle casse. La règle de vérification l'accepte ou la renvoie en révision. La réponse finale comprend la mesure et le cas cité.
 
 À droite, les \textbf{services partagés} sont utilisés par les deux blocs : la taxonomie MITRE ATLAS, le fichier des cas extraits, la base de cas indexée, le modèle de plongements lexicaux (\emph{embeddings}) \texttt{nomic-embed-text} et le LLM local Mistral-7B, servi par Ollama. Tous les modèles sont exécutés localement : aucune donnée n'est envoyée à un service externe.
 
@@ -258,7 +260,9 @@ Les catégories recherchées forment une taxonomie de sept étiquettes propres a
 \item le nom du système ou de l'attaque proposé par les auteurs.
 \end{itemize}
 
-Les quatre premières étiquettes correspondent aux axes d'analyse d'une attaque. Les trois dernières désignent des éléments concrets, souvent des noms propres, qui rendent un cas identifiable et qui servent ensuite au calcul de l'indicateur de dépendance à des produits nommés (section 3.5.5).
+Les quatre premières étiquettes correspondent aux axes d'analyse d'une attaque, qui structurent aussi la chaîne mécanistique. Les trois dernières désignent des éléments concrets, souvent des noms propres, qui rendent un cas identifiable et qui servent ensuite au calcul de l'indicateur de dépendance à des produits nommés (section 3.5.5).
+
+\textbf{Choix des paramètres.} Les sept étiquettes résultent du développement : avec les seuls axes d'analyse, GLiNER ne retenait presque aucune entité, car ces notions sont rarement exprimées par un segment court du texte. Les trois étiquettes concrètes (application, défense, nom de système ou d'attaque) désignent au contraire des noms propres réellement présents dans les articles, comme Bing Chat ou GitHub Copilot, qui rendent un cas identifiable. Le seuil de confiance de 0,4 a été fixé a priori et n'a pas été optimisé : un seuil plus bas retient davantage d'entités au prix de plus de faux positifs, un seuil plus haut produit l'effet inverse ; son influence n'a pas été mesurée dans ce travail.
 
 Une difficulté pratique est apparue lors du développement : GLiNER ne lit qu'un nombre limité de jetons, et tronque sans avertissement la suite d'une entrée trop longue. Avec des passages de 3 000 caractères, environ un tiers de chaque passage n'était jamais lu. Chaque passage est donc lui-même parcouru par fenêtres de 200 mots, avec un chevauchement de 30 mots, afin qu'aucune partie du texte ne soit ignorée.
 
@@ -286,6 +290,10 @@ Pour chaque passage, accompagné de ses entités, un second appel à Mistral-7B 
 
 Le \emph{prompt} impose que ces résumés reposent sur le texte du passage et sur ses entités, et non sur les connaissances générales du modèle. Les mêmes règles que pour la couche 1 s'appliquent : aucune étiquette inventée et aucune valeur de remplissage à la place de « null ». Le modèle est utilisé avec une température de 0,1, ce qui limite la variabilité des réponses.
 
+\textbf{Choix du modèle.} Mistral-7B-Instruct-v0.3 a été retenu parce qu'il s'agit d'un modèle à poids ouverts, adapté au suivi d'instructions, qui s'exécute localement sur un ordinateur personnel via Ollama : aucun article ni aucune donnée n'est envoyé à un service externe. Il est utilisé avec une température de 0,1, un délai maximal de 15 minutes par appel et une nouvelle tentative en cas d'échec.
+
+\textbf{Sorties invalides et informations manquantes.} Lorsque la réponse du modèle n'est pas un JSON valide, une correction limitée est tentée (suppression de commentaires et de virgules superflues) ; si elle échoue, le passage est enregistré comme un échec et ne produit aucun cas. Les informations manquantes ne sont jamais complétées : une défense absente reçoit la valeur « null », et un identifiant non confirmé une abstention. La construction de la base n'est pas pour autant entièrement fiable : le chapitre 4 montre précisément que cette étape comporte des erreurs, notamment de classification.
+
 Les sorties brutes de chaque passage sont enregistrées avant toute agrégation. Il est ainsi possible d'examiner la qualité de l'extraction indépendamment des étapes qui l'utilisent ensuite, ce qui est indispensable pour mesurer la propagation des erreurs.
 
 \subsection{Validation de la technique MITRE ATLAS}
@@ -307,9 +315,9 @@ Passer ces deux contrôles montre qu'un identifiant est \emph{valide}, c'est-à-
 
 Chaque cas qui possède une défense reçoit un indicateur g, appelé \emph{score de généralisabilité} dans le code. Il mesure en réalité une \textbf{dépendance apparente à des produits nommés} : on compte le nombre de noms distincts de fournisseurs, de produits ou d'écosystèmes propriétaires, repérés par la couche 1, qui apparaissent dans le texte de la défense, et :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{g(c) = 1 / (1 + n\_c)}\hfill(3.4)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{g(c) = 1 / (1 + n\textsubscript{c})}\hfill(3.4)\par\medskip
 
-où n\_c est le nombre de produits ou de fournisseurs distincts nommés dans la défense \ensuremath{\mu} du cas c. La formule vaut 1 lorsque la défense ne nomme aucun produit, et devient d'autant plus petite que la défense en nomme.
+où n\textsubscript{c} est le nombre de produits ou de fournisseurs distincts nommés dans la défense \ensuremath{\mu} du cas c. La formule vaut 1 lorsque la défense ne nomme aucun produit, et devient d'autant plus petite que la défense en nomme.
 
 Une défense formulée uniquement en termes de mécanismes généraux obtient g = 1 ; une défense qui nomme un outil propriétaire obtient un score plus faible. Un cas dont la défense est « null » ne reçoit pas de score.
 
@@ -329,35 +337,39 @@ Le résumé de l'attaque et celui de la défense sont transformés séparément 
 
 \subsection{Recherche des cas similaires}
 
-Lorsqu'une nouvelle attaque q = (a\_q, t\_q) est soumise, CARL calcule le vecteur e(a\_q) avec le même modèle de plongements que pour les cas. La proximité entre deux textes est mesurée par la similarité cosinus de leurs vecteurs u et v :
+Lorsqu'une nouvelle attaque q = (a\textsubscript{q}, t\textsubscript{q}) est soumise, CARL calcule le vecteur e(a\textsubscript{q}) avec le même modèle de plongements que pour les cas. La proximité entre deux textes est mesurée par la similarité cosinus de leurs vecteurs u et v :
 
 \par\medskip\noindent\hspace*{1.25cm}\emph{cos(u, v) = (u \textperiodcentered{} v) / (||u|| \ensuremath{\times} ||v||)}\hfill(3.5)\par\medskip
 
-où u et v sont les vecteurs de deux textes, u \textperiodcentered{} v leur produit scalaire et ||u|| la norme de u. Cette formule mesure la proximité de sens entre deux textes : plus la valeur est proche de 1, plus les textes sont proches. Dans l'architecture complète, la technique t\_q est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
+où u et v sont les vecteurs de deux textes, u \textperiodcentered{} v leur produit scalaire et ||u|| la norme de u. Cette formule mesure la proximité de sens entre deux textes : plus la valeur est proche de 1, plus les textes sont proches. Dans l'architecture complète, la technique t\textsubscript{q} est produite par les mêmes couches 1 et 2 que pour les articles ; dans nos expériences, elle est fournie avec la requête. La recherche se déroule ensuite en trois temps.
 
-\textbf{1. Filtre par technique.} Si t\_q est connue et que la base contient au moins un cas de cette technique, seuls ces cas sont candidats ; sinon, toute la base est utilisée :
+\textbf{1. Filtre par technique.} Si t\textsubscript{q} est connue et que la base contient au moins un cas de cette technique, seuls ces cas sont candidats ; sinon, toute la base est utilisée :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{B\_q = \{ c \ensuremath{\in} B : t\_c = t\_q \} si cet ensemble n'est pas vide, et B\_q = B sinon}\hfill(3.6)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{B\textsubscript{q} = \{ c \ensuremath{\in} B : t\textsubscript{c} = t\textsubscript{q} \} si cet ensemble n'est pas vide, et B\textsubscript{q} = B sinon}\hfill(3.6)\par\medskip
 
-où t\_c est la technique du cas c et t\_q celle de la requête. Cette formule ne garde que les cas de la même technique que la requête, sauf si la base n'en contient aucun.
+où t\textsubscript{c} est la technique du cas c et t\textsubscript{q} celle de la requête. Cette formule ne garde que les cas de la même technique que la requête, sauf si la base n'en contient aucun.
 
 \textbf{2. Score de similarité.} Chaque cas candidat reçoit un score égal à la similarité cosinus entre son résumé d'attaque et celui de la requête, augmentée d'un bonus \ensuremath{\alpha} lorsque les deux techniques coïncident, et plafonnée à 1 :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{s(q, c) = min(1, cos(e(a\_q), e(a\_c)) + \ensuremath{\alpha} \textperiodcentered{} 1[t\_c = t\_q])}\hfill(3.7)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{s(q, c) = min(1, cos(e(a\textsubscript{q}), e(a\textsubscript{c})) + \ensuremath{\alpha} \textperiodcentered{} 1[t\textsubscript{c} = t\textsubscript{q}])}\hfill(3.7)\par\medskip
 
-où a\_c est le résumé d'attaque du cas c, e(\textperiodcentered{}) le vecteur d'un texte, \ensuremath{\alpha} = 0,05 le bonus de technique et 1[t\_c = t\_q] vaut 1 si les deux techniques sont identiques et 0 sinon. Cette formule donne à chaque cas une note qui combine la proximité des deux attaques et l'accord de leurs techniques.
+où a\textsubscript{c} est le résumé d'attaque du cas c, e(\textperiodcentered{}) le vecteur d'un texte, \ensuremath{\alpha} = 0,05 le bonus de technique et 1[t\textsubscript{c} = t\textsubscript{q}] vaut 1 si les deux techniques sont identiques et 0 sinon. Cette formule donne à chaque cas une note qui combine la proximité des deux attaques et l'accord de leurs techniques.
 
-\textbf{3. Sélection et seuil.} Les k = 3 cas de B\_q de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil \ensuremath{\theta} = 0,6 sont transmis à l'étape de proposition :
+\textbf{3. Sélection et seuil.} Les k = 3 cas de B\textsubscript{q} de score le plus élevé sont retenus, puis seuls ceux dont le score atteint le seuil \ensuremath{\theta} = 0,6 sont transmis à l'étape de proposition :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{R\_q = \{c \ensuremath{\in} top\_k(B\_q, s) : s(q, c) \ensuremath{\geq} \ensuremath{\theta}\}}\hfill(3.8)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{R\textsubscript{q} = \{c \ensuremath{\in} top\textsubscript{k}(B\textsubscript{q}, s) : s(q, c) \ensuremath{\geq} \ensuremath{\theta}\}}\hfill(3.8)\par\medskip
 
-où top\_k(B\_q, s) désigne les k cas de B\_q qui ont le score s le plus élevé, et \ensuremath{\theta} le seuil de similarité. Cette formule garde au plus k cas, et seulement ceux dont le score atteint \ensuremath{\theta}.
+où top\textsubscript{k}(B\textsubscript{q}, s) désigne les k cas de B\textsubscript{q} qui ont le score s le plus élevé, et \ensuremath{\theta} le seuil de similarité. Cette formule garde au plus k cas, et seulement ceux dont le score atteint \ensuremath{\theta}.
 
-Si R\_q est vide, CARL s'abstient (condition 3 de la section 3.3.1). Les trois configurations comparées à la section 4.5 se distinguent par l'usage de la technique : la \emph{similarité seule} utilise B\_q = B et \ensuremath{\alpha} = 0 ; le \emph{bonus de technique} utilise B\_q = B et \ensuremath{\alpha} = 0,05 ; le \emph{filtre par technique}, retenu, utilise l'équation (3.6) et \ensuremath{\alpha} = 0,05.
+Si R\textsubscript{q} est vide, CARL s'abstient (condition 3 de la section 3.3.1). Les trois configurations comparées à la section 4.5 se distinguent par l'usage de la technique : la \emph{similarité seule} utilise B\textsubscript{q} = B et \ensuremath{\alpha} = 0 ; le \emph{bonus de technique} utilise B\textsubscript{q} = B et \ensuremath{\alpha} = 0,05 ; le \emph{filtre par technique}, retenu, utilise l'équation (3.6) et \ensuremath{\alpha} = 0,05.
 
-\textbf{Rôle exact du bonus.} Lorsque le filtre s'applique, tous les candidats ont la technique t\_q : le bonus est le même pour tous et ne modifie pas leur classement. Lorsque le filtre ne s'applique pas, c'est qu'aucun cas n'a la technique t\_q, et le bonus ne s'applique à aucun cas. Dans la configuration retenue, le bonus ne change donc jamais l'ordre des cas ; son seul effet est d'abaisser le seuil effectif sur la similarité cosinus de \ensuremath{\theta} à \ensuremath{\theta} \ensuremath{-} \ensuremath{\alpha} (0,55) pour les cas de la bonne technique. Le bonus ne joue un rôle dans le classement que dans les variantes sans filtre, évaluées à la section 4.5.
+\textbf{Rôle exact du bonus.} Lorsque le filtre s'applique, tous les candidats ont la technique t\textsubscript{q} : le bonus est le même pour tous et ne modifie pas leur classement. Lorsque le filtre ne s'applique pas, c'est qu'aucun cas n'a la technique t\textsubscript{q}, et le bonus ne s'applique à aucun cas. Dans la configuration retenue, le bonus ne change donc jamais l'ordre des cas ; son seul effet est d'abaisser le seuil effectif sur la similarité cosinus de \ensuremath{\theta} à \ensuremath{\theta} \ensuremath{-} \ensuremath{\alpha} (0,55) pour les cas de la bonne technique. Le bonus ne joue un rôle dans le classement que dans les variantes sans filtre, évaluées à la section 4.5.
 
-Le filtre par technique est un choix de conception, et non un paramètre ajusté. Un score au-dessus de \ensuremath{\theta} est censé signifier que la base \emph{couvre} la nouvelle attaque, ce que l'évaluation vérifie.
+\textbf{Choix des paramètres.} La valeur k = 3 est un compromis fixé a priori : elle offre au modèle plusieurs défenses entre lesquelles choisir, tout en gardant un contexte court pour un modèle de 7 milliards de paramètres. Le seuil \ensuremath{\theta} = 0,6 a lui aussi été fixé avant l'évaluation, et n'a pas été ajusté sur les requêtes de test ; l'analyse de la section 4.5.4 montre qu'aucune valeur ne sépare parfaitement les attaques couvertes des attaques absentes de la base. Le filtre par technique est un choix de conception, et non un paramètre ajusté : il exploite la taxonomie pour ne comparer une attaque qu'aux cas de la même technique. Ce choix rend la recherche dépendante de la qualité de la classification, ce que RQ2 mesure.
+
+Une similarité élevée ne suffit pas à démontrer qu'un cas est pertinent. Deux descriptions peuvent partager le même vocabulaire (modèle de langage, instructions, contournement) tout en décrivant des attaques différentes, et une attaque absente de la base trouve toujours un cas qui lui ressemble dans un corpus consacré aux attaques contre les LLM. Un score au-dessus de \ensuremath{\theta} est donc seulement un indice de couverture, que l'évaluation met à l'épreuve.
+
+Dans nos expériences, la technique ATLAS associée à chaque requête de test est une information de référence attribuée à la main, et non une prédiction produite automatiquement par CARL. Les résultats de RQ2 et de RQ3 évaluent donc la recherche et la recommandation à partir d'une technique correcte pour la requête.
 
 L'architecture prévoit aussi un niveau de recherche secondaire, utilisé lorsque aucun cas n'atteint le seuil : une requête est construite à partir des éléments de l'attaque (famille de modèle visée, mécanisme de contournement, technique), des articles sont recherchés dans des bases académiques (Semantic Scholar, arXiv), traités par la phase hors ligne et ajoutés à la base avant une nouvelle recherche. Ce niveau est implémenté et paramétrable, mais il est \textbf{désactivé dans toutes les expériences de ce travail} : les cas où le seuil n'est pas atteint sont seulement enregistrés. Ce choix permet d'évaluer le \emph{pipeline} principal indépendamment de toute recherche en ligne.
 
@@ -365,23 +377,25 @@ L'architecture prévoit aussi un niveau de recherche secondaire, utilisé lorsqu
 
 À partir des cas retrouvés, la recommandation est produite par une boucle « proposer, vérifier, réviser ».
 
-Avant de proposer, le modèle décrit la nouvelle attaque par ses trois maillons : vecteur d'entrée, contournement et impact (OS3). Cette description h = (h\_entrée, h\_contournement, h\_impact), appelée chaîne causale, est un simple texte structuré produit par le modèle ; un maillon peut être vide si le modèle ne l'identifie pas. Cette description sert ensuite à deux choses : orienter l'adaptation de la défense et permettre de vérifier que la mesure agit bien sur l'attaque.
+Avant de proposer, le modèle décrit la nouvelle attaque par ses trois maillons : vecteur d'entrée, contournement et impact (OS3). Cette description h = (h\textsubscript{entrée}, h\textsubscript{contournement}, h\textsubscript{impact}), appelée chaîne mécanistique, est un simple texte structuré produit par le modèle ; un maillon peut être vide si le modèle ne l'identifie pas. Cette description sert ensuite à deux choses : orienter l'adaptation de la défense et permettre de vérifier que la mesure agit bien sur l'attaque.
 
 L'étape \emph{proposer} demande au modèle une ou plusieurs mesures, fondées uniquement sur les défenses des cas retrouvés. Chaque mesure doit :
 
 \begin{itemize}
 \item citer le cas dont elle s'inspire ;
 \item adapter la défense de ce cas à la nouvelle attaque, au lieu de la recopier ;
-\item indiquer le maillon de la chaîne causale qu'elle casse.
+\item indiquer le maillon de la chaîne mécanistique qu'elle casse.
 \end{itemize}
 
-Citer un cas est obligatoire. Lorsque le modèle omet la citation alors qu'il a vu les cas, CARL attribue la mesure au cas de R\_q dont la défense est la plus proche, c' = argmax cos(e(r), e(\ensuremath{\mu}\_c)) parmi les cas dont la défense n'est pas « null », et la signale comme \emph{citation inférée}. Elle est alors soumise aux mêmes contrôles qu'une mesure citée par le modèle. Les deux types de citation sont distingués dans la sortie et dans l'évaluation : une citation inférée montre d'où la mesure pourrait provenir, mais pas que le modèle s'est réellement appuyé sur ce cas.
+En pratique, l'adaptation consiste à demander au modèle de reformuler la défense d'un cas retrouvé pour la nouvelle attaque, en nommant l'élément de cette attaque qu'elle vise et le maillon de la chaîne mécanistique qu'elle casse ; la défense d'origine n'est pas recopiée telle quelle.
+
+Citer un cas est obligatoire. Lorsque le modèle omet la citation alors qu'il a vu les cas, CARL attribue la mesure au cas de R\textsubscript{q} dont la défense est la plus proche, c' = argmax cos(e(r), e(\ensuremath{\mu}\textsubscript{c})) parmi les cas dont la défense n'est pas « null », et la signale comme \emph{citation inférée}. Elle est alors soumise aux mêmes contrôles qu'une mesure citée par le modèle. Les deux types de citation sont distingués dans la sortie et dans l'évaluation : une citation inférée montre d'où la mesure pourrait provenir, mais pas que le modèle s'est réellement appuyé sur ce cas.
 
 Deux propriétés supplémentaires sont relevées pour chaque mesure r citant le cas c. Elles servent à l'évaluation et n'interviennent pas dans la décision :
 
 \begin{itemize}
-\item l'\emph{adaptation} : r contient au moins un mot de la nouvelle attaque (description ou maillons) qui n'apparaît pas dans la défense \ensuremath{\mu}\_c, ce qui indique que la mesure a été reformulée pour cette attaque plutôt que recopiée ;
-\item l'\emph{adéquation causale} : le maillon \ensuremath{\ell}(r) existe dans h et cos(e(r), e(h\_\ensuremath{\ell}(r))) \ensuremath{\geq} \ensuremath{\tau}\_\ensuremath{\ell}.
+\item l'\emph{adaptation} : r contient au moins un mot de la nouvelle attaque (description ou maillons) qui n'apparaît pas dans la défense \ensuremath{\mu}\textsubscript{c}, ce qui indique que la mesure a été reformulée pour cette attaque plutôt que recopiée ;
+\item l'\emph{adéquation mécanistique} : le maillon \ensuremath{\ell}(r) existe dans h et cos(e(r), e(h\textsubscript{\ensuremath{\ell}}(r))) \ensuremath{\geq} \ensuremath{\tau}\textsubscript{\ensuremath{\ell}}.
 \end{itemize}
 
 \section{Vérification et révision}
@@ -390,57 +404,75 @@ La vérification est le point central de l'approche. Elle n'est pas confiée à 
 
 \textbf{La vérification lexicale.} C'est la première forme développée. Une mesure est acceptée si elle cite un cas retrouvé et si au moins 60 \% de ses mots de contenu figurent dans la défense de ce cas. Cette règle garantit l'ancrage de la mesure dans un cas, mais elle a un défaut : elle récompense la recopie d'une défense existante plutôt que son adaptation à la nouvelle attaque. C'est ce défaut qui a conduit à la seconde forme.
 
-\textbf{La vérification causale.} Elle reste une règle déterministe et ne fait aucun appel à un modèle génératif. Elle compare des vecteurs obtenus avec \texttt{nomic-embed-text}. Soit r une mesure, R\_q les cas retrouvés et h la chaîne de la requête. On note C(r) les cas de R\_q cités par r (ou le cas inféré) dont la défense n'est pas « null », et :
+\textbf{La vérification mécanistique.} Elle reste une règle déterministe et ne fait aucun appel à un modèle génératif. Elle compare des vecteurs obtenus avec \texttt{nomic-embed-text}. Soit r une mesure, R\textsubscript{q} les cas retrouvés et h la chaîne de la requête. On note C(r) les cas de R\textsubscript{q} cités par r (ou le cas inféré) dont la défense n'est pas « null », et :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{sim\_déf(r) = max \{ cos(e(r), e(\ensuremath{\mu}\_c)) : c \ensuremath{\in} C(r) \}}\hfill(3.9)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{sim\textsubscript{déf}(r) = max \{ cos(e(r), e(\ensuremath{\mu}\textsubscript{c})) : c \ensuremath{\in} C(r) \}}\hfill(3.9)\par\medskip
 
-où \ensuremath{\mu}\_c est la défense du cas c. Cette formule mesure à quel point la mesure r reste proche de la défense dont elle s'inspire ; si plusieurs cas sont cités, le plus proche est retenu.
+où \ensuremath{\mu}\textsubscript{c} est la défense du cas c. Cette formule mesure à quel point la mesure r reste proche de la défense dont elle s'inspire ; si plusieurs cas sont cités, le plus proche est retenu.
 
 La règle de vérification s'écrit :
 
-\par\medskip\noindent\hspace*{1.25cm}\emph{V(r, R\_q, h) = 1 si les conditions 1 à 6 ci-dessous sont toutes vraies, 0 sinon}\hfill(3.10)\par\medskip
+\par\medskip\noindent\hspace*{1.25cm}\emph{V(r, R\textsubscript{q}, h) = 1 si les conditions 1 à 6 ci-dessous sont toutes vraies, 0 sinon}\hfill(3.10)\par\medskip
 
-où r est la mesure, \ensuremath{\ell}(r) le maillon qu'elle prétend casser, h\_\ensuremath{\ell}(r) le texte de ce maillon dans la chaîne h, et \ensuremath{\tau}\_s et \ensuremath{\tau}\_\ensuremath{\ell} les seuils de fidélité et de maillon. La règle accepte la mesure (V = 1) seulement si les six conditions suivantes sont toutes vraies ; une seule condition fausse suffit à la rejeter (V = 0) :
+où r est la mesure, \ensuremath{\ell}(r) le maillon qu'elle prétend casser, h\textsubscript{\ensuremath{\ell}}(r) le texte de ce maillon dans la chaîne h, et \ensuremath{\tau}\textsubscript{s} et \ensuremath{\tau}\textsubscript{\ensuremath{\ell}} les seuils de fidélité et de maillon. La règle accepte la mesure (V = 1) seulement si les six conditions suivantes sont toutes vraies ; une seule condition fausse suffit à la rejeter (V = 0) :
 
 \begin{enumerate}
-\item r n'est pas vide et cite au moins un cas de R\_q, directement ou par citation inférée ;
+\item r n'est pas vide et cite au moins un cas de R\textsubscript{q}, directement ou par citation inférée ;
 \item au moins un cas cité a une défense non « null » (C(r) n'est pas vide) ;
-\item sim\_déf(r) \ensuremath{\geq} \ensuremath{\tau}\_s, avec sim\_déf défini par l'équation (3.9) : la mesure reste proche de la défense qu'elle adapte ;
+\item sim\textsubscript{déf}(r) \ensuremath{\geq} \ensuremath{\tau}\textsubscript{s}, avec sim\textsubscript{déf} défini par l'équation (3.9) : la mesure reste proche de la défense qu'elle adapte ;
 \item le maillon \ensuremath{\ell}(r) indiqué par le modèle est une étiquette reconnue (vecteur d'entrée, contournement ou impact), et non « aucun » ;
 \item ce maillon existe dans la chaîne h de la requête ;
-\item cos(e(r), e(h\_\ensuremath{\ell}(r))) \ensuremath{\geq} \ensuremath{\tau}\_\ensuremath{\ell} : la mesure parle bien de ce maillon.
+\item cos(e(r), e(h\textsubscript{\ensuremath{\ell}}(r))) \ensuremath{\geq} \ensuremath{\tau}\textsubscript{\ensuremath{\ell}} : la mesure parle bien de ce maillon.
 \end{enumerate}
 
-Les seuils \ensuremath{\tau}\_s = 0,70 et \ensuremath{\tau}\_\ensuremath{\ell} = 0,50 ont d'abord été fixés a priori, puis calibrés sur la base de cas (\ensuremath{\tau}\_s = 0,627, \ensuremath{\tau}\_\ensuremath{\ell} = 0,534) ; la procédure de calibration et ses limites sont présentées à la section 4.6. Dans la variante « règle seule », le maillon n'est pas fourni par le modèle mais déduit par la règle : c'est le maillon le plus proche de la mesure, s'il dépasse \ensuremath{\tau}\_\ensuremath{\ell}.
+Les seuils \ensuremath{\tau}\textsubscript{s} = 0,70 et \ensuremath{\tau}\textsubscript{\ensuremath{\ell}} = 0,50 ont d'abord été fixés a priori, puis calibrés sur la base de cas (\ensuremath{\tau}\textsubscript{s} = 0,627, \ensuremath{\tau}\textsubscript{\ensuremath{\ell}} = 0,534) ; la procédure de calibration et ses limites sont présentées à la section 4.6. Dans la variante « règle seule », le maillon n'est pas fourni par le modèle mais déduit par la règle : c'est le maillon le plus proche de la mesure, s'il dépasse \ensuremath{\tau}\textsubscript{\ensuremath{\ell}}.
 
 \textbf{La boucle proposer–vérifier–réviser.} Si une mesure est rejetée, les raisons du rejet sont transmises au modèle, qui propose une version révisée ; celle-ci est vérifiée par la même règle. L'algorithme 3.1 résume la boucle.
 
 {\small Algorithme 3.1 — Boucle proposer–vérifier–réviser pour une requête q\par}
 
 \begin{enumerate}
-\item R\_q \ensuremath{\leftarrow} recherche(q) ; si R\_q est vide : s'abstenir et arrêter.
-\item h \ensuremath{\leftarrow} chaîne(a\_q) ; P \ensuremath{\leftarrow} proposer(a\_q, R\_q, h).
-\item Pour chaque mesure r de P : inférer la citation si elle manque ; calculer V(r, R\_q, h).
+\item R\textsubscript{q} \ensuremath{\leftarrow} recherche(q) ; si R\textsubscript{q} est vide : s'abstenir et arrêter.
+\item h \ensuremath{\leftarrow} chaîne(a\textsubscript{q}) ; P \ensuremath{\leftarrow} proposer(a\textsubscript{q}, R\textsubscript{q}, h).
+\item Pour chaque mesure r de P : inférer la citation si elle manque ; calculer V(r, R\textsubscript{q}, h).
 \item A \ensuremath{\leftarrow} mesures acceptées ; E \ensuremath{\leftarrow} mesures rejetées, avec la raison du rejet.
-\item Tant que E n'est pas vide et que le nombre de révisions est inférieur à N : P' \ensuremath{\leftarrow} réviser(a\_q, R\_q, h, E) ; vérifier chaque mesure de P' ; ajouter les mesures acceptées à A ; E \ensuremath{\leftarrow} mesures de P' rejetées.
+\item Tant que E n'est pas vide et que le nombre de révisions est inférieur à N : P' \ensuremath{\leftarrow} réviser(a\textsubscript{q}, R\textsubscript{q}, h, E) ; vérifier chaque mesure de P' ; ajouter les mesures acceptées à A ; E \ensuremath{\leftarrow} mesures de P' rejetées.
 \item Écarter les mesures encore rejetées et les quasi-doublons ; renvoyer A, ou une abstention si A est vide.
 \end{enumerate}
 
-Dans nos expériences, le nombre maximal de révisions est fixé à N = 1. Le nombre d'itérations et le verdict accompagnent chaque recommandation.
+Dans nos expériences, le nombre maximal de révisions est fixé à N = 1. Ce choix repose sur un compromis entre couverture et coût : une première révision augmente nettement la part des requêtes servies, alors que les révisions suivantes apportent un gain plus faible pour un nombre d'appels au modèle beaucoup plus élevé (section 4.6.2). Lorsque aucune mesure n'est acceptée après la révision, la requête n'est pas servie : CARL ne renvoie aucune recommandation, plutôt qu'une mesure non vérifiée. Le nombre d'itérations et le verdict accompagnent chaque recommandation.
+
+Le tableau 3.6 précise ce que chaque vérification permet d'affirmer, et ce qu'elle ne permet pas d'affirmer.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ce que chaque vérification permet et ne permet pas d'affirmer}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.81\hsize}X>{\raggedright\arraybackslash\hsize=1.16\hsize}X>{\raggedright\arraybackslash\hsize=1.02\hsize}X}
+\toprule
+\textbf{Vérification} & \textbf{Ce qu'elle permet d'affirmer} & \textbf{Ce qu'elle ne permet pas d'affirmer} \\
+\midrule
+Présence d'une citation & La mesure est rattachée à un cas, donc à une technique et à un article (traçabilité) & Que la source citée est pertinente pour l'attaque \\
+Similarité lexicale (vérificateur lexical) & La mesure reprend les mots de la défense citée (proximité textuelle) & Que la mesure est fidèle au sens de la défense, ni qu'elle est adaptée \\
+Similarité mécanistique (vérificateur retenu) & La mesure est proche de la défense citée et du maillon visé (compatibilité approximative) & Que la mesure interrompt réellement ce maillon (efficacité réelle) \\
+Acceptation par le vérificateur & La mesure respecte les critères internes de CARL & Que la mesure est correcte ou efficace \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 Un verdict déterministe n'est pas un verdict correct. La règle contrôle des similarités entre textes, qui ne sont que des indices de fidélité et d'adéquation : elle peut accepter une mesure inadaptée si celle-ci ressemble à la défense citée, et rejeter une bonne mesure formulée autrement. L'évaluation du chapitre 4 mesure cet écart.
 
-Pour mesurer ce qu'apporte ce choix, l'évaluation compare la vérification causale à plusieurs variantes : la même règle sans l'étiquette de maillon donnée par le modèle, un juge LLM utilisant le même modèle Mistral-7B, et une boucle de type Self-Refine où le modèle critique et révise sa propre réponse. Ces comparaisons sont présentées à la section 4.6.
+Pour mesurer ce qu'apporte ce choix, l'évaluation compare la vérification mécanistique à plusieurs variantes : la même règle sans l'étiquette de maillon donnée par le modèle, un juge LLM utilisant le même modèle Mistral-7B, et une boucle de type Self-Refine où le modèle critique et révise sa propre réponse. Ces comparaisons sont présentées à la section 4.6.
 
 \section{Mise en œuvre}
 
-CARL est implémenté en Python. Le tableau 3.6 récapitule les composants, les outils utilisés et leurs principaux paramètres.
+CARL est implémenté en Python. Le tableau 3.7 récapitule les composants, les outils utilisés et leurs principaux paramètres.
 
 \begin{table}[htbp]
 \centering
 \small
 \caption{Composants, outils et paramètres de CARL}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.67\hsize}X>{\raggedright\arraybackslash\hsize=0.94\hsize}X>{\raggedright\arraybackslash\hsize=1.39\hsize}X}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=0.67\hsize}X>{\raggedright\arraybackslash\hsize=0.93\hsize}X>{\raggedright\arraybackslash\hsize=1.40\hsize}X}
 \toprule
 \textbf{Composant} & \textbf{Outil ou modèle} & \textbf{Paramètres principaux} \\
 \midrule
@@ -451,8 +483,8 @@ Validation ATLAS & Taxonomie MITRE ATLAS & Liste restreinte aux techniques liée
 Base de cas & Fichier JSONL et vecteurs & Au plus 3 cas par (article, technique) ; vecteurs séparés attaque et défense \\
 Plongements & \texttt{nomic-embed-text} via Ollama & Similarité cosinus \\
 Recherche & Règle de classement & Filtre par technique ; \ensuremath{\alpha} = 0,05 ; k = 3 ; \ensuremath{\theta} = 0,6 ; niveau secondaire désactivé \\
-Proposition et révision & Mistral-7B-Instruct-v0.3 via Ollama & Chaîne causale à 3 maillons ; citation obligatoire ; N = 1 révision \\
-Vérification & Règle déterministe, sans modèle génératif & Lexicale : 60 \% ; causale : 0,70 (défense) et 0,50 (maillon), puis calibrées \\
+Proposition et révision & Mistral-7B-Instruct-v0.3 via Ollama & Chaîne mécanistique à 3 maillons ; citation obligatoire ; N = 1 révision \\
+Vérification & Règle déterministe, sans modèle génératif & Lexicale : 60 \% ; mécanistique : 0,70 (défense) et 0,50 (maillon), puis calibrées \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -461,6 +493,6 @@ Le même modèle, Mistral-7B, réalise donc l'extraction guidée par \emph{promp
 
 \section{Conclusion}
 
-Ce chapitre a présenté CARL, l'approche proposée dans ce mémoire. Il l'a d'abord située par rapport aux travaux existants : CARL réunit extraction, ancrage dans MITRE ATLAS, adaptation et vérification hors du modèle, et mesure la propagation des erreurs entre ces étapes. Il a ensuite traduit ce positionnement en un objectif général, cinq objectifs spécifiques et deux contributions, puis décrit le \emph{pipeline} en deux phases : une construction hors ligne, qui extrait des articles une base de cas ancrée dans MITRE ATLAS, et une recommandation en ligne, qui décrit une nouvelle attaque par sa chaîne causale, retrouve les cas les plus proches, adapte leur défense et la vérifie par une règle extérieure au modèle.
+Ce chapitre a présenté CARL, l'approche proposée dans ce mémoire. Il l'a d'abord située par rapport aux travaux existants : CARL réunit extraction, ancrage dans MITRE ATLAS, adaptation et vérification hors du modèle, et mesure la propagation des erreurs entre ces étapes. Il a ensuite traduit ce positionnement en un objectif général, cinq objectifs spécifiques et deux contributions, puis décrit le \emph{pipeline} en deux phases : une construction hors ligne, qui extrait des articles une base de cas ancrée dans MITRE ATLAS, et une recommandation en ligne, qui décrit une nouvelle attaque par sa chaîne mécanistique, retrouve les cas les plus proches, adapte leur défense et la vérifie par une règle extérieure au modèle.
 
 Chacun des trois mécanismes de contrôle du \emph{pipeline} vérifie une propriété plus facile que celle qui est réellement recherchée : un identifiant valide plutôt que correct, un cas proche plutôt que pertinent, une mesure traçable plutôt qu'efficace. Le chapitre suivant évalue CARL étape par étape, en mesurant pour chacun de ces mécanismes l'écart entre ce qu'il vérifie et ce qu'il est censé garantir, puis la manière dont les erreurs se propagent d'une étape à l'autre.
