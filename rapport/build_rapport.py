@@ -239,6 +239,28 @@ def new_report_section(doc):
     return sec
 
 
+def set_header(sec, title):
+    """En-tête de page : titre de la partie, à droite, en italique, avec un filet en dessous."""
+    hp = sec.header.paragraphs[0] if sec.header.paragraphs else sec.header.add_paragraph()
+    for r in hp.runs:
+        r.text = ""
+    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    run = hp.add_run(title)
+    run.italic = True
+    run.font.size = Pt(10)
+    run.font.name = FONT
+    run.font.color.rgb = BLACK
+    ppr = hp._p.get_or_add_pPr()
+    for old in ppr.findall(qn("w:pBdr")):
+        ppr.remove(old)
+    bdr = OxmlElement("w:pBdr")
+    bottom = OxmlElement("w:bottom")
+    for k, v in (("w:val", "single"), ("w:sz", "4"), ("w:space", "1"), ("w:color", "000000")):
+        bottom.set(qn(k), v)
+    bdr.append(bottom)
+    ppr.append(bdr)
+
+
 def start_section(doc, numbered, restart=False):
     """Nouvelle section sur une nouvelle page, avec ou sans numéro de page en pied."""
     sec = doc.add_section(WD_SECTION.NEW_PAGE)
@@ -253,6 +275,11 @@ def start_section(doc, numbered, restart=False):
         add_field(fp, "PAGE")
         for r in fp.runs:
             r.font.name, r.font.size = FONT, Pt(12)
+    if not restart:
+        # une nouvelle section hérite du « commencer à 1 » de la précédente : on le retire
+        pg = sec._sectPr.find(qn("w:pgNumType"))
+        if pg is not None and pg.get(qn("w:start")) is not None:
+            del pg.attrib[qn("w:start")]
     if restart:
         sectpr = sec._sectPr
         pg = sectpr.find(qn("w:pgNumType"))
@@ -443,9 +470,11 @@ def add_markdown(doc, path, body, first):
             continue
         if block.startswith("# "):
             title = block[2:].strip()
-            if title == "Résumé":
-                start_section(doc, numbered=True, restart=True)   # pages 1, 2… du résumé à la dernière annexe
-            saut = not first and title != "Résumé"
+            # chaque partie (résumé, abstract, chapitres, conclusion, références, annexes) est une
+            # section : son en-tête affiche le titre de la partie, la numérotation continue
+            sec = start_section(doc, numbered=True, restart=(title == "Résumé"))
+            set_header(sec, title)
+            saut = False
             first = False
             # pages non numérotées : titre repris dans la table des matières, mais sans numéro de page
             h = doc.add_paragraph(title, style=TITRE_SANS_NUMERO if hors_numerotation else "Heading 1")
