@@ -15,7 +15,7 @@ Les trois questions de recherche aboutissent au même constat. À chaque étape,
 | Classification | L'identifiant existe dans ATLAS et concerne les LLM | L'identifiant désigne la bonne technique | 89,9 % valides, 47,5 % corrects | Restreindre les candidats (TechniqueRAG [14]) empêche les identifiants inventés, pas les confusions entre techniques voisines |
 | Récupération | Le cas est proche (similarité ≥ θ) | Le cas est pertinent et la base couvre l'attaque | Hit@1 de 0,571 ; 36 des 43 points perdus dus aux erreurs de classification ; 3 requêtes hors corpus sur 4 au-dessus de θ | La pertinence du contexte retrouvé est une dimension distincte de la qualité de la réponse (RAGAS [8]) |
 | Vérification | La mesure cite un cas | La mesure est fidèle à la défense citée | Ancrage de 1,00 par construction ; similarité médiane de 0,58 avec la défense adaptée contre 0,54 avec une défense sans rapport | Une réponse citée peut rester non fidèle à sa source (RAGTruth [20], MiniCheck [26]) |
-| Adaptation | Le maillon visé existe et la mesure lui est proche | La mesure vise le mécanisme de l'attaque | Adéquation causale de 1,00, mais exemple du Base64 et évaluation humaine non concluante | Un critère interne au système ne remplace pas un jugement indépendant ; l'auto-évaluation par un modèle est elle-même biaisée [13, 31] |
+| Adaptation | Le maillon visé existe et la mesure lui est proche | La mesure vise le mécanisme de l'attaque | Adéquation mécanistique de 1,00, mais exemple du Base64 et évaluation humaine non concluante | Un critère interne au système ne remplace pas un jugement indépendant ; l'auto-évaluation par un modèle est elle-même biaisée [13, 31] |
 | Protection | Aucun contrôle | La mesure empêche l'attaque | Non évaluée | — |
 
 Chaque *proxy* apporte une garantie réelle. La validation empêche les identifiants inventés, le seuil écarte les requêtes clairement hors domaine, et la vérification empêche les recommandations sans source. Mais aucun ne garantit la propriété visée, et l'erreur qui reste à une étape devient l'entrée de l'étape suivante. L'expérience contrôlée de RQ2 le montre directement : corriger les seuls identifiants de la base fait gagner 36 points de Hit@1, sans rien changer au mécanisme de recherche. Une recommandation peut ainsi passer tous les contrôles et rester inadaptée, comme dans l'exemple du *jailbreak* encodé en Base64 : chaque contrôle est satisfait, mais l'erreur se trouve dans l'enchaînement des étapes.
@@ -45,7 +45,7 @@ Les résultats permettent de revenir sur les approches étudiées au chapitre 2.
 
 Par rapport à **ATAG**, qui construit à la main sa base de vulnérabilités, CARL construit sa base automatiquement et mesure ce que cette automatisation coûte : 43 points de Hit@1 entre la base automatique et la base vérifiée manuellement, dont 36 sont dus à la seule correction des identifiants. Cette différence correspond à ce que l'effort manuel apporte, une quantité que les bases construites à la main ne rapportent pas.
 
-Par rapport à **FALCON** et **Self-Refine**, qui confient le contrôle au modèle générateur, nos résultats confirment le risque d'auto-approbation dans notre domaine : la critique de Self-Refine a approuvé tous ses plans initiaux, et seulement 13 % de ses recommandations sont ancrées. Le juge LLM accepte également plus de recommandations, avec une adéquation causale plus faible. La séparation entre génération et vérification est donc justifiée.
+Par rapport à **FALCON** et **Self-Refine**, qui confient le contrôle au modèle générateur, nos résultats confirment le risque d'auto-approbation dans notre domaine : la critique de Self-Refine a approuvé tous ses plans initiaux, et seulement 13 % de ses recommandations sont ancrées. Le juge LLM accepte également plus de recommandations, avec une adéquation mécanistique plus faible. La séparation entre génération et vérification est donc justifiée.
 
 Par rapport à **TechniqueRAG**, qui restreint les techniques proposées au modèle, nos résultats montrent la limite de ce principe avec un petit modèle : la restriction empêche les identifiants inventés, mais ne suffit pas à séparer des techniques voisines comme le *jailbreak* et l'injection de *prompt*, même avec les définitions officielles.
 
@@ -53,7 +53,7 @@ Enfin, dans le périmètre des travaux étudiés, aucune approche ne mesure la p
 
 ## 5.4 Compromis entre couverture et solidité
 
-Les résultats de RQ3 font apparaître un compromis. Un vérificateur strict, comme la règle causale avec étiquettes aux seuils fixés a priori, ne retient que des mesures causalement adéquates, mais ne sert que 3 requêtes sur 13. À l'inverse, une critique par le même modèle sert toutes les requêtes, parce qu'elle ne rejette rien. Les seuils calibrés se situent entre les deux, avec 7 requêtes servies.
+Les résultats de RQ3 font apparaître un compromis. Un vérificateur strict, comme la règle mécanistique avec étiquettes aux seuils fixés a priori, ne retient que des mesures adéquates sur le plan mécanistique, mais ne sert que 3 requêtes sur 13. À l'inverse, une critique par le même modèle sert toutes les requêtes, parce qu'elle ne rejette rien. Les seuils calibrés se situent entre les deux, avec 7 requêtes servies.
 
 Il n'existe donc pas de « meilleur » vérificateur dans l'absolu : chaque configuration est un point entre couverture et solidité. Dans un contexte de sécurité, nous considérons qu'il est préférable de ne pas répondre plutôt que de proposer une défense inadaptée. Ce choix doit toutefois être annoncé avec le nombre de requêtes laissées sans réponse, et non caché derrière un ancrage de 1,00.
 
@@ -84,7 +84,7 @@ La validité externe porte sur la généralisation des résultats.
 La validité de construit porte sur la question suivante : les mesures utilisées mesurent-elles bien les propriétés visées ?
 
 - **Pertinence d'un cas.** Dans RQ2, un cas est jugé pertinent si sa technique correcte figure parmi les techniques attendues pour la requête. Un cas de la bonne technique peut pourtant décrire une attaque différente : Hit@k mesure une pertinence par technique, non une pertinence fine.
-- **Mesures internes de RQ3.** L'ancrage, l'adaptation et l'adéquation causale sont calculés avec les mêmes outils que le système (similarités entre plongements, recouvrement de mots). La calibration a montré que la similarité sépare mal une défense adaptée d'une défense sans rapport.
+- **Mesures internes de RQ3.** L'ancrage, l'adaptation et l'adéquation mécanistique sont calculés avec les mêmes outils que le système (similarités entre plongements, recouvrement de mots). La calibration a montré que la similarité sépare mal une défense adaptée d'une défense sans rapport.
 - **Hallucination.** La mesure d'hallucination de l'extraction est une mesure légère, propre au domaine, et non un instrument validé.
 - **Efficacité.** Aucune mesure ne porte sur l'efficacité réelle d'une défense contre l'attaque.
 

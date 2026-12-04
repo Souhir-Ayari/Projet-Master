@@ -138,8 +138,8 @@ def figure_recuperation():
 
 def figure_rq3():
     """Figure 5.4 — Ancrage et requêtes servies selon la configuration (13 requêtes couvertes)."""
-    configs = ["LLM seul", "Récupération\nsans vérification", "Vérification\nlexicale", "Règle causale\n(a priori)",
-               "Règle causale\navec étiquettes", "LLM juge", "Self-Refine", "CARL\n(seuils calibrés)"]
+    configs = ["LLM seul", "Récupération\nsans vérification", "Vérification\nlexicale", "Règle\nmécanistique\n(a priori)",
+               "Règle\nmécanistique\navec étiquettes", "LLM juge", "Self-Refine", "CARL\n(seuils calibrés)"]
     ancrage = [0.00, 0.42, 1.00, 1.00, 1.00, 1.00, 0.13, 1.00]
     servies = [13, 13, 9, 6, 3, 12, 13, 7]
     fig, axes = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True)

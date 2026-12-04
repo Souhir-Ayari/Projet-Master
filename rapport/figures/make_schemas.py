@@ -257,7 +257,7 @@ def fig_ch4_pipeline():
     cols = [
         ("Source CTI", "OS1", "Extraction", ["Articles PDF", "Entités\n(GLiNER)", "Attaque + défense\n(Mistral-7B)"]),
         ("ATT&CK limité", "OS2", "Ancrage", ["Technique ATLAS validée\nou abstention", "« null » si\naucune défense", "Base de 119 cas"]),
-        ("Granularité", "OS3", "Chaîne causale", ["Nouvelle attaque", "Vecteur d'entrée\n→ contournement\n→ impact"]),
+        ("Granularité", "OS3", "Chaîne mécanistique", ["Nouvelle attaque", "Vecteur d'entrée\n→ contournement\n→ impact"]),
         ("Aucune défense", "OS4", "Cas similaires", ["Recherche\nk = 3 · θ = 0,6", "Mesure adaptée\nau maillon cassé"]),
         ("Auto-validation", "OS5", "Vérification", ["Règle déterministe\nhors du LLM", "Mesure + cas cité\n(sinon : révision)"]),
     ]
@@ -304,8 +304,8 @@ def fig_ch4_architecture():
                                 fc="#f5f9fe", ec=BLUE, lw=1.2))
     ax.text(0.35, 7.35, "1 · Hors ligne : construction de la base (OS1, OS2)", fontsize=11.5, fontweight="bold", color=BLUE_D)
     xs = [0.4, 3.0, 5.6, 8.2]
-    labels = ["Sources\n14 articles PDF", "Couche 1 : entités\nGLiNER (OS1)", "Couche 2 : résumés\nMistral-7B (OS1)",
-              "Validation ATLAS\n« null » (OS2)"]
+    labels = ["Sources\n14 articles PDF", "Couche 1 : entités\nGLiNER (OS1)", "Couche 2 : structuration\ndes cas, Mistral-7B (OS1)",
+              "Validation ATLAS,\n« null » et base (OS2)"]
     for i, (x, l) in enumerate(zip(xs, labels)):
         box(ax, x, 5.3, 2.2, 1.3, l, fc="white" if i == 0 else BLUE_L, ec=INK2 if i == 0 else BLUE, fs=10)
         if i < 3:
@@ -314,7 +314,7 @@ def fig_ch4_architecture():
     ax.add_patch(FancyBboxPatch((0.1, -0.3), 10.6, 4.5, boxstyle="round,pad=0.02,rounding_size=0.15",
                                 fc="#fffaf7", ec=ORANGE, lw=1.2))
     ax.text(0.35, 3.85, "2 · En ligne : recommandation (OS3 à OS5)", fontsize=11.5, fontweight="bold", color=INK)
-    top = [(0.4, "Nouvelle attaque\ndescription en texte"), (3.0, "Chaîne causale\n3 maillons (OS3)"),
+    top = [(0.4, "Nouvelle attaque\ndescription en texte"), (3.0, "Chaîne mécanistique\n3 maillons (OS3)"),
            (5.6, "Recherche\nk = 3 · θ = 0,6 (OS4)")]
     for i, (x, l) in enumerate(top):
         box(ax, x, 2.35, 2.2, 1.2, l, fc="white" if i == 0 else BLUE_L, ec=INK2 if i == 0 else BLUE, fs=10)
@@ -322,7 +322,7 @@ def fig_ch4_architecture():
             arrow(ax, x + 2.23, 2.95, top[i + 1][0] - 0.03, 2.95)
     box(ax, 5.6, 0.6, 2.2, 1.2, "Proposer\nMistral-7B (OS4)", fs=10)
     box(ax, 3.0, 0.6, 2.2, 1.2, "Vérifier\nrègle hors du LLM\n(OS5)", fs=10)
-    box(ax, 0.4, 0.6, 2.2, 1.2, "Réponse\nmesures + cas cités\n(ou abstention)", fc=ORANGE_L, ec=ORANGE, fs=10, bold=True)
+    box(ax, 0.4, 0.6, 2.2, 1.2, "Réponse tracée :\nmesure, cas cité,\ntechnique, article,\nverdict ; ou abstention", fc=ORANGE_L, ec=ORANGE, fs=9, bold=True)
     arrow(ax, 6.7, 2.32, 6.7, 1.83)
     arrow(ax, 5.57, 1.35, 5.23, 1.35)
     arrow(ax, 2.97, 1.2, 2.63, 1.2)

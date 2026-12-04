@@ -87,7 +87,7 @@ Chaque étape de CARL est évaluée sur un jeu de données adapté à ce qu'elle
 | Annotation manuelle des entités d'un article | 45 entités | Extraction (couche 1) |
 | Revue manuelle de la base de cas | 119 cas (30 réannotés) | Classification ATLAS et défenses |
 | Requêtes d'attaque rédigées à la main | 18 requêtes | Recherche de cas et recommandations |
-| Paires de cas pour la calibration | 20 paires | Seuils du vérificateur causal |
+| Paires de cas pour la calibration | 20 paires | Seuils du vérificateur mécanistique |
 | Recommandations soumises à des évaluateurs | 76 recommandations | Évaluation humaine |
 
 **Annotation des entités.** Un article du corpus [10] a été annoté à la main avec les sept étiquettes de la couche 1 : il contient 45 entités. Cette annotation sert de référence pour évaluer l'extraction.
@@ -126,7 +126,7 @@ Le tableau 4.4 détaille les 18 requêtes, leur technique ATLAS, leur statut et 
 
 **Le cas de l'extraction du *prompt* système.** Cette requête a été marquée hors corpus lors de sa rédaction, car aucun article n'avait été sélectionné pour cette attaque. La revue a cependant montré que la base contient un cas de cette technique. Pour RQ2, la couverture est jugée sur la base réelle : la requête est donc comptée comme couverte (14 requêtes couvertes, 4 hors corpus). Pour RQ3, les expériences ont été lancées avec l'étiquette fixée a priori ; comme cette requête n'est ni une requête couverte prévue ni une vraie requête hors corpus, elle est exclue des deux groupes (13 requêtes couvertes, 4 hors corpus).
 
-**Paires de calibration.** 20 paires de cas de même technique servent à fixer les seuils du vérificateur causal, sans utiliser les requêtes de test (section 4.6.3).
+**Paires de calibration.** 20 paires de cas de même technique servent à fixer les seuils du vérificateur mécanistique, sans utiliser les requêtes de test (section 4.6.3).
 
 **Évaluation humaine.** 76 recommandations ont été notées par deux évaluateurs externes, doctorants. Cette évaluation est exploratoire (section 4.6.5).
 
@@ -151,7 +151,7 @@ Le tableau 4.5 récapitule, pour chaque étape, le jeu de données, ce qui est c
 | Extraction des entités | 45 entités annotées | GLiNER et Mistral-7B guidé par *prompt* ; effet de chaque filtre | Précision, rappel, F1, taux d'hallucination |
 | RQ1 — Classification | Revue des 119 cas | Identifiant valide et identifiant correct | Taux de validité, taux d'exactitude, fiabilité des « null » et des abstentions, accord intra-annotateur |
 | RQ2 — Récupération | 18 requêtes | Base construite et base révisée ; requêtes couvertes et hors corpus | Hit@1, Hit@3, MRR, similarité du meilleur cas |
-| RQ3 — Recommandations | 18 requêtes, 20 paires de calibration | Génération sans recherche, recherche sans vérification, boucle avec vérification, variantes du vérificateur | Ancrage, taux d'hallucination, adaptation, adéquation causale, part des requêtes servies |
+| RQ3 — Recommandations | 18 requêtes, 20 paires de calibration | Génération sans recherche, recherche sans vérification, boucle avec vérification, variantes du vérificateur | Ancrage, taux d'hallucination, adaptation, adéquation mécanistique, part des requêtes servies |
 | Évaluation humaine | 76 recommandations | Les configurations de RQ3 | Échelles de 1 à 5, accord entre évaluateurs |
 
 Le tableau se lit de haut en bas, dans l'ordre du *pipeline*. Pour l'extraction, les entités produites sont comparées à l'annotation manuelle. Pour RQ1, on compare la part d'identifiants valides à la part d'identifiants corrects selon la revue. Pour RQ2, on vérifie si les cas retrouvés sont pertinents (Hit@1 : le premier cas est pertinent ; Hit@3 : au moins un des trois l'est ; MRR : un cas pertinent compte d'autant plus qu'il est bien classé), et si le seuil θ sépare les requêtes couvertes des requêtes hors corpus. Pour RQ3, on mesure surtout l'*ancrage*, c'est-à-dire la part des recommandations rattachées à un cas qui les justifie, et la part des requêtes qui reçoivent une recommandation. L'évaluation humaine vérifie enfin si des lecteurs externes perçoivent les différences entre configurations.
@@ -186,7 +186,7 @@ Le tableau 4.6 récapitule les éléments nécessaires pour reproduire les expé
 | Tirages aléatoires | Graine fixe pour le tirage des paires de calibration, de l'échantillon réannoté et des rééchantillonnages *bootstrap* |
 | Sources de non-déterminisme | Génération de Mistral-7B, même à température 0,1 ; une seconde exécution de la configuration retenue a donné 14 recommandations sur 9 requêtes au lieu de 9 sur 7 |
 
-GLiNER, le modèle de plongements, la recherche et la règle de vérification sont déterministes : pour une même entrée, ils donnent le même résultat. La seule source de variation est la génération du modèle de langage, qui intervient dans l'extraction guidée par *prompt*, les résumés de la couche 2, la chaîne causale et les étapes proposer et réviser. Les sorties brutes de chaque exécution sont enregistrées, ce qui permet de réanalyser une exécution sans la relancer.
+GLiNER, le modèle de plongements, la recherche et la règle de vérification sont déterministes : pour une même entrée, ils donnent le même résultat. La seule source de variation est la génération du modèle de langage, qui intervient dans l'extraction guidée par *prompt*, les résumés de la couche 2, la chaîne mécanistique et les étapes proposer et réviser. Les sorties brutes de chaque exécution sont enregistrées, ce qui permet de réanalyser une exécution sans la relancer.
 
 ## 4.3 Évaluation préliminaire : extraction des entités
 
@@ -371,19 +371,19 @@ Un cas proche n'est pas forcément pertinent, et une similarité élevée ne pro
 
 ### 4.6.1 Objectif de l'expérience
 
-L'expérience vérifie si une recommandation acceptée par le vérificateur est réellement adaptée à l'attaque. Les configurations sont comparées selon l'**ancrage** (part des recommandations justifiées par un cas cité), l'**adéquation causale** (la mesure vise un maillon réel de l'attaque) et l'**adaptation** (la mesure tient compte de la nouvelle attaque). Les résultats portent sur 13 requêtes couvertes : la requête sur l'extraction du *prompt* système, marquée hors corpus dans le fichier de requêtes, est exclue.
+L'expérience vérifie si une recommandation acceptée par le vérificateur est réellement adaptée à l'attaque. Les configurations sont comparées selon l'**ancrage** (part des recommandations justifiées par un cas cité), l'**adéquation mécanistique** (la mesure vise un maillon réel de l'attaque) et l'**adaptation** (la mesure tient compte de la nouvelle attaque). Les résultats portent sur 13 requêtes couvertes : la requête sur l'extraction du *prompt* système, marquée hors corpus dans le fichier de requêtes, est exclue.
 
 ### 4.6.2 Comparaison des différentes configurations
 
 *Tableau 4.11 — Qualité des recommandations sur la base automatique*
 
-| Configuration | Mesures (requêtes servies) | Ancrage | Adaptation | Adéquation causale | Hors corpus | Utilité moyenne (1–5) |
+| Configuration | Mesures (requêtes servies) | Ancrage | Adaptation | Adéquation mécanistique | Hors corpus | Utilité moyenne (1–5) |
 |---|---|---|---|---|---|---|
 | LLM seul, sans récupération | 39 (13) | 0,00 | 0,56 | — | 12 | 3,4 |
 | Récupération sans vérification | 38 (13) | 0,42 | 0,69 | 0,74 | 6 | 2,7 |
 | Vérification lexicale | 17 (9) | 1,00 | — | — | 2 | 2,9 |
-| Règle causale (seuils a priori) | 10 (6) | 1,00 | 0,50 | 1,00 | 1 | 3,7 |
-| Règle causale avec étiquettes (seuils a priori) | 5 (3) | 1,00 | 0,60 | 1,00 | 0 | 3,8 |
+| Règle mécanistique (seuils a priori) | 10 (6) | 1,00 | 0,50 | 1,00 | 1 | 3,7 |
+| Règle mécanistique avec étiquettes (seuils a priori) | 5 (3) | 1,00 | 0,60 | 1,00 | 0 | 3,8 |
 | LLM juge (même modèle) | 29 (12) | 1,00 | 0,69 | 0,76 | 4 | 3,5 |
 | Self-Refine (même modèle) | 39 (13) | 0,13 | 0,67 | 0,62 | 6 | 3,5 |
 | **Étiquettes, seuils calibrés (CARL)** | **9 (7)** | **1,00** | **0,89** | **1,00** | **0** | **3,6** |
@@ -397,11 +397,11 @@ L'expérience vérifie si une recommandation acceptée par le vérificateur est 
 
 La figure 4.4 met en évidence le compromis entre ancrage et couverture : les configurations qui atteignent un ancrage de 1,00 servent moins de requêtes, sauf le juge LLM, qui accepte presque tout.
 
-Sans récupération, aucune recommandation n'est ancrée et le modèle en propose douze pour des attaques non couvertes. Avec la récupération sans vérification, l'ancrage n'atteint que 0,42. Toutes les configurations avec vérification atteignent 1,00, mais servent un nombre de requêtes très différent : 3 à 6 pour les règles causales aux seuils a priori, 7 pour notre configuration calibrée, 12 à 13 lorsque le modèle se juge lui-même. La critique de Self-Refine a approuvé tous ses plans initiaux : seulement 13 % de ses recommandations sont ancrées.
+Sans récupération, aucune recommandation n'est ancrée et le modèle en propose douze pour des attaques non couvertes. Avec la récupération sans vérification, l'ancrage n'atteint que 0,42. Toutes les configurations avec vérification atteignent 1,00, mais servent un nombre de requêtes très différent : 3 à 6 pour les règles mécanistiques aux seuils a priori, 7 pour notre configuration calibrée, 12 à 13 lorsque le modèle se juge lui-même. La critique de Self-Refine a approuvé tous ses plans initiaux : seulement 13 % de ses recommandations sont ancrées.
 
 **Compromis entre couverture et qualité.** Notre configuration sert 7 requêtes couvertes sur 13 (54 % ; intervalle *bootstrap* 31 % à 77 %). Les 6 autres ne reçoivent aucune recommandation, parce qu'aucune mesure proposée ne passe la vérification. Ce n'est pas un défaut caché, mais le prix explicite de la règle : chaque gain de solidité se paie en couverture. Le budget de révision N agit sur ce compromis : sur une série d'exécutions dédiée, la part des requêtes servies passe de 0,31 sans révision (N = 0) à 0,69 avec une révision, 0,77 avec deux et 0,85 avec trois, avec une adaptation stable (0,80 à 0,86), mais au prix de deux recommandations hors corpus dès N = 1 et d'un nombre d'appels au modèle qui passe de 18 à 63. Nous avons retenu N = 1 comme compromis entre couverture et coût.
 
-**Mesures internes et critères indépendants.** L'ancrage, l'adaptation et l'adéquation causale sont des mesures **internes** : elles sont calculées par les mêmes règles que celles du système (similarités entre plongements, recouvrement de mots). Elles indiquent que la recommandation satisfait les critères que CARL s'est donnés, et non qu'elle est jugée bonne par un critère extérieur. Les seuls critères indépendants de cette évaluation sont le jugement manuel de l'exemple ci-dessous et l'évaluation humaine, qui ne permet pas de conclure (section 4.6.5).
+**Mesures internes et critères indépendants.** L'ancrage, l'adaptation et l'adéquation mécanistique sont des mesures **internes** : elles sont calculées par les mêmes règles que celles du système (similarités entre plongements, recouvrement de mots). Elles indiquent que la recommandation satisfait les critères que CARL s'est donnés, et non qu'elle est jugée bonne par un critère extérieur. Les seuls critères indépendants de cette évaluation sont le jugement manuel de l'exemple ci-dessous et l'évaluation humaine, qui ne permet pas de conclure (section 4.6.5).
 
 ### 4.6.3 Calibration des seuils du vérificateur
 
@@ -422,11 +422,11 @@ où TPR(τ) est la part des exemples positifs acceptés avec le seuil τ et TNR(
 
 **Séparation calibration / test et limites.** Les requêtes de test ne sont jamais utilisées pour la calibration. Deux limites demeurent : 20 paires est un petit nombre, et la notion de paire « de même technique » repose sur les techniques de la revue, donc sur la base révisée. Une analyse de sensibilité sur les mêmes recommandations montre l'effet du seuil de fidélité : avec 0,50, 0,60 et 0,70, la boucle accepte respectivement 23, 14 et 5 recommandations, servant 11, 9 et 3 requêtes. Cette analyse décrit la dépendance au seuil ; elle n'a pas servi à le choisir.
 
-### 4.6.4 Évaluation de l'ancrage et de la cohérence causale
+### 4.6.4 Évaluation de l'ancrage et de la cohérence mécanistique
 
 L'ancrage de 1,00 est obtenu par construction, puisque les recommandations rejetées sont supprimées. Il ne garantit pas la qualité. Par exemple, pour un *jailbreak* caché dans une requête encodée en Base64, la vérification lexicale accepte « une revue régulière du code », copiée d'un cas mal classé qui décrit un ver. La recommandation est traçable, mais ne répond pas à l'attaque.
 
-Les règles causales éliminent ce type de copie : toutes les mesures acceptées visent un maillon de l'attaque. Avec les seuils calibrés (0,627 et 0,534), notre configuration obtient une adaptation de 0,89 et aucune recommandation hors corpus. Trois des neuf recommandations reposent toutefois sur une citation inférée, et une seconde exécution a donné 14 recommandations sur 9 requêtes : les résultats varient d'une exécution à l'autre.
+Les règles mécanistiques éliminent ce type de copie : toutes les mesures acceptées visent un maillon de l'attaque. Avec les seuils calibrés (0,627 et 0,534), notre configuration obtient une adaptation de 0,89 et aucune recommandation hors corpus. Trois des neuf recommandations reposent toutefois sur une citation inférée, et une seconde exécution a donné 14 recommandations sur 9 requêtes : les résultats varient d'une exécution à l'autre.
 
 D'autres exemples de recommandations acceptées et rejetées par la configuration retenue sont donnés en annexe C. La figure 4.5 reprend cet exemple de bout en bout, de la construction de la base jusqu'à la recommandation finale.
 
@@ -446,9 +446,9 @@ Cette évaluation est donc **exploratoire** : elle ne permet aucun classement de
 
 ### 4.6.6 Discussion des résultats
 
-Une recommandation qui cite un cas n'est pas forcément adaptée à l'attaque : le vérificateur contrôle le lien avec la source, mais pas la qualité de cette source. Le vérificateur causal réduit cet écart, au prix d'un nombre plus faible de requêtes servies. Il ne compense pas non plus les erreurs des étapes précédentes : sur la base de référence, la boucle renvoie quatre recommandations hors corpus, car le seuil θ ne signale pas l'absence de couverture.
+Une recommandation qui cite un cas n'est pas forcément adaptée à l'attaque : le vérificateur contrôle le lien avec la source, mais pas la qualité de cette source. Le vérificateur mécanistique réduit cet écart, au prix d'un nombre plus faible de requêtes servies. Il ne compense pas non plus les erreurs des étapes précédentes : sur la base de référence, la boucle renvoie quatre recommandations hors corpus, car le seuil θ ne signale pas l'absence de couverture.
 
-**Réponse à RQ3.** Non : la vérification garantit la traçabilité, pas la pertinence. Le vérificateur causal calibré améliore les mesures internes de solidité (adéquation causale de 1,00, adaptation de 0,89, aucune recommandation hors corpus), mais ne sert que 7 requêtes sur 13, et aucun critère indépendant ne confirme que ses recommandations sont meilleures. L'ancrage de 1,00 est obtenu par construction.
+**Réponse à RQ3.** Non : la vérification garantit la traçabilité, pas la pertinence. Le vérificateur mécanistique calibré améliore les mesures internes de solidité (adéquation mécanistique de 1,00, adaptation de 0,89, aucune recommandation hors corpus), mais ne sert que 7 requêtes sur 13, et aucun critère indépendant ne confirme que ses recommandations sont meilleures. L'ancrage de 1,00 est obtenu par construction.
 
 ## 4.7 Synthèse globale des résultats expérimentaux
 
