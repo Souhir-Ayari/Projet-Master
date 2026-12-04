@@ -56,7 +56,7 @@ Données : **[dispo]** calculable avec les fichiers déjà disponibles · **[PC]
 
 | N° | Modification demandée | État actuel | Action | Données |
 |---|---|---|---|---|
-| 5.1 | Tableau des 14 articles : année, famille d'attaques, nombre de cas extraits ; non-indépendance des cas | ◐ Tableau 4.1 sans le nombre de cas | Remplacer le tableau 4.1 par le tableau des 14 articles avec le nombre de cas (total 119) | **[dispo]** CSV de relecture |
+| 5.1 | Tableau des 14 articles : année, famille d'attaques, nombre de cas extraits ; non-indépendance des cas | ◐ Tableau 4.1 sans le nombre de cas | Remplacer le tableau 4.1 par le tableau des 14 articles avec le nombre de cas (total 119) | **[dispo]** CSV de relecture ; le fichier « llm.pdf » correspond à Wolf et al. [30] (confirmé par l'étudiante) |
 | 5.2 | Transparence de l'annotation : une seule personne ; pré-annotation par LLM vérifiée manuellement ; 30 cas réannotés par la même personne ; cohérence intra-annotateur et non accord inter-annotateurs ; pas une validation indépendante | ◐ | Regrouper ces quatre points dans un paragraphe en 4.1.3 et dans les menaces à la validité | — |
 | 5.3 | Tableau récapitulatif des expériences : entrée, sortie évaluée, référence, métriques, objectif | ◐ Tableau 4.5 | Compléter le tableau 4.5 avec les colonnes « Entrée », « Référence » et « Objectif » ; rappeler que la technique des requêtes RQ2 est fournie manuellement | — |
 | 5.4 | Extraction : F1 de 0,292 limité et obtenu sur un seul article ; 2–3 exemples d'entités bien extraites ; 2–3 exemples d'erreurs expliquées ; audit des faux positifs présenté comme exploratoire (17/30, sans généralisation) ; pas de conclusion sur la supériorité générale de GLiNER | ◐ | Ajouter les exemples et reformuler 4.3.3 | **[PC]** sorties de GLiNER sur l'article annoté et fichier d'audit des faux positifs |
@@ -85,7 +85,7 @@ Données : **[dispo]** calculable avec les fichiers déjà disponibles · **[PC]
 
 - ☐ Retirer les pages du rapport iThenticate du PDF destiné au jury (envoyer le mémoire seul).
 - ☐ Les 34 caractères suspects : remplacer les lettres grecques et le ℓ saisis comme caractères spéciaux par des notations mathématiques uniformes (éditeur d'équations Word ou texte simple : theta, tau_s, tau_l), puis vérifier qu'aucun homoglyphe ne reste.
-- ☐ Finaliser la page de garde : date de soutenance (jeudi 10 décembre 2026) et membres du jury, selon les rôles confirmés par l'encadrante.
+- ☐ Finaliser la page de garde : soutenue le jeudi 10 décembre 2026 ; Présidente : Mme Narjes Bellamine Ben Saoud ; Rapportrice : Mme Fadoua Ouamani ; Encadrante : Dr Amal Tarifa.
 - ☐ Actualiser la table des matières et les listes (Ctrl+A puis F9).
 - ☐ Vérifier la numérotation des figures et des tableaux après les ajouts, et que chaque figure est commentée dans le texte.
 - ☐ Vérifier les références bibliographiques et ajouter les DOI disponibles.
