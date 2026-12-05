@@ -33,6 +33,10 @@
 \titleformat{\chapter}[hang]{\normalfont\fontsize{16}{20}\selectfont\bfseries}
   {\chaptertitlename\ \thechapter\ —}{0.5em}{}
 \titlespacing*{\chapter}{0pt}{0pt}{18pt}
+% table des matières : « Chapitre 1 — Titre », comme dans le Word
+\usepackage{titletoc}
+\titlecontents{chapter}[0pt]{\addvspace{8pt}\bfseries}
+  {\chaptertitlename\ \thecontentslabel\ — }{}{\hfill\contentspage}
 \titleformat{\section}{\normalfont\fontsize{14}{17}\selectfont\bfseries}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\normalfont\fontsize{12}{15}\selectfont\bfseries}{\thesubsection}{0.6em}{}
 

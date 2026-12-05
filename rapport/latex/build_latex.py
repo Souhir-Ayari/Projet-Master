@@ -56,7 +56,7 @@ REFS = load_refs()
 KEY = {n: k for n, k, _ in REFS}
 assert len(set(KEY.values())) == len(KEY), "clés de références en double"
 
-TOKEN = re.compile(r"(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`|\[\d+(?:, \d+)*\])")
+TOKEN = re.compile(r"(\*\*(?:[^*]|\*[^*\n]+\*)+?\*\*|\*[^*\n]+\*|`[^`]+`|\[\d+(?:, \d+)*\])")
 
 
 def inline(t):
@@ -182,6 +182,9 @@ def convert(md, english=False):
                 out.append(r"\markboth{" + inline(title) + "}{" + inline(title) + "}")
         elif b.startswith("### "):
             out.append(r"\subsection{" + inline(strip_num(b[4:])) + "}")
+        elif b.strip() == "## Introduction":
+            # introduction de chapitre : titre sans numéro, présent dans la table des matières
+            out.append(r"\section*{Introduction}" + "\n" + r"\addcontentsline{toc}{section}{Introduction}")
         elif b.startswith("## "):
             out.append(r"\section{" + inline(strip_num(b[3:])) + "}")
         elif b.startswith("!["):

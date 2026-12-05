@@ -1,5 +1,8 @@
 \chapter{Contexte et problématique}
 
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
 L'introduction a présenté le contexte général de ce travail : l'essor des modèles de langage, les attaques qui les visent et l'abondance des travaux scientifiques consacrés à leur défense. Ce chapitre présente d'abord les notions nécessaires pour comprendre ce travail, puis précise le problème auquel nous nous intéressons, les difficultés qu'il soulève, la problématique et les questions de recherche qui guident la suite du mémoire, le périmètre du travail et ses enjeux.
 
 \section{Notions de base}
@@ -9,8 +12,8 @@ L'introduction a présenté le contexte général de ce travail : l'essor des mo
 Les attaques étudiées dans ce mémoire visent les grands modèles de langage et les applications qui les intègrent. Elles se répartissent en quelques grandes familles.
 
 \begin{itemize}
-\item *\emph{L'injection de }prompt**\emph{ consiste à introduire des instructions malveillantes dans le texte traité par le modèle, afin de détourner son comportement. Elle est dite }directe\emph{ lorsque l'attaquant saisit lui-même ces instructions, par exemple pour faire ignorer au modèle ses consignes initiales \cite{perez2022}, et }indirecte* lorsque les instructions sont cachées dans un contenu externe lu par l'application, comme une page web ou un courriel \cite{greshake2023}. Liu et al. \cite{liu2024} en proposent une formalisation et un banc d'essai.
-\item *\emph{Le }jailbreak*** vise à contourner les protections du modèle lui-même, pour lui faire produire un contenu qu'il devrait refuser. Il peut reposer sur des formulations conçues à la main \cite{wei2023} ou sur des suffixes optimisés automatiquement \cite{zou2023}.
+\item \textbf{L'injection de \emph{prompt}} consiste à introduire des instructions malveillantes dans le texte traité par le modèle, afin de détourner son comportement. Elle est dite \emph{directe} lorsque l'attaquant saisit lui-même ces instructions, par exemple pour faire ignorer au modèle ses consignes initiales \cite{perez2022}, et \emph{indirecte} lorsque les instructions sont cachées dans un contenu externe lu par l'application, comme une page web ou un courriel \cite{greshake2023}. Liu et al. \cite{liu2024} en proposent une formalisation et un banc d'essai.
+\item \textbf{Le \emph{jailbreak}} vise à contourner les protections du modèle lui-même, pour lui faire produire un contenu qu'il devrait refuser. Il peut reposer sur des formulations conçues à la main \cite{wei2023} ou sur des suffixes optimisés automatiquement \cite{zou2023}.
 \item \textbf{L'empoisonnement des données} consiste à manipuler les données utilisées pour entraîner ou adapter le modèle, afin d'influencer son comportement futur \cite{carlini2024,wan2023}.
 \item \textbf{La fuite d'informations}, enfin, regroupe les attaques qui cherchent à extraire des informations protégées, comme le \emph{prompt} système de l'application \cite{perez2022}.
 \end{itemize}

@@ -1,5 +1,7 @@
 # Chapitre 3 — Approche proposée : CARL
 
+## Introduction
+
 La synthèse critique du chapitre 2 a montré que l'état de l'art fournit des composants solides, mais dispersés, et a fait apparaître cinq limites (L1 à L5). Ce chapitre présente l'approche proposée pour y répondre, CARL (*Case-based Attack Remediation for LLMs*). Il situe d'abord CARL par rapport aux travaux existants, puis présente ses objectifs et les deux contributions de ce travail. Il expose ensuite le principe du raisonnement à partir de cas sur lequel repose l'approche, son architecture globale, puis chacune de ses étapes : la construction de la base de cas, la recommandation et l'adaptation des défenses, et leur vérification. Il se termine par l'environnement de mise en œuvre.
 
 ## 3.1 Positionnement scientifique

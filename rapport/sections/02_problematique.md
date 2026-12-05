@@ -1,5 +1,7 @@
 # Chapitre 1 — Contexte et problématique
 
+## Introduction
+
 L'introduction a présenté le contexte général de ce travail : l'essor des modèles de langage, les attaques qui les visent et l'abondance des travaux scientifiques consacrés à leur défense. Ce chapitre présente d'abord les notions nécessaires pour comprendre ce travail, puis précise le problème auquel nous nous intéressons, les difficultés qu'il soulève, la problématique et les questions de recherche qui guident la suite du mémoire, le périmètre du travail et ses enjeux.
 
 ## 1.1 Notions de base

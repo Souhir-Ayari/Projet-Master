@@ -1,5 +1,7 @@
 # Chapitre 5 — Discussion et limites
 
+## Introduction
+
 Le chapitre précédent a présenté les résultats de CARL étape par étape. Ce chapitre ne reprend pas ces chiffres un à un : il en tire trois enseignements, distingue ce que les expériences démontrent de ce qu'elles suggèrent seulement, puis répond directement à la problématique. Il situe ensuite l'apport de CARL par rapport à l'état de l'art et se termine par les menaces à la validité de ce travail.
 
 ## 5.1 Discussion des résultats : trois enseignements

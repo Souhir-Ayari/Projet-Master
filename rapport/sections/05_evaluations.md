@@ -1,5 +1,7 @@
 # Chapitre 4 — Évaluation expérimentale
 
+## Introduction
+
 Ce chapitre évalue CARL étape par étape. Il présente d'abord les données utilisées : le corpus d'articles, la base de cas construite à partir de ce corpus et les jeux de données de test. Il décrit ensuite le protocole expérimental, l'analyse statistique et les conditions de reproductibilité, puis les résultats de l'évaluation préliminaire de l'extraction et des trois questions de recherche. Il se termine par une synthèse qui suit la propagation des erreurs d'une étape à l'autre.
 
 ## 4.1 Données

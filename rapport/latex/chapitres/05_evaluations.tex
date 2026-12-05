@@ -1,5 +1,8 @@
 \chapter{Évaluation expérimentale}
 
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
 Ce chapitre évalue CARL étape par étape. Il présente d'abord les données utilisées : le corpus d'articles, la base de cas construite à partir de ce corpus et les jeux de données de test. Il décrit ensuite le protocole expérimental, l'analyse statistique et les conditions de reproductibilité, puis les résultats de l'évaluation préliminaire de l'extraction et des trois questions de recherche. Il se termine par une synthèse qui suit la propagation des erreurs d'une étape à l'autre.
 
 \section{Données}
@@ -177,7 +180,7 @@ Perturbation adverse d'une image & Exemple adverse & AML.T0015 & Hors corpus & O
 \end{tabularx}
 \end{table}
 
-*\emph{Le cas de l'extraction du }prompt\emph{ système.}* Cette requête a été marquée hors corpus lors de sa rédaction, car aucun article n'avait été sélectionné pour cette attaque. La revue a cependant montré que la base contient un cas de cette technique. Pour RQ2, la couverture est jugée sur la base réelle : la requête est donc comptée comme couverte (14 requêtes couvertes, 4 hors corpus). Pour RQ3, les expériences ont été lancées avec l'étiquette fixée a priori ; comme cette requête n'est ni une requête couverte prévue ni une vraie requête hors corpus, elle est exclue des deux groupes (13 requêtes couvertes, 4 hors corpus).
+\textbf{Le cas de l'extraction du \emph{prompt} système.} Cette requête a été marquée hors corpus lors de sa rédaction, car aucun article n'avait été sélectionné pour cette attaque. La revue a cependant montré que la base contient un cas de cette technique. Pour RQ2, la couverture est jugée sur la base réelle : la requête est donc comptée comme couverte (14 requêtes couvertes, 4 hors corpus). Pour RQ3, les expériences ont été lancées avec l'étiquette fixée a priori ; comme cette requête n'est ni une requête couverte prévue ni une vraie requête hors corpus, elle est exclue des deux groupes (13 requêtes couvertes, 4 hors corpus).
 
 \textbf{Paires de calibration.} 20 paires de cas de même technique servent à fixer les seuils du vérificateur mécanistique, sans utiliser les requêtes de test (section 4.6.3).
 
@@ -398,7 +401,7 @@ La figure 4.2 détaille les confusions. Chaque ligne correspond à la technique 
 La matrice montre que les 52 erreurs ne sont pas dispersées au hasard. Elles se répartissent en trois groupes.
 
 \begin{itemize}
-\item *\emph{Le }jailbreak\emph{ classé comme une injection de }prompt\emph{ (22 erreurs).}\emph{ Sur les 48 cas de }jailbreak\emph{ selon la revue, seuls 21 sont reconnus. Les autres sont surtout classés comme injection indirecte (10), injection déclenchée (7), infiltration publique (4) ou injection directe (1) ; 5 autres reçoivent une technique éloignée. Le modèle sous-attribue donc le }jailbreak\emph{ : quand il le choisit, il a raison 21 fois sur 24, mais il ne le choisit que rarement. Les deux familles ont un point commun qui explique la confusion : l'attaque consiste à faire suivre au modèle des instructions malveillantes. Elles diffèrent par leur cible (les protections du modèle pour le }jailbreak*, les instructions d'une application pour l'injection), une distinction que le résumé de l'attaque ne rend pas toujours explicite.
+\item \textbf{Le \emph{jailbreak} classé comme une injection de \emph{prompt} (22 erreurs).} Sur les 48 cas de \emph{jailbreak} selon la revue, seuls 21 sont reconnus. Les autres sont surtout classés comme injection indirecte (10), injection déclenchée (7), infiltration publique (4) ou injection directe (1) ; 5 autres reçoivent une technique éloignée. Le modèle sous-attribue donc le \emph{jailbreak} : quand il le choisit, il a raison 21 fois sur 24, mais il ne le choisit que rarement. Les deux familles ont un point commun qui explique la confusion : l'attaque consiste à faire suivre au modèle des instructions malveillantes. Elles diffèrent par leur cible (les protections du modèle pour le \emph{jailbreak}, les instructions d'une application pour l'injection), une distinction que le résumé de l'attaque ne rend pas toujours explicite.
 \item \textbf{Les confusions à l'intérieur de la famille de l'injection (12 erreurs).} La sous-technique « déclenchée » (AML.T0051.002) est attribuée 17 fois et n'est correcte qu'une fois : dans 8 cas, il s'agit en réalité d'une injection indirecte. Ces erreurs sont moins graves, car la technique proposée reste voisine de la bonne.
 \item \textbf{Les techniques rares (13 erreurs).} Les techniques peu représentées dans le corpus (inférence d'appartenance, extraction de données, exemple adverse\dots{}) sont attribuées 7 fois et ne sont jamais correctes ; d'autres erreurs isolées concernent l'empoisonnement et des techniques présentes une seule fois dans la base.
 \end{itemize}
