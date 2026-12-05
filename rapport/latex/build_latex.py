@@ -182,9 +182,10 @@ def convert(md, english=False):
                 out.append(r"\markboth{" + inline(title) + "}{" + inline(title) + "}")
         elif b.startswith("### "):
             out.append(r"\subsection{" + inline(strip_num(b[4:])) + "}")
-        elif b.strip() == "## Introduction":
-            # introduction de chapitre : titre sans numéro, présent dans la table des matières
-            out.append(r"\section*{Introduction}" + "\n" + r"\addcontentsline{toc}{section}{Introduction}")
+        elif b.strip() in ("## Introduction", "## Conclusion"):
+            # introduction et conclusion de chapitre : titre sans numéro, présent dans la table des matières
+            t = b.strip()[3:]
+            out.append(r"\section*{" + t + "}" + "\n" + r"\addcontentsline{toc}{section}{" + t + "}")
         elif b.startswith("## "):
             out.append(r"\section{" + inline(strip_num(b[3:])) + "}")
         elif b.startswith("!["):

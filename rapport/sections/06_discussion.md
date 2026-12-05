@@ -134,6 +134,6 @@ La validité des conclusions porte sur la solidité statistique des résultats.
 - **Observations corrélées.** Les cas d'un même article ne sont pas indépendants ; les intervalles calculés sur les 119 cas sont donc trop étroits.
 - **Comparaisons multiples et absence de différence.** Plusieurs configurations sont comparées sur les mêmes requêtes, sans correction pour comparaisons multiples. À l'inverse, l'absence de différence significative dans l'évaluation humaine (p ≥ 0,34) ne démontre pas que les configurations se valent : l'accord entre évaluateurs est inférieur au hasard et la puissance des tests est faible.
 
-## 5.7 Conclusion
+## Conclusion
 
 Ce chapitre a dégagé trois enseignements : les contrôles locaux peuvent donner une impression trompeuse de fiabilité, les erreurs initiales affectent les étapes suivantes, et la traçabilité ne suffit pas à garantir la qualité d'une recommandation. CARL répond en partie à la problématique : ses recommandations sont traçables et ses erreurs deviennent mesurables, mais leur qualité reste limitée par la classification, et leur efficacité n'est pas démontrée. Ces conclusions doivent être lues à la lumière des menaces à la validité, en particulier l'annotation par une seule personne, les techniques des requêtes fournies à la main et la taille du corpus. La conclusion générale reprend ces apports et propose des perspectives.

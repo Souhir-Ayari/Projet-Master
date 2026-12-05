@@ -416,7 +416,7 @@ CARL est implémenté en Python. Le tableau 3.7 récapitule les composants, les 
 
 Le même modèle, Mistral-7B, réalise donc l'extraction guidée par *prompt*, les résumés de la couche 2 et les étapes *proposer* et *réviser*. Ce choix est volontaire : il permet de comparer, à modèle constant, une vérification par une règle et une vérification par le modèle lui-même. Le seul cas où Mistral-7B joue le rôle de vérificateur est la variante « juge LLM », utilisée comme point de comparaison.
 
-## 3.9 Conclusion
+## Conclusion
 
 Ce chapitre a présenté CARL, l'approche proposée dans ce mémoire. Il l'a d'abord située par rapport aux travaux existants : CARL réunit extraction, ancrage dans MITRE ATLAS, adaptation et vérification hors du modèle, et mesure la propagation des erreurs entre ces étapes. Il a ensuite traduit ce positionnement en un objectif général, cinq objectifs spécifiques et deux contributions, puis décrit le *pipeline* en deux phases : une construction hors ligne, qui extrait des articles une base de cas ancrée dans MITRE ATLAS, et une recommandation en ligne, qui décrit une nouvelle attaque par sa chaîne mécanistique, retrouve les cas les plus proches, adapte leur défense et la vérifie par une règle extérieure au modèle.
 
