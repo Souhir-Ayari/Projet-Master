@@ -242,7 +242,8 @@ def acronymes():
 
 
 def bibliographie():
-    out = [r"\begin{thebibliography}{99}"]
+    out = [r"\begin{thebibliography}{99}",
+           r"\markboth{Références bibliographiques}{}"]  # en-tête sans majuscules
     for n, key, body in REFS:
         out.append(r"\bibitem{" + key + "} " + inline(body))
     out.append(r"\end{thebibliography}")

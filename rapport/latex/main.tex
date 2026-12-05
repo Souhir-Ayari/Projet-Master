@@ -18,7 +18,15 @@
 \setlength{\parindent}{0.75cm}
 \setlength{\parskip}{4pt}
 \usepackage{fancyhdr}
+\setlength{\headheight}{15pt}
 \pagestyle{plain}
+% en-tête de chaque partie : « Chapitre N — Titre », « Résumé », « Conclusion générale »…
+\renewcommand{\chaptermark}[1]{\markboth{\chaptertitlename\ \thechapter\ — #1}{}}
+\renewcommand{\sectionmark}[1]{}
+\newcommand{\entetes}{%
+  \fancypagestyle{plain}{\fancyhf{}\fancyhead[R]{\small\itshape\leftmark}\fancyfoot[C]{\thepage}%
+    \renewcommand{\headrulewidth}{0.4pt}}%
+  \pagestyle{plain}}
 
 % --- Titres : « Chapitre 1 — Titre » ------------------------------------------
 \usepackage{titlesec}
@@ -62,6 +70,7 @@
 {\singlespacing\input{acronymes}}
 
 \mainmatter
+\entetes
 % numérotation des pages : du résumé (page 1) à la dernière annexe
 \input{chapitres/00_resume_abstract}
 
@@ -74,10 +83,8 @@
 \input{chapitres/07_conclusion_generale}
 
 \backmatter
-% références et annexes : sans numéro de page
+% références et annexes : la numérotation continue jusqu'à la dernière annexe
 \clearpage
-\pagestyle{empty}
-\makeatletter\let\ps@plain\ps@empty\makeatother
 \addcontentsline{toc}{chapter}{Références bibliographiques}
 \renewcommand{\bibname}{Références bibliographiques}
 {\singlespacing\input{bibliographie}}
