@@ -249,7 +249,7 @@ Le texte est ensuite découpé en passages (\emph{chunks}) d'environ 3 000 carac
 
 \subsection{Couche 1 : extraction des entités}
 
-La couche 1 extrait les entités de chaque passage avec GLiNER \cite{zaratiana2024}, dans sa version \texttt{urchade/gliner\_multi-v2.1}. GLiNER est un extracteur d'entités nommées (\emph{Named Entity Recognition}, NER) dit \emph{zero-shot} : on lui fournit la liste des catégories recherchées, sans entraînement spécifique, et il renvoie les segments du texte qui correspondent à ces catégories. Une entité n'est retenue que si son score de confiance atteint 0,4.
+La couche 1 extrait les entités de chaque passage avec GLiNER \cite{zaratiana2024}, dans sa version \texttt{urchade/\allowbreak{}gliner\_multi-v2.1}. GLiNER est un extracteur d'entités nommées (\emph{Named Entity Recognition}, NER) dit \emph{zero-shot} : on lui fournit la liste des catégories recherchées, sans entraînement spécifique, et il renvoie les segments du texte qui correspondent à ces catégories. Une entité n'est retenue que si son score de confiance atteint 0,4.
 
 Les catégories recherchées forment une taxonomie de sept étiquettes propres aux attaques contre les LLM :
 
@@ -480,7 +480,7 @@ CARL est implémenté en Python. Le tableau 3.7 récapitule les composants, les 
 \textbf{Composant} & \textbf{Outil ou modèle} & \textbf{Paramètres principaux} \\
 \midrule
 Extraction du texte & Extraction PDF et nettoyage & Bibliographie retirée ; passages de 3 000 caractères, chevauchement de 200 \\
-Couche 1 : entités & GLiNER (\texttt{urchade/gliner\_multi-v2.1}) & 7 étiquettes ; seuil de confiance 0,4 ; fenêtres de 200 mots, chevauchement de 30 \\
+Couche 1 : entités & GLiNER (\texttt{urchade/\allowbreak{}gliner\_multi-v2.1}) & 7 étiquettes ; seuil de confiance 0,4 ; fenêtres de 200 mots, chevauchement de 30 \\
 Couche 2 : résumés & Mistral-7B-Instruct-v0.3 via Ollama & Température 0,1 ; « null » explicite \\
 Validation ATLAS & Taxonomie MITRE ATLAS & Liste restreinte aux techniques liées aux LLM ; double contrôle ; abstention sinon \\
 Base de cas & Fichier JSONL et vecteurs & Au plus 3 cas par (article, technique) ; vecteurs séparés attaque et défense \\
@@ -493,6 +493,8 @@ Vérification & Règle déterministe, sans modèle génératif & Lexicale : 60 \
 \end{table}
 
 Le même modèle, Mistral-7B, réalise donc l'extraction guidée par \emph{prompt}, les résumés de la couche 2 et les étapes \emph{proposer} et \emph{réviser}. Ce choix est volontaire : il permet de comparer, à modèle constant, une vérification par une règle et une vérification par le modèle lui-même. Le seul cas où Mistral-7B joue le rôle de vérificateur est la variante « juge LLM », utilisée comme point de comparaison.
+
+\FloatBarrier
 
 \section*{Conclusion}
 \addcontentsline{toc}{section}{Conclusion}

@@ -69,7 +69,7 @@ def inline(t):
         elif piece.startswith("*") and piece.endswith("*") and len(piece) > 2:
             out.append(r"\emph{" + inline(piece[1:-1]) + "}")
         elif piece.startswith("`"):
-            out.append(r"\texttt{" + escape(piece[1:-1]) + "}")
+            out.append(r"\texttt{" + escape(piece[1:-1]).replace("/", r"/\allowbreak{}") + "}")
         elif re.fullmatch(r"\[\d+(?:, \d+)*\]", piece):
             nums = [int(x) for x in piece[1:-1].split(",")]
             out.append(r"\cite{" + ",".join(KEY[n] for n in nums) + "}")
@@ -185,6 +185,9 @@ def convert(md, english=False):
         elif b.strip() in ("## Introduction", "## Conclusion"):
             # introduction et conclusion de chapitre : titre sans numéro, présent dans la table des matières
             t = b.strip()[3:]
+            if t == "Conclusion":
+                # aucun tableau ni figure du chapitre ne doit flotter après la conclusion
+                out.append(r"\FloatBarrier")
             out.append(r"\section*{" + t + "}" + "\n" + r"\addcontentsline{toc}{section}{" + t + "}")
         elif b.startswith("## "):
             out.append(r"\section{" + inline(strip_num(b[3:])) + "}")
